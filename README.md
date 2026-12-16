@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Make Artist House Great Again — Work Exchange App
 
-## Getting Started
+A multiplayer, game-styled maintenance + work-exchange tracker for an artist house.
+Quests, projects, hours, residents with generated avatars, and a free AI "Oracle" you can talk to.
 
-First, run the development server:
+**No algorithm. Just the house.** Chronological log, A→Z lists, a fair-rotation rule you can read, no notifications, CSV export.
+
+## Features
+
+| Area | What it does |
+|---|---|
+| **Hub** | Level/XP, weekly hours ring, the **House Map** game field (rooms glow by what needs doing), the **Entropy Beast** boss (HP = urgent + overdue quests), your quests, up-for-grabs, house effort, chronological log |
+| **Quests** | Kanban (Open → In progress → Needs check → Done), drag & drop + arrow buttons, filters by person/room/type, search, recurring chores that respawn, comments thread, verify (stewards) |
+| **Projects** | Bigger missions made of quests, progress ring, crew, hours logged, lead, status, target date |
+| **Work exchange** | Log hours (optionally tied to a quest), weekly grid per resident vs. commitment, steward verification, CSV export |
+| **Residents** | Character cards, profile pages: level, badges, skill tree, kudos wall, trophy case, avatar editor (13 styles, generated locally) |
+| **Oracle** (⌘K, `/`, or ✦) | Natural language → actions. AI via Vercel AI Gateway (`google/gemini-3.1-flash-lite`), falls back to an offline parser. Voice input. Can add/update/claim/complete quests, start projects, log hours, send kudos, answer questions. Never deletes. |
+| **Auth** | Name + PIN, house invite code, 5-try lockout, roles: admin / steward / resident |
+| **Live** | Supabase Realtime broadcast pings → every open screen refreshes |
+
+## Architecture
+
+- Next.js 16 (App Router, Server Actions), Tailwind v4, AI SDK 7.
+- Supabase Postgres. **Browsers never touch the database.** Row Level Security allows a request only when it carries `x-app-secret`, which only the server knows (`APP_DB_SECRET`, stored in `private.app_secret`). The publishable key in the browser is used only for Realtime "something changed" pings with no data in them.
+- Sessions: signed HS256 JWT cookie (`SESSION_SECRET`), httpOnly.
+- PINs: scrypt with per-PIN salt.
+
+## Env vars
+
+See `.env.example`.
+
+| Var | Notes |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase project |
+| `APP_DB_SECRET` | Must equal `private.app_secret.secret` in the DB |
+| `SESSION_SECRET` | 32+ random bytes, hex |
+| `AI_MODEL` | Optional. Any AI Gateway model id |
+| `AI_GATEWAY_API_KEY` | Local dev only. On Vercel, auth is automatic (OIDC) |
+| `AI_DISABLED` | Set to `1` to force the offline parser |
+
+## Local dev
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+First visit → `/setup` creates the house and the first admin. Share the invite code; others join at `/join`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Rules (also in-app at /how)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Quest XP = points (+5 high, +10 urgent). Hours = 10 XP/h. Kudos received = 5 XP.
+- Level n needs 50·n² XP.
+- Fair rotation = fewest open quests, then most hours left this week, then name.

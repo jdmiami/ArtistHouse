@@ -1,0 +1,179 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Mic, Sparkles, X, CornerDownLeft } from "lucide-react";
+
+type Result = { ok: boolean; text: string; link?: string };
+type Entry = { input: string; results: Result[]; engine?: string };
+
+const EXAMPLES = [
+  "Add fix the leaky kitchen faucet, urgent, for whoever is free",
+  "I worked 2 hours weeding the garden",
+  "What's overdue?",
+  "Thanks @maya for fixing the sink",
+  "New project Rooftop Garden",
+  "Who has the most capacity this week?",
+];
+
+type SpeechRec = { lang: string; interimResults: boolean; onresult: (e: { results: { 0: { transcript: string } }[] }) => void; onend: () => void; start: () => void };
+
+export function Oracle() {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [log, setLog] = useState<Entry[]>([]);
+  const [listening, setListening] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = /input|textarea|select/i.test((e.target as HTMLElement)?.tagName ?? "");
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen((o) => !o);
+      } else if (e.key === "/" && !typing && !open) {
+        e.preventDefault();
+        setOpen(true);
+      } else if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) setTimeout(() => inputRef.current?.focus(), 30);
+  }, [open]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [log]);
+
+  const send = useCallback(
+    async (input: string) => {
+      const t = input.trim();
+      if (!t || busy) return;
+      setBusy(true);
+      setText("");
+      try {
+        const res = await fetch("/api/oracle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: t }) });
+        const data = (await res.json()) as { results: Result[]; engine?: string };
+        setLog((l) => [...l, { input: t, results: data.results ?? [], engine: data.engine }]);
+        const nav = data.results?.length === 1 && data.results[0].text.startsWith("Opening") ? data.results[0].link : null;
+        if (nav) {
+          router.push(nav);
+          setOpen(false);
+        } else router.refresh();
+      } catch {
+        setLog((l) => [...l, { input: t, results: [{ ok: false, text: "The Oracle is unreachable. Check your connection." }] }]);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, router],
+  );
+
+  const listen = () => {
+    const W = window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec };
+    const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
+    if (!Ctor) return alert("Voice input isn't supported in this browser.");
+    const rec = new Ctor();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.onresult = (e) => {
+      const said = e.results[0][0].transcript;
+      setText(said);
+      void send(said);
+    };
+    rec.onend = () => setListening(false);
+    setListening(true);
+    rec.start();
+  };
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="btn btn-pink fixed bottom-20 right-4 z-40 rounded-full px-4 py-3 shadow-[0_0_30px_-4px_var(--pink)] md:bottom-6 md:right-6"
+        aria-label="Open the House Oracle"
+      >
+        <Sparkles size={18} /> <span className="hidden sm:inline">Oracle</span>
+        <kbd className="hidden rounded bg-black/20 px-1.5 text-[10px] md:inline">⌘K</kbd>
+      </button>
+
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-start sm:p-4 sm:pt-[12vh]" onClick={() => setOpen(false)}>
+          <div className="card flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-b-none bg-panel sm:rounded-b-[18px] animate-pop" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+              <Sparkles className="text-pink" size={20} />
+              <div className="flex-1">
+                <p className="pixel text-xs text-pink">House Oracle</p>
+                <p className="text-xs text-muted">Talk to the house. Free AI + offline quick commands (start with “/”).</p>
+              </div>
+              <button className="btn btn-ghost btn-sm" onClick={() => setOpen(false)} aria-label="Close">
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+              {log.length === 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm text-muted">Try one of these:</p>
+                  <div className="flex flex-wrap gap-2">
+                    {EXAMPLES.map((e) => (
+                      <button key={e} className="chip hover:border-pink hover:text-pink" onClick={() => send(e)}>
+                        {e}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {log.map((e, i) => (
+                <div key={i} className="space-y-2">
+                  <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-white/10 px-3 py-2 text-sm">{e.input}</div>
+                  {e.results.map((r, j) => (
+                    <div key={j} className={`w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-bl-sm border px-3 py-2 text-sm ${r.ok ? "border-lime/30 bg-lime/10" : "border-red/40 bg-red/10"}`}>
+                      {r.text}
+                      {r.link && !r.text.startsWith("Opening") && (
+                        <Link href={r.link} onClick={() => setOpen(false)} className="ml-2 text-xs text-cyan underline underline-offset-4">
+                          view →
+                        </Link>
+                      )}
+                    </div>
+                  ))}
+                  {e.engine && <p className="text-[10px] uppercase tracking-wider text-muted">{e.engine === "ai" ? "✦ AI" : "⚡ quick parser"}</p>}
+                </div>
+              ))}
+              {busy && <p className="text-sm text-muted animate-pulse">The Oracle is thinking…</p>}
+              <div ref={endRef} />
+            </div>
+
+            <form
+              className="flex items-center gap-2 border-t border-line p-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void send(text);
+              }}
+            >
+              <input
+                ref={inputRef}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                className="input flex-1"
+                placeholder="add clean the gallery for @sam due friday…"
+                disabled={busy}
+              />
+              <button type="button" onClick={listen} className={`btn ${listening ? "btn-pink animate-pulse" : ""}`} aria-label="Voice command">
+                <Mic size={16} />
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={busy || !text.trim()} aria-label="Send">
+                <CornerDownLeft size={16} />
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

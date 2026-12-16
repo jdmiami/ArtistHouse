@@ -1,0 +1,158 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { requireMe } from "@/lib/session";
+import { getHouse, getSettings, profileOf } from "@/lib/data";
+import { CATEGORIES, fmtHours, questXp, timeAgo } from "@/lib/game";
+import { Avatar } from "@/components/Avatar";
+import { Ring, XPBar } from "@/components/Bars";
+import { QuestCard } from "@/components/QuestCard";
+import { AdminResidentForm, EditProfileButton, HouseSettingsForm, KudosForm } from "@/components/ProfileForms";
+
+export default async function ResidentPage({ params }: { params: Promise<{ handle: string }> }) {
+  const me = await requireMe();
+  const { handle } = await params;
+  const h = await getHouse();
+  const r = h.residents.find((x) => x.handle === handle);
+  if (!r) notFound();
+  const isMe = r.id === me.id;
+  const { stats, level, badges } = profileOf(h, r);
+  const open = h.quests.filter((q) => q.assignee_id === r.id && q.status !== "done");
+  const done = h.quests.filter((q) => q.completed_by === r.id && q.status === "done").sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
+  const kudos = h.kudos.filter((k) => k.to_id === r.id);
+  const logs = h.logs.filter((l) => l.resident_id === r.id).slice(0, 12);
+  const settings = isMe && me.role === "admin" ? await getSettings() : null;
+  const maxCat = Math.max(1, ...Object.values(stats.byCategory));
+  const target = r.weekly_commitment_hours * 60;
+
+  return (
+    <div className="space-y-5">
+      <Link href="/residents" className="btn btn-ghost btn-sm"><ArrowLeft size={14} /> Residents</Link>
+
+      {/* Character sheet */}
+      <section className="card relative overflow-hidden p-6">
+        <div className="pointer-events-none absolute inset-x-0 -top-20 h-56 opacity-30 blur-3xl" style={{ background: `radial-gradient(circle at 20% 50%, #${r.avatar_bg}, transparent 60%)` }} />
+        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
+          <Avatar r={r} size={148} className="animate-float shadow-[0_20px_60px_-20px_#000]" />
+          <div className="flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-3xl font-bold sm:text-4xl">{r.name}</h1>
+              {r.role !== "resident" && <span className="chip text-pink">{r.role}</span>}
+              {!r.active && <span className="chip text-muted">moved out</span>}
+            </div>
+            <p className="text-muted">@{r.handle}{r.practice ? ` · ${r.practice}` : ""}{r.room ? ` · ${r.room}` : ""}</p>
+            <p className="pixel mt-3 text-sm text-lime glow-lime">LEVEL {level.level} · {level.title.toUpperCase()}</p>
+            <div className="mt-2 max-w-md"><XPBar progress={level.progress} /></div>
+            <p className="mt-1 text-xs text-muted">{stats.xp} XP · {level.toNext} to next level</p>
+            {r.bio && <p className="mt-3 max-w-xl whitespace-pre-wrap text-sm">{r.bio}</p>}
+            {isMe && <div className="mt-4"><EditProfileButton me={me} /></div>}
+          </div>
+          <div className="flex gap-4 sm:flex-col">
+            <Ring value={target ? stats.minutesThisWeek / target : 1} color="var(--cyan)" size={96}>
+              <span className="font-bold">{fmtHours(stats.minutesThisWeek)}</span>
+              <span className="text-[10px] text-muted">/{r.weekly_commitment_hours}h week</span>
+            </Ring>
+          </div>
+        </div>
+        <div className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            ["Quests done", stats.questsDone, "🏆"],
+            ["Hours given", fmtHours(stats.minutesTotal), "⏳"],
+            ["Kudos", stats.kudosReceived, "💖"],
+            ["Streak", `${stats.streakWeeks} wk`, "🔥"],
+          ].map(([l, v, e]) => (
+            <div key={l as string} className="rounded-xl bg-white/5 p-3">
+              <p className="label">{e} {l}</p>
+              <p className="text-xl font-bold">{v}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="card p-5">
+          <h2 className="pixel mb-3 text-sm">Badges · {badges.filter((b) => b.earned).length}/{badges.length}</h2>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {badges.map((b) => (
+              <div key={b.id} title={b.desc} className={`rounded-xl border p-2 text-center ${b.earned ? "border-lime/40 bg-lime/10" : "border-line opacity-35 grayscale"}`}>
+                <div className="text-2xl">{b.emoji}</div>
+                <p className="mt-1 text-[10px] font-semibold leading-tight">{b.name}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="card p-5">
+          <h2 className="pixel mb-3 text-sm">Skill tree</h2>
+          <ul className="space-y-2.5">
+            {CATEGORIES.map((c) => (
+              <li key={c.id} className="flex items-center gap-3 text-sm">
+                <span className="w-28 shrink-0">{c.emoji} {c.label}</span>
+                <div className="flex-1"><XPBar progress={(stats.byCategory[c.id] ?? 0) / maxCat} height={8} color="var(--violet)" /></div>
+                <span className="w-6 text-right text-muted">{stats.byCategory[c.id] ?? 0}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      {!isMe && (
+        <section className="card p-5">
+          <h2 className="pixel mb-3 text-sm text-pink">Say thanks</h2>
+          <KudosForm to={r} />
+        </section>
+      )}
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="space-y-3">
+          <h2 className="pixel text-sm">Current quests</h2>
+          {open.map((q) => <QuestCard key={q.id} q={q} assignee={r} meId={me.id} project={h.projects.find((p) => p.id === q.project_id)} />)}
+          {!open.length && <p className="card p-4 text-sm text-muted">Nothing assigned right now.</p>}
+          <h2 className="pixel pt-2 text-sm">Kudos wall</h2>
+          {kudos.slice(0, 10).map((k) => {
+            const from = h.residents.find((x) => x.id === k.from_id);
+            return (
+              <div key={k.id} className="card flex items-start gap-3 p-3">
+                {from && <Avatar r={from} size={28} />}
+                <div><p className="text-sm">{k.note ?? "💖"}</p><p className="text-[11px] text-muted">{from?.name} · {timeAgo(k.created_at)}</p></div>
+              </div>
+            );
+          })}
+          {!kudos.length && <p className="card p-4 text-sm text-muted">No kudos yet.</p>}
+        </section>
+        <section className="space-y-3">
+          <h2 className="pixel text-sm">Trophy case</h2>
+          <div className="card divide-y divide-line">
+            {done.slice(0, 12).map((q) => (
+              <Link key={q.id} href={`/quests/${q.id}`} className="flex items-center justify-between gap-2 p-3 text-sm hover:bg-white/5">
+                <span className="truncate">🏆 {q.title}</span>
+                <span className="shrink-0 text-xs text-lime">+{questXp(q)}</span>
+              </Link>
+            ))}
+            {!done.length && <p className="p-4 text-sm text-muted">First trophy is waiting.</p>}
+          </div>
+          <h2 className="pixel pt-2 text-sm">Recent hours</h2>
+          <div className="card divide-y divide-line">
+            {logs.map((l) => (
+              <div key={l.id} className="flex justify-between gap-2 p-3 text-sm"><span className="truncate">{l.note ?? "Work"}</span><span className="shrink-0 text-muted">{fmtHours(l.minutes)} · {l.work_date}</span></div>
+            ))}
+            {!logs.length && <p className="p-4 text-sm text-muted">No hours logged yet.</p>}
+          </div>
+        </section>
+      </div>
+
+      {me.role === "admin" && (
+        <section className="card border-pink/30 p-5">
+          <h2 className="pixel mb-3 text-sm text-pink">Admin · {r.name}</h2>
+          <AdminResidentForm r={r} />
+          {settings && (
+            <div className="mt-5 border-t border-line pt-4">
+              <h3 className="label">House settings</h3>
+              <HouseSettingsForm name={settings.house_name} invite={settings.invite_code} />
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

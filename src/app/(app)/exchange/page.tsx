@@ -1,0 +1,103 @@
+import Link from "next/link";
+import { BadgeCheck, Download } from "lucide-react";
+import { canManage, requireMe } from "@/lib/session";
+import { getHouse } from "@/lib/data";
+import { addDaysISO, fmtHours, weekStartISO } from "@/lib/game";
+import { Avatar } from "@/components/Avatar";
+import { XPBar } from "@/components/Bars";
+import { LogHoursForm } from "@/components/LogHoursForm";
+import { LogRowActions } from "@/components/Buttons";
+
+export default async function ExchangePage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
+  const me = await requireMe();
+  const sp = await searchParams;
+  const h = await getHouse();
+  const ws = /^\d{4}-\d{2}-\d{2}$/.test(sp.week ?? "") ? weekStartISO(new Date(sp.week + "T00:00:00Z")) : weekStartISO();
+  const we = addDaysISO(ws, 6);
+  const weekLogs = h.logs.filter((l) => l.work_date >= ws && l.work_date <= we);
+  const days = Array.from({ length: 7 }, (_, i) => addDaysISO(ws, i));
+  const people = [...h.active].sort((a, b) => a.name.localeCompare(b.name));
+  const total = weekLogs.reduce((s, l) => s + l.minutes, 0);
+  const target = people.reduce((s, r) => s + r.weekly_commitment_hours * 60, 0);
+  const myQuests = h.quests.filter((q) => q.status !== "done" || q.completed_by === me.id).slice(0, 60);
+  const who = (id: string) => h.residents.find((r) => r.id === id);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold">Work exchange</h1>
+          <p className="text-sm text-muted">Hours given to the house, in exchange for space. Plain ledger, exportable, yours.</p>
+        </div>
+        <a href={`/api/export?week=${ws}`} className="btn btn-sm"><Download size={14} /> Export CSV</a>
+      </div>
+
+      <section className="card p-5">
+        <h2 className="pixel mb-3 text-sm">Log hours</h2>
+        <LogHoursForm quests={myQuests} />
+      </section>
+
+      <section className="card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4">
+          <div className="flex items-center gap-2">
+            <Link href={`/exchange?week=${addDaysISO(ws, -7)}`} className="btn btn-sm">←</Link>
+            <span className="pixel text-xs">Week of {new Date(ws + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</span>
+            <Link href={`/exchange?week=${addDaysISO(ws, 7)}`} className="btn btn-sm">→</Link>
+          </div>
+          <div className="w-56"><XPBar progress={target ? total / target : 0} color="var(--cyan)" /><p className="mt-1 text-right text-xs text-muted">House: {fmtHours(total)} / {fmtHours(target)}</p></div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead>
+              <tr className="text-left text-[11px] uppercase tracking-wider text-muted">
+                <th className="p-3">Resident</th>
+                {days.map((d) => <th key={d} className="p-3 text-center">{new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</th>)}
+                <th className="p-3 text-right">Week</th>
+                <th className="w-40 p-3">Commitment</th>
+              </tr>
+            </thead>
+            <tbody>
+              {people.map((r) => {
+                const mine = weekLogs.filter((l) => l.resident_id === r.id);
+                const sum = mine.reduce((s, l) => s + l.minutes, 0);
+                const goal = r.weekly_commitment_hours * 60;
+                return (
+                  <tr key={r.id} className={`border-t border-line ${r.id === me.id ? "bg-lime/5" : ""}`}>
+                    <td className="p-3"><Link href={`/residents/${r.handle}`} className="flex items-center gap-2"><Avatar r={r} size={26} /> {r.name}</Link></td>
+                    {days.map((d) => {
+                      const m = mine.filter((l) => l.work_date === d).reduce((s, l) => s + l.minutes, 0);
+                      return <td key={d} className="p-3 text-center">{m ? <span className="rounded-md px-1.5 py-0.5" style={{ background: `color-mix(in oklab, var(--cyan) ${Math.min(80, 15 + m / 6)}%, transparent)` }}>{fmtHours(m)}</span> : <span className="text-white/15">·</span>}</td>;
+                    })}
+                    <td className="p-3 text-right font-bold">{fmtHours(sum)}</td>
+                    <td className="p-3"><XPBar progress={goal ? sum / goal : 1} height={6} color={sum >= goal ? "var(--lime)" : "var(--violet)"} /><p className="mt-1 text-[10px] text-muted">{sum >= goal ? "met ✓" : `${fmtHours(goal - sum)} to go`}</p></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="pixel mb-3 text-sm">Entries this week</h2>
+        <ul className="divide-y divide-line">
+          {weekLogs.map((l) => {
+            const r = who(l.resident_id);
+            return (
+              <li key={l.id} className="flex items-center gap-3 py-2.5 text-sm">
+                {r && <Avatar r={r} size={24} />}
+                <span className="w-24 shrink-0 truncate font-semibold">{r?.name.split(" ")[0]}</span>
+                <span className="flex-1 truncate text-muted">{l.note ?? "Work"}</span>
+                {l.verified_by && <span title={`Verified by ${who(l.verified_by)?.name}`} className="text-cyan"><BadgeCheck size={14} /></span>}
+                <span className="w-20 text-right text-xs text-muted">{l.work_date.slice(5)}</span>
+                <span className="w-12 text-right font-bold">{fmtHours(l.minutes)}</span>
+                <LogRowActions id={l.id} canVerify={canManage(me)} canDelete={l.resident_id === me.id || canManage(me)} verified={!!l.verified_by} />
+              </li>
+            );
+          })}
+          {!weekLogs.length && <li className="py-3 text-sm text-muted">No entries this week yet.</li>}
+        </ul>
+      </section>
+    </div>
+  );
+}
