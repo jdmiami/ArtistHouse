@@ -10,7 +10,11 @@ import { revalidatePath } from "next/cache";
 
 export const maxDuration = 30;
 
-const aiAvailable = () => !process.env.AI_DISABLED && !!(process.env.VERCEL || process.env.AI_GATEWAY_API_KEY);
+// If the gateway refuses (e.g. no credit/card on the account), skip it for a while so commands stay instant.
+let aiDownUntil = 0;
+let aiDownReason = "";
+const aiConfigured = () => !process.env.AI_DISABLED && !!(process.env.VERCEL || process.env.AI_GATEWAY_API_KEY);
+const aiAvailable = () => aiConfigured() && Date.now() > aiDownUntil;
 
 async function askModel(text: string, me: { name: string; handle: string }): Promise<Command[]> {
   const h = await getHouse();
@@ -61,7 +65,12 @@ export async function POST(req: Request) {
       commands = await askModel(input, me);
       engine = "ai";
     } catch (e) {
-      console.error("oracle ai error", e);
+      const msg = (e as Error).message ?? "";
+      console.error("oracle ai error", msg);
+      aiDownUntil = Date.now() + 10 * 60_000;
+      aiDownReason = /credit card|customer_verification/i.test(msg)
+        ? "AI is paused: the Vercel account needs a card on file to unlock its free AI Gateway credits."
+        : "AI is temporarily unavailable.";
       commands = null;
     }
   }
@@ -72,7 +81,7 @@ export async function POST(req: Request) {
   if (!commands) {
     return Response.json({
       engine,
-      results: [{ ok: false, text: `I didn't catch that. ${aiAvailable() ? "" : "(AI is offline — using quick commands.) "}Try:\n${HELP_TEXT}` }],
+      results: [{ ok: false, text: `I didn't catch that. ${aiAvailable() ? "" : `(${aiDownReason || "AI is off"} Quick commands still work.) `}Try:\n${HELP_TEXT}` }],
     });
   }
 
