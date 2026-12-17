@@ -7,12 +7,13 @@ import { SignOut } from "./SignOut";
 import { Modal } from "./NewQuest";
 import { openOracle } from "./Nav";
 import { openTour } from "./Tour";
+import { ThemePicker } from "./Theme";
 
 /** Everything that doesn't fit in the dock, one tap from the header. */
 export function MobileMenu({ handle }: { handle: string }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const row = "flex items-center gap-3 rounded-2xl px-3 py-3.5 text-[15px] font-semibold active:bg-white/5";
+  const row = "flex items-center gap-3 rounded-2xl px-3 py-3.5 text-[15px] font-semibold active:bg-text/5";
   const items = [
     { href: `/residents/${handle}`, label: "My character", icon: UserRound },
     { href: "/perks", label: "Perks & house upgrades", icon: Gift },
@@ -23,7 +24,7 @@ export function MobileMenu({ handle }: { handle: string }) {
   ];
   return (
     <>
-      <button onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-white/5 active:scale-95" aria-label="Menu">
+      <button onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-text/5 active:scale-95" aria-label="Menu">
         <Menu size={20} />
       </button>
       <Modal open={open} onClose={close} title="Menu">
@@ -47,6 +48,10 @@ export function MobileMenu({ handle }: { handle: string }) {
             <Trash2 size={16} /> <span className="flex-1">Delete my account</span>
           </Link>
         </nav>
+        <div className="mt-4">
+          <p className="label">Appearance</p>
+          <ThemePicker />
+        </div>
         {!isNativeApp() && <p className="mt-4 text-center text-[11px] text-muted">Tip: add this app to your home screen from the browser&apos;s share menu.</p>}
       </Modal>
     </>

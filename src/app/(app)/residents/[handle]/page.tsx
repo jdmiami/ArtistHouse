@@ -8,6 +8,10 @@ import { Avatar } from "@/components/Avatar";
 import { Ring, XPBar } from "@/components/Bars";
 import { QuestCard } from "@/components/QuestCard";
 import { DeleteAccount } from "@/components/DeleteAccount";
+import { PushSettings } from "@/components/PushSettings";
+import { BiometricDevices } from "@/components/Biometric";
+import { db } from "@/lib/db";
+import { apnsConfigured, fcmConfigured, TOPICS } from "@/lib/push";
 import { AdminResidentForm, EditProfileButton, HouseSettingsForm, KudosForm } from "@/components/ProfileForms";
 import { RoleChips } from "@/components/RoleChips";
 import { PROJECT_ROLES, can, capsOf, projectRoleOf } from "@/lib/roles";
@@ -72,7 +76,7 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
             ["Kudos", stats.kudosReceived, "💖"],
             ["Streak", `${stats.streakWeeks} wk`, "🔥"],
           ].map(([l, v, e]) => (
-            <div key={l as string} className="rounded-xl bg-white/5 p-3">
+            <div key={l as string} className="rounded-xl bg-text/5 p-3">
               <p className="label">{e} {l}</p>
               <p className="text-xl font-bold">{v}</p>
             </div>
@@ -151,7 +155,7 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
           <h2 className="pixel text-sm">Trophy case</h2>
           <div className="card divide-y divide-line">
             {done.slice(0, 12).map((q) => (
-              <Link key={q.id} href={`/quests/${q.id}`} className="flex items-center justify-between gap-2 p-3 text-sm hover:bg-white/5">
+              <Link key={q.id} href={`/quests/${q.id}`} className="flex items-center justify-between gap-2 p-3 text-sm hover:bg-text/5">
                 <span className="truncate">🏆 {q.title}</span>
                 <span className="shrink-0 text-xs text-lime">+{questXp(q)}</span>
               </Link>
@@ -179,6 +183,15 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
             </div>
           )}
         </section>
+      )}
+      {isMe && (
+        <BiometricDevices
+          handle={me.handle}
+          devices={(await db().from("device_keys").select("id,label,created_at,last_used_at").eq("resident_id", me.id).order("created_at", { ascending: false })).data ?? []}
+        />
+      )}
+      {isMe && (
+        <PushSettings topics={TOPICS} on={me.notify ?? TOPICS.map((t) => t.id)} vapid={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} native={{ ios: apnsConfigured(), android: fcmConfigured() }} />
       )}
       {isMe && <DeleteAccount isAdmin={myCaps.has("people")} alone={!h.residents.some((x) => x.active && x.id !== me.id)} />}
     </div>

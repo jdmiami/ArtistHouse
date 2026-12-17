@@ -6,7 +6,7 @@ import { haptic } from "@/lib/native";
 import type { QuestPhoto } from "@/lib/game";
 
 /** Shrink on the phone: ≤1280px, JPEG. A 4 MB camera photo becomes ~200 KB. */
-async function shrink(file: File) {
+export async function shrink(file: File) {
   const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
   const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
   const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);

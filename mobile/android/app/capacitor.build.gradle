@@ -10,7 +10,10 @@ android {
 dependencies {
     implementation project(':capacitor-app')
     implementation project(':capacitor-haptics')
+    implementation project(':capacitor-push-notifications')
     implementation project(':capacitor-splash-screen')
+    implementation project(':capacitor-text-zoom')
+    implementation project(':capgo-capacitor-native-biometric')
 
 }
 

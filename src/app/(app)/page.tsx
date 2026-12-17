@@ -126,7 +126,7 @@ export default async function Hub() {
         <div className="mt-3 flex items-center gap-3">
           <span className={`text-4xl ${bossHp ? "animate-float" : "grayscale"}`}>{bossHp ? "👾" : "💀"}</span>
           <div className="flex-1">
-            <div className="h-4 overflow-hidden rounded-md border border-red/40 bg-black/40">
+            <div className="h-4 overflow-hidden rounded-md border border-red/40 bg-well">
               <div className="h-full bg-gradient-to-r from-red to-pink transition-all" style={{ width: `${Math.min(100, bossHp)}%` }} />
             </div>
             <p className="mt-1 text-xs text-muted">House health {health.health}% · {health.open} open · {health.overdue} overdue</p>
@@ -169,7 +169,7 @@ export default async function Hub() {
             const s = h.stats.get(r.id)!;
             return (
               <li key={r.id}>
-                <Link href={`/residents/${r.handle}`} className="-mx-2 flex items-center gap-2.5 rounded-xl px-2 py-1.5 active:bg-white/5">
+                <Link href={`/residents/${r.handle}`} className="-mx-2 flex items-center gap-2.5 rounded-xl px-2 py-1.5 active:bg-text/5">
                   <Avatar r={r} size={30} />
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between text-xs">

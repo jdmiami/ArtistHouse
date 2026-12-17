@@ -28,6 +28,16 @@ export function Oracle() {
   const endRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
+  // Home-screen "Ask Oracle" shortcut lands on /?oracle=1.
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("oracle") !== "1") return;
+    u.searchParams.delete("oracle");
+    window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+    const t = setTimeout(() => setOpen(true), 0);
+    return () => clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = /input|textarea|select/i.test((e.target as HTMLElement)?.tagName ?? "");
@@ -112,7 +122,7 @@ export function Oracle() {
         aria-label="Open the House Oracle"
       >
         <Sparkles size={18} /> <span>Oracle</span>
-        <kbd className="rounded bg-black/20 px-1.5 text-[10px]">⌘K</kbd>
+        <kbd className="rounded bg-well px-1.5 text-[10px]">⌘K</kbd>
       </button>
 
       {open && (
@@ -123,7 +133,7 @@ export function Oracle() {
             className="card animate-sheet flex h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-b-none bg-panel md:h-auto md:max-h-[85dvh] md:rounded-b-[18px]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-white/20 md:hidden" aria-hidden />
+            <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-text/20 md:hidden" aria-hidden />
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <Sparkles className="text-pink" size={20} />
               <div className="flex-1">
@@ -143,7 +153,7 @@ export function Oracle() {
                     {EXAMPLES.map((e) => (
                       <button
                         key={e}
-                        className="rounded-xl border border-line bg-white/5 px-3 py-3 text-left text-sm active:bg-pink/15 md:rounded-full md:px-3 md:py-1 md:text-xs md:hover:border-pink md:hover:text-pink"
+                        className="rounded-xl border border-line bg-text/5 px-3 py-3 text-left text-sm active:bg-pink/15 md:rounded-full md:px-3 md:py-1 md:text-xs md:hover:border-pink md:hover:text-pink"
                         onClick={() => send(e)}
                       >
                         {e}
@@ -154,7 +164,7 @@ export function Oracle() {
               )}
               {log.map((e, i) => (
                 <div key={i} className="space-y-2">
-                  <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-white/10 px-3 py-2 text-sm">{e.input}</div>
+                  <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-text/10 px-3 py-2 text-sm">{e.input}</div>
                   {e.results.map((r, j) => (
                     <div key={j} className={`w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-bl-sm border px-3 py-2 text-sm ${r.ok ? "border-lime/30 bg-lime/10" : "border-red/40 bg-red/10"}`}>
                       {r.text}

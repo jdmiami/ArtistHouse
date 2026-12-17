@@ -23,7 +23,7 @@ export function Avatar({
       width={size}
       height={size}
       loading="lazy"
-      className={`shrink-0 rounded-[28%] bg-black/40 ${ring ? "ring-2 ring-[var(--lime)] ring-offset-2 ring-offset-[var(--ink)]" : ""} ${className}`}
+      className={`shrink-0 rounded-[28%] bg-well ${ring ? "ring-2 ring-[var(--lime)] ring-offset-2 ring-offset-[var(--ink)]" : ""} ${className}`}
       style={{ width: size, height: size, boxShadow: ring ? undefined : `0 0 0 1px #ffffff14` }}
     />
   );

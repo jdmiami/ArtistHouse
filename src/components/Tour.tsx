@@ -94,7 +94,7 @@ export function Tour({ handle, houseName, welcome }: { handle: string; houseName
   return (
     <div className="animate-fade fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm md:items-center md:p-4">
       <div role="dialog" aria-modal="true" aria-label="Welcome tour" className="card animate-sheet relative w-full max-w-md overflow-hidden rounded-b-none bg-panel pb-[max(1rem,env(safe-area-inset-bottom))] md:rounded-b-[18px]">
-        <button onClick={close} className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-xl text-muted active:bg-white/5" aria-label="Skip tour">
+        <button onClick={close} className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-xl text-muted active:bg-text/5" aria-label="Skip tour">
           <X size={18} />
         </button>
         <div
@@ -104,7 +104,7 @@ export function Tour({ handle, houseName, welcome }: { handle: string; houseName
         >
           {SLIDES.map((s, n) => (
             <section key={s.title} className="w-full shrink-0 snap-center px-6 pb-4 pt-10 text-center" aria-hidden={n !== i}>
-              <div className="mx-auto grid h-24 w-24 place-items-center rounded-3xl border border-line bg-white/5 text-5xl">{s.emoji}</div>
+              <div className="mx-auto grid h-24 w-24 place-items-center rounded-3xl border border-line bg-text/5 text-5xl">{s.emoji}</div>
               <h2 className="pixel mt-5 text-base text-lime">{n === 0 && houseName ? houseName : s.title}</h2>
               <p className="mx-auto mt-3 max-w-xs text-[15px] leading-relaxed text-text/90">{s.body}</p>
               {n === 0 && welcome && <p className="mx-auto mt-3 max-w-xs whitespace-pre-line rounded-xl border border-amber/30 bg-amber/10 p-3 text-left text-sm">{welcome}</p>}
@@ -114,7 +114,7 @@ export function Tour({ handle, houseName, welcome }: { handle: string; houseName
         <div className="flex items-center gap-3 px-5 pt-2">
           <div className="flex flex-1 gap-1.5" aria-hidden>
             {SLIDES.map((s, n) => (
-              <span key={s.title} className={`h-2 rounded-full transition-all ${n === i ? "w-6 bg-lime" : "w-2 bg-white/20"}`} />
+              <span key={s.title} className={`h-2 rounded-full transition-all ${n === i ? "w-6 bg-lime" : "w-2 bg-text/20"}`} />
             ))}
           </div>
           <span className="sr-only" aria-live="polite">Step {i + 1} of {SLIDES.length}</span>

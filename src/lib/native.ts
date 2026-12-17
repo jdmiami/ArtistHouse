@@ -1,5 +1,6 @@
 /** Thin bridge to the Capacitor shell (iOS/Android app). Everything falls back to the web when not in the app. */
-type Cap = { isNativePlatform?: () => boolean; getPlatform?: () => string; Plugins?: Record<string, Record<string, (o?: unknown) => Promise<unknown>>> };
+type PluginFn = (o?: unknown, cb?: unknown) => Promise<unknown>;
+type Cap = { isNativePlatform?: () => boolean; getPlatform?: () => string; Plugins?: Record<string, Record<string, PluginFn>> };
 const cap = (): Cap | undefined => (typeof window === "undefined" ? undefined : (window as unknown as { Capacitor?: Cap }).Capacitor);
 
 export const isNativeApp = () =>
@@ -18,3 +19,11 @@ export function haptic(kind: keyof typeof STYLE | "success" = "light") {
   if (typeof navigator === "undefined") return;
   navigator.vibrate?.(kind === "success" ? [18, 40, 30] : kind === "heavy" ? 14 : kind === "medium" ? 10 : 6);
 }
+
+/** A Capacitor plugin by name, only inside the app and only if the installed app build includes it. */
+export function plugin<T = Record<string, PluginFn>>(name: string): T | undefined {
+  if (!isNativeApp()) return undefined;
+  return cap()?.Plugins?.[name] as T | undefined;
+}
+
+export const platform = () => cap()?.getPlatform?.() ?? "web";

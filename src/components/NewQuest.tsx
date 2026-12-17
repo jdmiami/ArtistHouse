@@ -114,7 +114,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
         className="card animate-sheet max-h-[92dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-b-none bg-panel px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:rounded-b-[18px] md:pt-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-white/20 md:hidden" aria-hidden />
+        <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-text/20 md:hidden" aria-hidden />
         <div className="mb-4 flex items-center justify-between">
           <h2 className="pixel text-sm">{title}</h2>
           <button onClick={onClose} className="btn btn-ghost btn-sm" aria-label="Close"><X size={16} /></button>
@@ -125,8 +125,18 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   );
 }
 
-export function NewQuestButton({ className, children, ...props }: Omit<Props, "quest" | "onDone"> & { label?: string; className?: string; children?: React.ReactNode }) {
+export function NewQuestButton({ className, children, openOnParam, ...props }: Omit<Props, "quest" | "onDone"> & { label?: string; className?: string; children?: React.ReactNode; openOnParam?: boolean }) {
   const [open, setOpen] = useState(false);
+  // Home-screen "New quest" shortcut lands on /quests?new=1.
+  useEffect(() => {
+    if (!openOnParam) return;
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("new") !== "1") return;
+    u.searchParams.delete("new");
+    window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+    const t = setTimeout(() => setOpen(true), 0);
+    return () => clearTimeout(t);
+  }, [openOnParam]);
   return (
     <>
       <button className={className ?? "btn btn-primary btn-sm"} onClick={() => setOpen(true)}>

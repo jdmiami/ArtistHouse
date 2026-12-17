@@ -12,6 +12,10 @@ import { Offline } from "@/components/Offline";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { LevelUp } from "@/components/LevelUp";
 import { Tour } from "@/components/Tour";
+import { PushKeeper } from "@/components/PushSettings";
+import { BiometricOffer } from "@/components/Biometric";
+import { NativeBridge } from "@/components/NativeBridge";
+import { ThemePicker } from "@/components/Theme";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireMe();
@@ -20,7 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl gap-6 px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(.75rem,env(safe-area-inset-top))] sm:px-5 md:pb-10 md:pt-4">
       {/* Solid strip under the iOS status bar when installed to the home screen. */}
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[env(safe-area-inset-top)] bg-ink md:hidden" />
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[env(safe-area-inset-top)] bg-[var(--statusbar)] md:hidden" />
       <aside className="sticky top-4 hidden h-[calc(100dvh-2rem)] w-60 shrink-0 flex-col gap-5 md:flex">
         <Link href="/" className="block px-2">
           <p className="pixel text-[10px] uppercase leading-tight text-pink">Make Artist House<br />Great Again</p>
@@ -36,7 +40,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </Link>
         <Nav />
-        <div className="mt-auto">
+        <div className="mt-auto space-y-3">
+          <ThemePicker compact />
           <SignOut />
           <p className="mt-3 flex gap-3 px-3 text-[11px] text-muted">
             <Link href="/support" className="hover:text-text">Support</Link>
@@ -64,6 +69,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Realtime />
       <PullToRefresh />
       <Offline handle={me.handle} profile={`/residents/${me.handle}`} />
+      <NativeBridge />
+      <BiometricOffer handle={me.handle} />
+      <PushKeeper vapid={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} />
       <Tour handle={me.handle} houseName={settings?.house_name} welcome={settings?.welcome} />
       <LevelUp
         handle={me.handle}

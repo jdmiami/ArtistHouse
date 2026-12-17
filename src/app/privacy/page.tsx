@@ -19,6 +19,15 @@ export default function Privacy() {
           <li>What you do in the house: quests you create, take or finish, comments, kudos, work hours, projects, perk ideas and votes, and the house activity feed.</li>
           <li>Photos you choose to add to a quest as before/after proof. They are shrunk on your phone first, only people in your house can see them, and the author or a quest manager can delete them at any time.</li>
           <li>One sign-in cookie that keeps you logged in for up to 60 days.</li>
+          <li>
+            If you turn on notifications: a push address for that phone or browser (issued by Apple, Google or your browser&apos;s push service) and
+            which alerts you picked. Turning them off, signing out from offline data, or deleting your account removes it.
+          </li>
+          <li>
+            If you turn on Face ID or fingerprint unlock in the app: a random key kept on your phone in its secure keychain, behind your Face ID or
+            fingerprint. We store only a one-way hash of it, plus a label like &ldquo;iPhone&rdquo;. Your face and fingerprints never leave your phone and
+            we never see them. You can remove a phone at any time on your character page.
+          </li>
         </ul>
       </section>
       <section>
@@ -38,6 +47,10 @@ export default function Privacy() {
             snapshot of the house (resident names and handles, this week&apos;s hours, project names and open quest titles) is sent through the Vercel AI
             Gateway to an AI model (Google Gemini) to work out what you meant. We don&apos;t store the command text; only what it creates, like a new
             quest, is saved.
+          </li>
+          <li>
+            <b>Notifications</b>, if you turn them on, are delivered by Apple Push Notification service, Google Firebase Cloud Messaging or your
+            browser&apos;s push service. They carry only a short title and line, like &ldquo;Sam gave you a quest: Fix the faucet&rdquo;.
           </li>
           <li>Your phone&apos;s app store (Apple or Google) handles the download, under their own privacy policies.</li>
         </ul>

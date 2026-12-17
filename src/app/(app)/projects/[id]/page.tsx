@@ -92,7 +92,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               const sl = h.residents.find((r) => r.id === sp.lead_id);
               return (
                 <li key={sp.id}>
-                  <Link href={`/projects/${sp.id}`} className="flex items-center gap-3 rounded-xl border border-line p-3 active:bg-white/5">
+                  <Link href={`/projects/${sp.id}`} className="flex items-center gap-3 rounded-xl border border-line p-3 active:bg-text/5">
                     <span className="text-2xl">{sp.emoji}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{sp.title}</span>

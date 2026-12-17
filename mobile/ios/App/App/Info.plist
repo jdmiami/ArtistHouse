@@ -37,6 +37,46 @@
 	</array>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleLightContent</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Sign in to the house with Face ID instead of typing your PIN.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.makeartisthousegreatagain.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>artisthouse</string>
+			</array>
+		</dict>
+	</array>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>log</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Log hours</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>clock</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>quest</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>New quest</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>plus.circle</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>oracle</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Ask Oracle</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>sparkles</string>
+		</dict>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a before or after photo as proof on a house quest.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

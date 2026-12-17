@@ -98,7 +98,7 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
                       <div key={d} className="flex flex-col items-center gap-1">
                         <span
                           className="grid h-7 w-full place-items-center rounded-md text-[10px] font-bold"
-                          style={{ background: m ? `color-mix(in oklab, var(--cyan) ${Math.min(80, 15 + m / 6)}%, transparent)` : "#ffffff08" }}
+                          style={{ background: m ? `color-mix(in oklab, var(--cyan) ${Math.min(80, 15 + m / 6)}%, transparent)` : "var(--track)" }}
                         >
                           {m ? fmtHours(m) : ""}
                         </span>
@@ -131,7 +131,7 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
                     <td className="p-3"><Link href={`/residents/${r.handle}`} className="flex items-center gap-2"><Avatar r={r} size={26} /> {r.name}</Link></td>
                     {days.map((d) => {
                       const m = mine.filter((l) => l.work_date === d).reduce((s, l) => s + l.minutes, 0);
-                      return <td key={d} className="p-3 text-center">{m ? <span className="rounded-md px-1.5 py-0.5" style={{ background: `color-mix(in oklab, var(--cyan) ${Math.min(80, 15 + m / 6)}%, transparent)` }}>{fmtHours(m)}</span> : <span className="text-white/15">·</span>}</td>;
+                      return <td key={d} className="p-3 text-center">{m ? <span className="rounded-md px-1.5 py-0.5" style={{ background: `color-mix(in oklab, var(--cyan) ${Math.min(80, 15 + m / 6)}%, transparent)` }}>{fmtHours(m)}</span> : <span className="text-text/15">·</span>}</td>;
                     })}
                     <td className="p-3 text-right font-bold">{fmtHours(sum)}{freeMins(r.id) > 0 && <span className="block text-[10px] font-normal text-amber">+{fmtHours(freeMins(r.id))} free</span>}</td>
                     <td className="p-3"><XPBar progress={goal ? sum / goal : 1} height={6} color={sum >= goal ? "var(--lime)" : "var(--violet)"} /><p className="mt-1 text-[10px] text-muted">{sum >= goal ? "met ✓" : `${fmtHours(goal - sum)} to go`}</p></td>

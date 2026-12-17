@@ -1,5 +1,7 @@
 "use server";
 
+import { createHash, randomBytes } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { broadcastChange, db } from "@/lib/db";
@@ -8,6 +10,8 @@ import { hashPin, validPin, verifyPin } from "@/lib/pin";
 import { createSession, destroySession, requireMe } from "@/lib/session";
 import { can, canRunProject, capsOf, TITLES } from "@/lib/roles";
 import { completeQuestById } from "@/lib/commands";
+import { isPushEndpoint, notifyLater, sendPush, TOPICS, type Topic } from "@/lib/push";
+import { fmtHours } from "@/lib/game";
 import {
   addDaysISO,
   AVATAR_BGS,
@@ -236,6 +240,7 @@ export async function createQuest(_: FormState, f: FormData): Promise<FormState>
     .single();
   if (error) return { error: error.message };
   await logActivity(me.id, "created", `${me.name} posted quest “${fields.title}”`, `/quests/${data.id}`);
+  if (assignee_id !== me.id) notifyLater([assignee_id], "assigned", { title: `🗡️ ${me.name} gave you a quest`, body: fields.title, url: `/quests/${data.id}`, tag: `quest-${data.id}` });
   await changed();
   return { ok: `Quest posted: ${fields.title}` };
 }
@@ -249,9 +254,12 @@ export async function updateQuest(_: FormState, f: FormData): Promise<FormState>
   if (!cur) return { error: "Quest not found." };
   if (cur.created_by !== me.id && cur.assignee_id !== me.id && !(await canRunQuest(me, id, "quests")))
     return { error: "Only the quest's creator, its assignee, the project's leads or the property manager can edit it." };
-  const assignee_id = str(f, "assignee_id") || null;
-  const { error } = await db().from("quests").update({ ...fields, assignee_id: assignee_id === "me" ? me.id : assignee_id }).eq("id", id);
+  const raw = str(f, "assignee_id") || null;
+  const assignee_id = raw === "me" ? me.id : raw;
+  const { error } = await db().from("quests").update({ ...fields, assignee_id }).eq("id", id);
   if (error) return { error: error.message };
+  if (assignee_id && assignee_id !== cur.assignee_id && assignee_id !== me.id)
+    notifyLater([assignee_id], "assigned", { title: `🗡️ ${me.name} gave you a quest`, body: fields.title, url: `/quests/${id}`, tag: `quest-${id}` });
   await logActivity(me.id, "updated", `${me.name} edited “${fields.title}”`, `/quests/${id}`);
   await changed();
   return { ok: "Saved." };
@@ -407,7 +415,9 @@ export async function logHours(_: FormState, f: FormData): Promise<FormState> {
 export async function verifyLog(id: string) {
   const me = await requireMe();
   if (!can(me, "hours")) return;
-  await db().from("work_logs").update({ verified_by: me.id }).eq("id", id);
+  const { data: l } = await db().from("work_logs").update({ verified_by: me.id }).eq("id", id).select("resident_id,minutes,kind").maybeSingle();
+  if (l && l.resident_id !== me.id)
+    notifyLater([l.resident_id], "hours", { title: "✅ Hours approved", body: `${me.name} approved ${fmtHours(l.minutes)} of ${l.kind === "free" ? "free work" : "work exchange"}.`, url: "/exchange", tag: "hours" });
   await changed();
 }
 
@@ -428,6 +438,7 @@ export async function giveKudos(_: FormState, f: FormData): Promise<FormState> {
   if (!to) return { error: "Unknown resident." };
   await db().from("kudos").insert({ from_id: me.id, to_id, note });
   await logActivity(me.id, "kudos", `${me.name} thanked ${to.name}${note ? `: “${note}”` : ""} 💌`, `/residents/${to.handle}`);
+  notifyLater([to_id], "kudos", { title: `💌 ${me.name} thanked you`, body: note ?? "Kudos for your work in the house.", url: `/residents/${to.handle}`, tag: "kudos" });
   await changed();
   return { ok: `Kudos sent to ${to.name} 💌` };
 }
@@ -485,6 +496,8 @@ export async function adminUpdateResident(_: FormState, f: FormData): Promise<Fo
     if (resetPin) {
       if (!validPin(resetPin)) return { error: "PIN must be 4–8 digits." };
       Object.assign(patch, { pin_hash: await hashPin(resetPin), failed_pins: 0, locked_until: null });
+      // A reset PIN usually means a lost or shared phone: its Face ID / fingerprint keys stop working too.
+      await db().from("device_keys").delete().eq("resident_id", id);
     }
     const added = titles.filter((t) => !(target.titles ?? []).includes(t));
     if (added.length)
@@ -564,6 +577,12 @@ export async function proposePerk(_: FormState, f: FormData): Promise<FormState>
   });
   if (error) return { error: error.message };
   await logActivity(me.id, "perk", `${me.name} ${can(me, "perks") ? "offered" : "suggested"} a perk: “${title}” — vote now ✨`, "/perks");
+  notifyLater((await getHouse()).active.filter((r) => r.id !== me.id).map((r) => r.id), "perks", {
+    title: `🗳️ New perk: ${title}`,
+    body: `${me.name} ${can(me, "perks") ? "offered" : "suggested"} it. Tap to vote.`,
+    url: "/perks",
+    tag: "perks",
+  });
   await changed();
   return { ok: "Up for a vote ✨" };
 }
@@ -616,6 +635,18 @@ export async function decidePerk(_: FormState, f: FormData): Promise<FormState> 
   await db().from("perks").update(patch).eq("id", id);
   const verb = { bought: "bought 🎉", installed: "is installed — enjoy! 🥳", declined: "was declined", voting: "is back up for a vote" }[decision];
   await logActivity(me.id, "perk", `Perk “${p.title}” ${verb}`, decision === "bought" && patch.project_id ? `/projects/${patch.project_id}` : "/perks");
+  if (decision === "bought" || decision === "installed")
+    notifyLater((await getHouse()).active.filter((r) => r.id !== me.id).map((r) => r.id), "perks", {
+      title: decision === "bought" ? `🎉 ${p.title} was bought` : `🥳 ${p.title} is installed`,
+      body:
+        decision === "bought"
+          ? Number(patch.free_hours_each) > 0
+            ? `Help set it up: ${patch.free_hours_each}h of free work each. It earns XP, not exchange hours.`
+            : "Help set it up — free work earns XP."
+          : "Enjoy it!",
+      url: decision === "bought" && patch.project_id ? `/projects/${patch.project_id}` : "/perks",
+      tag: `perk-${id}`,
+    });
   await changed();
   return { ok: "Saved." };
 }
@@ -665,4 +696,76 @@ export async function deleteQuestPhoto(photoId: string) {
   if (!ph || (ph.author_id !== me.id && !(await canRunQuest(me, ph.quest_id, "quests")))) return;
   await db().from("quest_photos").delete().eq("id", photoId);
   await changed();
+}
+
+// ---------------- Notifications ----------------
+
+export async function savePushSub(sub: { kind: "web" | "fcm" | "apns"; endpoint: string; p256dh?: string; auth?: string }) {
+  const me = await requireMe();
+  const kind = sub.kind === "fcm" || sub.kind === "apns" ? sub.kind : "web";
+  const endpoint = String(sub.endpoint ?? "").slice(0, 2048);
+  if (kind === "web" && !isPushEndpoint(endpoint)) return { error: "That isn't a browser push address." };
+  if (kind === "fcm" && !/^[\w:-]{20,1024}$/.test(endpoint)) return { error: "That isn't an app push token." };
+  if (kind === "apns" && !/^[0-9a-fA-F]{32,200}$/.test(endpoint)) return { error: "That isn't an iPhone push token." };
+  const row = { resident_id: me.id, kind, endpoint, p256dh: kind === "web" ? String(sub.p256dh ?? "").slice(0, 256) : null, auth: kind === "web" ? String(sub.auth ?? "").slice(0, 256) : null };
+  const { error } = await db().from("push_subs").upsert(row, { onConflict: "endpoint" });
+  return error ? { error: error.message } : { ok: "On" };
+}
+
+export async function removePushSub(endpoint: string) {
+  const me = await requireMe();
+  await db().from("push_subs").delete().eq("endpoint", String(endpoint).slice(0, 2048)).eq("resident_id", me.id);
+}
+
+export async function setNotifyPrefs(topics: string[]) {
+  const me = await requireMe();
+  const allowed = new Set<string>(TOPICS.map((t) => t.id));
+  const list = [...new Set(topics.filter((t) => allowed.has(t)))] as Topic[];
+  await db().from("residents").update({ notify: list }).eq("id", me.id);
+  revalidatePath(`/residents/${me.handle}`);
+}
+
+export async function sendTestPush() {
+  const me = await requireMe();
+  const r = await sendPush([me.id], "test", { title: "🔔 It works", body: `Hi ${me.name.split(" ")[0]} — the house can reach this device.`, url: `/residents/${me.handle}`, tag: "test" });
+  return r.sent ? { ok: `Sent to ${r.sent} device${r.sent === 1 ? "" : "s"}.` } : { error: "No device is signed up yet on this account." };
+}
+
+// ---------------- Face ID / fingerprint (device keys) ----------------
+// The phone keeps a random 256-bit key in its Keychain/Keystore, locked behind biometrics. We keep only its hash.
+
+const sha256 = (t: string) => createHash("sha256").update(t).digest("hex");
+
+export async function enrollDevice(label: string) {
+  const me = await requireMe();
+  const token = randomBytes(32).toString("base64url");
+  const { data, error } = await db()
+    .from("device_keys")
+    .insert({ resident_id: me.id, token_hash: sha256(token), label: String(label || "Phone").slice(0, 60) })
+    .select("id")
+    .single();
+  if (error) return { error: error.message };
+  // Keep the newest five per person.
+  const { data: all } = await db().from("device_keys").select("id").eq("resident_id", me.id).order("created_at", { ascending: false });
+  const extra = (all ?? []).slice(5).map((d) => d.id);
+  if (extra.length) await db().from("device_keys").delete().in("id", extra);
+  return { ok: true as const, id: data.id as string, handle: me.handle, token };
+}
+
+export async function unlockWithDevice(handle: string, token: string) {
+  if (typeof token !== "string" || token.length < 40 || token.length > 100) return { error: "This phone's unlock key isn't valid any more. Use your PIN." };
+  const { data: k } = await db().from("device_keys").select("id,resident_id").eq("token_hash", sha256(token)).maybeSingle();
+  if (!k) return { error: "This phone's unlock key was removed. Use your PIN." };
+  const { data: r } = await db().from("residents").select("id,handle,active").eq("id", k.resident_id).maybeSingle();
+  if (!r || !r.active || r.handle !== handle) return { error: "This phone's unlock key isn't valid any more. Use your PIN." };
+  await db().from("device_keys").update({ last_used_at: new Date().toISOString() }).eq("id", k.id);
+  await db().from("residents").update({ failed_pins: 0, locked_until: null }).eq("id", r.id);
+  await createSession(r.id);
+  return { ok: true as const };
+}
+
+export async function forgetDevice(id: string) {
+  const me = await requireMe();
+  await db().from("device_keys").delete().eq("id", id).eq("resident_id", me.id);
+  revalidatePath(`/residents/${me.handle}`);
 }

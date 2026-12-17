@@ -18,7 +18,7 @@ export function ActivityFeed({ items, residents }: { items: Activity[]; resident
             </div>
           </div>
         );
-        return <li key={a.id}>{a.link ? <Link href={a.link} className="block rounded-lg hover:bg-white/5">{body}</Link> : body}</li>;
+        return <li key={a.id}>{a.link ? <Link href={a.link} className="block rounded-lg hover:bg-text/5">{body}</Link> : body}</li>;
       })}
     </ol>
   );

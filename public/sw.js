@@ -1,6 +1,6 @@
 // Artist House service worker: keeps the pages you've opened available offline.
 // Static assets: cache-first. Pages: network-first, falling back to the last copy. API (except avatars): network only.
-const V = "ah-v3";
+const V = "ah-v5";
 const STATIC = `${V}-static`;
 const PAGES = `${V}-pages`;
 const IMG = `${V}-img`;
@@ -16,7 +16,7 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(V)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(V) && k !== "ah-share").map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -43,7 +43,7 @@ self.addEventListener("message", (e) => {
   const d = e.data || {};
   if (d.type === "warm" && Array.isArray(d.urls)) e.waitUntil(warm(d.urls));
   // Sign-out: forget every personal page and picture on this device.
-  if (d.type === "clear") e.waitUntil(Promise.all([caches.delete(PAGES), caches.delete(IMG)]).then(() => caches.open(PAGES)).then((c) => c.add(OFFLINE)));
+  if (d.type === "clear") e.waitUntil(Promise.all([caches.delete(PAGES), caches.delete(IMG), caches.delete("ah-share")]).then(() => caches.open(PAGES)).then((c) => c.add(OFFLINE)));
 });
 
 async function cacheFirst(req, name) {
@@ -86,8 +86,24 @@ async function networkFirstPage(req) {
   }
 }
 
+// Share target: a photo shared from the camera roll arrives as a POST. Keep it on the device (never in the page cache)
+// and open /share, where you pick the quest. Nothing is uploaded until you choose.
+const SHARE = "ah-share";
+async function receiveShare(req) {
+  try {
+    const form = await req.formData();
+    const file = form.get("photo");
+    const cache = await caches.open(SHARE);
+    await cache.delete("/share/photo");
+    if (file && typeof file !== "string") await cache.put("/share/photo", new Response(file, { headers: { "content-type": file.type || "image/jpeg" } }));
+  } catch {}
+  return Response.redirect("/share", 303);
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
+  // Only the OS share sheet's form post; the /share page's own server action (Next-Action header) goes to the server.
+  if (req.method === "POST" && new URL(req.url).pathname === "/share" && !req.headers.has("next-action")) return e.respondWith(receiveShare(req));
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
@@ -98,4 +114,40 @@ self.addEventListener("fetch", (e) => {
   // In-app navigations (RSC data requests) are left to the network: offline they fail, the router falls back
   // to a full page load, and that is answered from the page cache above.
   if (req.mode === "navigate") return e.respondWith(networkFirstPage(req));
+});
+
+// ---- Push notifications ----
+self.addEventListener("push", (e) => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch { m = { title: "Artist House", body: e.data && e.data.text() }; }
+  e.waitUntil(
+    self.registration.showNotification(m.title || "Artist House", {
+      body: m.body || "",
+      icon: "/icon",
+      badge: "/badge.png",
+      tag: m.tag,
+      renotify: !!m.tag,
+      data: { url: m.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const win = list.find((c) => new URL(c.url).origin === url.origin);
+      if (win) return win.focus().then((w) => (w || win).navigate(url.href)).catch(() => self.clients.openWindow(url.href));
+      return self.clients.openWindow(url.href);
+    }),
+  );
+});
+
+// Subscriptions can be rotated by the browser; re-save the new one under the same account.
+self.addEventListener("pushsubscriptionchange", (e) => {
+  e.waitUntil(
+    self.clients.matchAll({ type: "window" }).then((list) => list.forEach((c) => c.postMessage({ type: "push-resubscribe" }))),
+  );
 });

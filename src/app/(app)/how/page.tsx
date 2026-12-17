@@ -114,7 +114,7 @@ export default async function HowPage() {
           Press <kbd className="chip">⌘K</kbd> or <kbd className="chip">/</kbd> (or tap ✦). Talk normally — a small free AI model turns it into actions.
           If the AI is unavailable, or you start with “/”, a built-in offline parser handles these patterns:
         </p>
-        <pre className="mt-3 overflow-x-auto rounded-xl bg-black/40 p-4 text-xs leading-relaxed text-cyan">{HELP_TEXT}</pre>
+        <pre className="mt-3 overflow-x-auto rounded-xl bg-well p-4 text-xs leading-relaxed text-cyan">{HELP_TEXT}</pre>
         <p className="mt-3 text-xs text-muted">The Oracle can add, update, claim and complete quests, start projects, log your hours and send kudos. It can never delete anything.</p>
       </section>
     </div>

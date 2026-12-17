@@ -6,6 +6,7 @@ import { getResidents, getSettings } from "@/lib/data";
 import { getMe } from "@/lib/session";
 import { AuthShell } from "@/components/AuthShell";
 import { LoginForm } from "./LoginForm";
+import { BiometricLogin } from "@/components/Biometric";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const { deleted } = await searchParams;
@@ -18,6 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <AuthShell title={s.house_name} subtitle="Who's checking in?">
       {deleted && <p role="status" className="mb-4 rounded-xl border border-line bg-panel-2 p-3 text-center text-sm">Your account and its data were deleted. Thanks for everything you did for the house ✦</p>}
+      <BiometricLogin houseName={s.house_name} />
       <LoginForm residents={residents} />
       <p className="mt-8 text-center text-sm text-muted">
         New here? <Link href="/join" className="text-lime underline-offset-4 hover:underline">Join the house</Link>

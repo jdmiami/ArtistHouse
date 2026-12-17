@@ -1,4 +1,5 @@
 "use client";
+import { stopPushHere } from "./PushSettings";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { CloudOff, RefreshCw } from "lucide-react";
@@ -89,7 +90,7 @@ export function Offline({ handle, profile }: { handle: string; profile: string }
     <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+.5rem)] z-[55] mx-auto max-w-md md:bottom-6 md:top-auto" role="status">
       <div
         className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-sm font-semibold shadow-lg backdrop-blur-xl ${
-          !online ? "border-amber/40 bg-[#2a1f0bee] text-amber" : synced ? "border-lime/40 bg-[#1a240bee] text-lime" : "border-cyan/40 bg-[#0b2228ee] text-cyan"
+          !online ? "border-amber/40 bg-tint-amber text-amber" : synced ? "border-lime/40 bg-tint-lime text-lime" : "border-cyan/40 bg-tint-cyan text-cyan"
         }`}
       >
         {!online ? <CloudOff size={16} /> : <RefreshCw size={16} className={synced ? "" : "animate-spin"} />}
@@ -107,6 +108,7 @@ export function Offline({ handle, profile }: { handle: string; profile: string }
 
 /** Sign out, and wipe this device's offline copies of house pages first. */
 export function clearOfflineData() {
+  void stopPushHere();
   navigator.serviceWorker?.controller?.postMessage({ type: "clear" });
   sessionStorage.removeItem("ah-warm");
 }

@@ -1,7 +1,7 @@
 export function XPBar({ progress, color = "var(--lime)", height = 10 }: { progress: number; color?: string; height?: number }) {
   const p = Math.max(0, Math.min(1, progress));
   return (
-    <div className="w-full overflow-hidden rounded-full bg-white/8" style={{ height }}>
+    <div className="w-full overflow-hidden rounded-full bg-text/8" style={{ height }}>
       <div
         className="xp-shine h-full rounded-full transition-[width] duration-700"
         style={{ width: `${Math.max(p * 100, p > 0 ? 3 : 0)}%`, backgroundImage: `linear-gradient(90deg, ${color}, #ffffffcc, ${color})` }}
@@ -17,7 +17,7 @@ export function Ring({ value, size = 88, stroke = 9, color = "var(--lime)", chil
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#ffffff12" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--track)" strokeWidth={stroke} fill="none" />
         <circle
           cx={size / 2}
           cy={size / 2}

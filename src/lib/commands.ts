@@ -1,4 +1,5 @@
 import "server-only";
+import { notifyLater } from "./push";
 import { z } from "zod";
 import { db } from "./db";
 import { getHouse, logActivity, suggestAssignee, workKindForQuest, type House } from "./data";
@@ -155,6 +156,8 @@ export async function executeCommands(cmds: Command[], me: Resident): Promise<Co
           const { data, error } = await sb.from("quests").insert(row).select("id").single();
           if (error) throw error;
           await logActivity(me.id, "created", `${me.name} posted quest “${row.title}”${assignee ? ` for ${assignee.name}` : ""}`, `/quests/${data.id}`);
+          if (assignee && assignee.id !== me.id)
+            notifyLater([assignee.id], "assigned", { title: `🗡️ ${me.name} gave you a quest`, body: row.title, url: `/quests/${data.id}`, tag: `quest-${data.id}` });
           results.push({
             ok: true,
             text: `📜 New quest “${row.title}”${assignee ? ` → ${assignee.name}` : ""}${project ? ` in ${project.title}` : ""}${row.due_date ? ` · due ${row.due_date}` : ""}`,
@@ -177,7 +180,11 @@ export async function executeCommands(cmds: Command[], me: Resident): Promise<Co
           if (c.status === "doing") patch.started_at = new Date().toISOString();
           if (c.assignee) {
             const r = c.assignee === "auto" ? suggestAssignee(h)?.r : findResident(h, c.assignee, me);
-            if (r) patch.assignee_id = r.id;
+            if (r) {
+              patch.assignee_id = r.id;
+              if (r.id !== me.id && r.id !== q.assignee_id)
+                notifyLater([r.id], "assigned", { title: `🗡️ ${me.name} gave you a quest`, body: q.title, url: `/quests/${q.id}`, tag: `quest-${q.id}` });
+            }
             else if (["nobody", "none", "unassigned"].includes(norm(c.assignee))) patch.assignee_id = null;
           }
           if (c.priority) patch.priority = pick(PRIORITIES, c.priority, q.priority);

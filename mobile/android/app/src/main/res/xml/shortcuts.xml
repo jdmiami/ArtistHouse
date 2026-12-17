@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="log" android:enabled="true" android:icon="@drawable/ic_shortcut_log"
+        android:shortcutShortLabel="@string/shortcut_log" android:shortcutLongLabel="@string/shortcut_log_long">
+        <intent android:action="android.intent.action.VIEW" android:data="artisthouse://go/log"
+            android:targetPackage="com.makeartisthousegreatagain.app" android:targetClass="com.makeartisthousegreatagain.app.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="quest" android:enabled="true" android:icon="@drawable/ic_shortcut_quest"
+        android:shortcutShortLabel="@string/shortcut_quest" android:shortcutLongLabel="@string/shortcut_quest_long">
+        <intent android:action="android.intent.action.VIEW" android:data="artisthouse://go/quest"
+            android:targetPackage="com.makeartisthousegreatagain.app" android:targetClass="com.makeartisthousegreatagain.app.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="oracle" android:enabled="true" android:icon="@drawable/ic_shortcut_oracle"
+        android:shortcutShortLabel="@string/shortcut_oracle" android:shortcutLongLabel="@string/shortcut_oracle_long">
+        <intent android:action="android.intent.action.VIEW" android:data="artisthouse://go/oracle"
+            android:targetPackage="com.makeartisthousegreatagain.app" android:targetClass="com.makeartisthousegreatagain.app.MainActivity" />
+    </shortcut>
+</shortcuts>

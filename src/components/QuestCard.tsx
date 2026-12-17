@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { inkOf } from "@/lib/theme";
 import { Repeat, CalendarClock } from "lucide-react";
 import { categoryById, isOverdue, priorityById, questXp, relDue, zoneById, type Project, type Quest, type Resident } from "@/lib/game";
 import { Avatar } from "./Avatar";
@@ -26,7 +27,7 @@ export function QuestCard({ q, assignee, project, meId, actions = true }: { q: Q
             <span className={`chip ${late ? "border-red/50 text-red" : ""}`}><CalendarClock size={11} /> {relDue(q.due_date)}</span>
           )}
           {q.recurrence !== "none" && <span className="chip text-cyan"><Repeat size={11} /> {q.recurrence}</span>}
-          {project && <span className="chip" style={{ color: project.color }}>{project.emoji} {project.title}</span>}
+          {project && <span className="chip" style={{ color: inkOf(project.color) }}>{project.emoji} {project.title}</span>}
         </div>
       </Link>
       <div className="mt-3 flex items-center justify-between gap-2">

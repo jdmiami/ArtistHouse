@@ -1,5 +1,6 @@
 "use client";
 import { haptic } from "@/lib/native";
+import { inkOf } from "@/lib/theme";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarClock, Repeat, ChevronLeft, ChevronRight } from "lucide-react";
@@ -63,7 +64,7 @@ export function QuestCardClient({ q, assignee, project, onMove }: { q: Quest; as
           aria-hidden
           className={`absolute inset-0 flex items-center rounded-[18px] px-4 text-sm font-bold transition-colors ${dx > 0 ? "justify-start" : "justify-end"}`}
           style={{
-            background: armed ? (hint?.id === "done" ? "color-mix(in oklab, var(--lime) 35%, transparent)" : "color-mix(in oklab, var(--cyan) 28%, transparent)") : "#ffffff0d",
+            background: armed ? (hint?.id === "done" ? "color-mix(in oklab, var(--lime) 35%, transparent)" : "color-mix(in oklab, var(--cyan) 28%, transparent)") : "var(--track)",
             color: armed ? "var(--text)" : "var(--muted)",
           }}
         >
@@ -103,7 +104,7 @@ export function QuestCardClient({ q, assignee, project, onMove }: { q: Quest; as
             <span className="chip text-lime">+{questXp(q)}</span>
             {q.due_date && <span className={`chip ${isOverdue(q) ? "border-red/50 text-red" : ""}`}><CalendarClock size={11} />{relDue(q.due_date)}</span>}
             {q.recurrence !== "none" && <span className="chip text-cyan"><Repeat size={11} /></span>}
-            {project && <span className="chip" style={{ color: project.color }}>{project.emoji}</span>}
+            {project && <span className="chip" style={{ color: inkOf(project.color) }}>{project.emoji}</span>}
           </div>
         </Link>
         <div className="mt-2.5 flex items-center justify-between">

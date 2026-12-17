@@ -27,7 +27,7 @@ export function Nav() {
             key={href}
             href={href}
             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-              active(href) ? "bg-lime text-ink shadow-[0_0_24px_-6px_var(--lime)]" : "text-muted hover:bg-white/5 hover:text-text"
+              active(href) ? "bg-lime text-ink shadow-[0_0_24px_-6px_var(--lime)]" : "text-muted hover:bg-text/5 hover:text-text"
             }`}
           >
             <Icon size={18} /> {label}
@@ -55,7 +55,7 @@ export function NavMobile() {
     <nav
       aria-label="Main"
       style={{ viewTransitionName: "dock" }}
-      className="fixed inset-x-3 bottom-[max(.6rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 items-end rounded-[22px] border border-line bg-[#141220ee] px-1 py-1.5 shadow-[0_12px_40px_-8px_#000] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-3 bottom-[max(.6rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 items-end rounded-[22px] border border-line bg-dock px-1 py-1.5 shadow-[0_12px_40px_-8px_#000] backdrop-blur-xl md:hidden"
     >
       {DOCK.map((item) =>
         item ? (
@@ -94,12 +94,12 @@ export function BoardSwitch() {
     { href: "/projects", label: "Projects", icon: FolderKanban },
   ];
   return (
-    <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-black/30 p-1 md:hidden">
+    <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-well p-1 md:hidden">
       {tabs.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
-          className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold transition ${active(href) ? "bg-lime text-ink" : "text-muted active:bg-white/5"}`}
+          className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold transition ${active(href) ? "bg-lime text-ink" : "text-muted active:bg-text/5"}`}
         >
           <Icon size={16} /> {label}
         </Link>

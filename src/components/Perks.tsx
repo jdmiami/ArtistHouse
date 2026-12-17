@@ -26,7 +26,7 @@ export function ProposePerkButton({ isOwner }: { isOwner: boolean }) {
           <input type="hidden" name="emoji" value={emoji} />
           <div className="flex flex-wrap gap-1.5">
             {EMOJIS.map((e) => (
-              <button type="button" key={e} aria-label={`Icon ${e}`} onClick={() => setEmoji(e)} className={`grid h-11 w-11 place-items-center rounded-lg text-lg ${emoji === e ? "bg-white/15 ring-2 ring-lime" : "bg-white/5"}`}>{e}</button>
+              <button type="button" key={e} aria-label={`Icon ${e}`} onClick={() => setEmoji(e)} className={`grid h-11 w-11 place-items-center rounded-lg text-lg ${emoji === e ? "bg-text/15 ring-2 ring-lime" : "bg-text/5"}`}>{e}</button>
             ))}
           </div>
           <div><label className="label" htmlFor="perk-title">Perk or amenity</label><input id="perk-title" name="title" className="input" required maxLength={100} placeholder="Espresso machine for the kitchen" /></div>
@@ -55,7 +55,7 @@ export function VoteButton({ id, voted, count, open }: { id: string; voted: bool
         haptic(v.voted ? "light" : "medium");
         start(async () => { await votePerk(id); setOpt(null); });
       }}
-      className={`flex min-h-14 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border text-sm font-bold transition active:scale-95 ${v.voted ? "border-lime bg-lime/15 text-lime" : "border-line bg-white/5"} ${!open ? "opacity-60" : ""}`}
+      className={`flex min-h-14 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border text-sm font-bold transition active:scale-95 ${v.voted ? "border-lime bg-lime/15 text-lime" : "border-line bg-text/5"} ${!open ? "opacity-60" : ""}`}
     >
       <span aria-hidden className="text-base leading-none">{v.voted ? "▲" : "△"}</span>
       <span>{v.count}</span>

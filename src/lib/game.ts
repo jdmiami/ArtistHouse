@@ -21,6 +21,8 @@ export type Resident = {
   active: boolean;
   created_at: string;
   titles: string[];
+  /** Only loaded for the signed-in person. */
+  notify?: string[];
 };
 
 export type Quest = {

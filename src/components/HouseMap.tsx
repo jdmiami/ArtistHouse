@@ -101,15 +101,15 @@ export function HouseMap({
         {room && (
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl border border-line bg-white/5 py-2">
+              <div className="rounded-xl border border-line bg-text/5 py-2">
                 <p className="text-lg font-bold">{inRoom.length}</p>
                 <p className="text-[10px] uppercase tracking-wider text-muted">open</p>
               </div>
-              <div className="rounded-xl border border-line bg-white/5 py-2">
+              <div className="rounded-xl border border-line bg-text/5 py-2">
                 <p className="text-lg font-bold text-red">{inRoom.filter((q) => q.priority === "urgent" || isOverdue(q)).length}</p>
                 <p className="text-[10px] uppercase tracking-wider text-muted">urgent / late</p>
               </div>
-              <div className="rounded-xl border border-line bg-white/5 py-2">
+              <div className="rounded-xl border border-line bg-text/5 py-2">
                 <p className="text-lg font-bold text-lime">{doneHere}</p>
                 <p className="text-[10px] uppercase tracking-wider text-muted">done</p>
               </div>

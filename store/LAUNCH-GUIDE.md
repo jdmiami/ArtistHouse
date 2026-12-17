@@ -90,7 +90,9 @@ Testing → **Closed testing** → Create track → **Create new release** →
   - **App activity → Other user-generated content** (quests, comments, kudos, hours) (app functionality)
   - **App activity → App interactions** (activity feed) (app functionality)
   - **Photos and videos → Photos** (optional before/after proof on quests; collected, not shared, optional) (app functionality)
-- Not collected: location, contacts, email, phone, financial, health, device IDs, crash logs, analytics.
+  - **Device or other IDs** (push token, only if the person turns notifications on; optional) (app functionality)
+- Not collected: location, contacts, email, phone, financial, health, crash logs, analytics.
+- Fingerprint / face unlock: nothing biometric is collected. The phone checks the fingerprint itself and only releases a random key; answer **No** for biometric data.
 
 ### 5. Store listing (Grow → Store presence → Main store listing)
 Copy from `listing.md`. Assets:
@@ -122,7 +124,8 @@ about 1 to 2 days. An organization needs a D-U-N-S number.
 
 ### 2. Register the app
 - https://developer.apple.com/account/resources/identifiers → **+** → App IDs → App →
-  Bundle ID **explicit** `com.makeartisthousegreatagain.app`, no extra capabilities.
+  Bundle ID **explicit** `com.makeartisthousegreatagain.app`, capability **Push Notifications** ticked
+  (the app ships with the push entitlement; without it the cloud build fails at signing).
 - https://appstoreconnect.apple.com → Apps → **+ New App** → iOS, name "Artist House" (if taken, try
   "Artist House: Work Exchange"), language English, that bundle ID, SKU `artisthouse001`.
 
@@ -156,15 +159,18 @@ testers and try it on real iPhones.
 | Export compliance | Already answered in the app (`ITSAppUsesNonExemptEncryption = NO`: standard HTTPS only) |
 
 **App Privacy (nutrition label):** Data Linked to You →
-**Name**, **User ID**, **Photos** (optional quest proof), **Other User Content**, **Product Interaction**. All "App Functionality" only.
-**No tracking.** Nothing else collected.
+**Name**, **User ID**, **Photos** (optional quest proof), **Other User Content**, **Product Interaction**, and
+**Identifiers → Device ID** (the push token, only if notifications are on). All "App Functionality" only.
+**No tracking.** Nothing else collected. Face ID data never leaves the phone, so it is not declared.
 
 **Notes for the reviewer (paste):**
 > Artist House is a private, invite-only app for residents of a shared artist house to split
 > maintenance chores ("quests"), log work-exchange hours, and plan house projects. Sign in by
 > tapping "App Review" and entering PIN 2468. Native features: haptic feedback on swipes and
 > completions (Taptic Engine), offline mode (cached pages + hours logged offline sync later),
-> pull-to-refresh, and swipe gestures on quest cards. Account deletion: Menu → Delete my account.
+> pull-to-refresh, swipe gestures on quest cards, Face ID unlock (offered after first sign-in),
+> push notifications (character page → Notifications), Home Screen quick actions (long-press the
+> icon) and a light/dark theme that follows the system. Account deletion: Menu → Delete my account.
 > Content is only visible to members of the same house. Admins can deactivate members.
 
 ### 7. Submit
@@ -173,10 +179,38 @@ Version page → select the TestFlight build → **Add for Review** → Submit. 
 ### Known review risks (and what's already done)
 | Guideline | Risk | Already handled |
 |---|---|---|
-| **4.2 Minimum functionality** ("just a website") | Medium: the most common rejection for web-shell apps. https://developer.apple.com/app-store/review/guidelines/#minimum-functionality | Native haptics, offline mode with offline hour logging, swipe and pull gestures, splash, app-only UI (no "add to home screen" tip). If rejected, the next step is **push notifications** for assigned/overdue quests. Ask me and I'll add it. |
+| **4.2 Minimum functionality** ("just a website") | Medium: the most common rejection for web-shell apps. https://developer.apple.com/app-store/review/guidelines/#minimum-functionality | Native haptics, offline mode with offline hour logging, swipe and pull gestures, splash, app-only UI (no "add to home screen" tip). Now also: push notifications, Face ID / fingerprint unlock, Home Screen quick actions, system light/dark theme and text size. |
 | **5.1.1(v) Account deletion** | Required | Done: in-app, with PIN, permanent. https://developer.apple.com/support/offering-account-deletion-in-your-app |
 | **1.2 User-generated content** | Low (private invite-only group) | Admins can deactivate members, contact info is in /support. If asked, add "report" and "block" buttons. |
 | **2.1 App completeness** | Reviewer can't sign in | Provide the App Review login (must-do #3 above) |
+
+---
+
+## Push notifications in the store apps (optional, do once)
+Notifications already work in the browser and the installed web app. The store apps need one key
+each. Until a key is set, the app's Notifications card says it needs a one-time setup; nothing breaks.
+
+**Android (Firebase Cloud Messaging)**
+1. https://console.firebase.google.com → Add project → add an **Android app** with package
+   `com.makeartisthousegreatagain.app`. Download `google-services.json` and send it to me (it goes in
+   `mobile/android/app/`; it holds no secrets but I'll keep it out of the repo anyway).
+2. Project settings → **Service accounts** → Generate new private key (a JSON file; private).
+3. In Vercel → Settings → Environment Variables (Production) add, from that JSON:
+   `FCM_PROJECT_ID` = `project_id`, `FCM_CLIENT_EMAIL` = `client_email`, `FCM_PRIVATE_KEY` = `private_key`
+   (paste it whole, with the BEGIN/END lines). Redeploy.
+
+**iPhone (Apple Push Notification service)**
+1. https://developer.apple.com/account/resources/authkeys → **+** → tick **Apple Push Notifications
+   service (APNs)** → download the `.p8` (only once). Note the **Key ID**.
+2. In Vercel add: `APNS_KEY_ID`, `APNS_TEAM_ID` (your Team ID), `APNS_PRIVATE_KEY` (the whole .p8 text).
+   For TestFlight and App Store builds that's all. Redeploy.
+
+Each person turns alerts on themselves (character page → Notifications) and picks which ones:
+quest given to me, perks to vote on, hours approved, kudos. There are no streak or "come back" pings.
+
+## Face ID / fingerprint
+Nothing to set up. After someone's first PIN sign-in in the store app, it offers "Unlock with Face ID"
+(or fingerprint). Resetting a person's PIN (admin) also removes their saved phones.
 
 ---
 

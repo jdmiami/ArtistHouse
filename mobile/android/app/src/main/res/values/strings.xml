@@ -4,4 +4,10 @@
     <string name="title_activity_main">Artist House</string>
     <string name="package_name">com.makeartisthousegreatagain.app</string>
     <string name="custom_url_scheme">com.makeartisthousegreatagain.app</string>
+    <string name="shortcut_log">Log hours</string>
+    <string name="shortcut_log_long">Log work hours</string>
+    <string name="shortcut_quest">New quest</string>
+    <string name="shortcut_quest_long">Post a new quest</string>
+    <string name="shortcut_oracle">Ask Oracle</string>
+    <string name="shortcut_oracle_long">Ask the House Oracle</string>
 </resources>

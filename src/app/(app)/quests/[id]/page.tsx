@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { inkOf } from "@/lib/theme";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, CalendarClock, Clock, Repeat } from "lucide-react";
 import { can, requireMe } from "@/lib/session";
@@ -37,7 +38,7 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
       <article className="card relative overflow-hidden p-5 sm:p-7" style={{ borderTop: `3px solid ${pr.color}` }}>
         <div className="flex flex-wrap items-center gap-2">
           <span className="chip">{status.emoji} {status.label}</span>
-          <span className="chip" style={{ color: pr.color }}>{pr.label}</span>
+          <span className="chip" style={{ color: inkOf(pr.color) }}>{pr.label}</span>
           <span className="chip">{categoryById(q.category).emoji} {categoryById(q.category).label}</span>
           <Link href={`/quests?zone=${z.id}`} className="chip">{z.emoji} {z.name}</Link>
           {upgrade && <span className="chip border-amber/40 text-amber" title="House upgrade: hours here are free work, not counted toward work-exchange">🏗️ Free work</span>}
@@ -47,10 +48,10 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
         {q.description && <p className="mt-3 whitespace-pre-wrap text-muted">{q.description}</p>}
 
         <dl className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          <div className="rounded-xl bg-white/5 p-3"><dt className="label">Reward</dt><dd className="pixel text-lime">+{questXp(q)} XP</dd></div>
-          <div className="rounded-xl bg-white/5 p-3"><dt className="label">Estimate</dt><dd className="flex items-center gap-1"><Clock size={13} /> {fmtHours(q.est_minutes)}</dd></div>
-          <div className="rounded-xl bg-white/5 p-3"><dt className="label">Due</dt><dd className={`flex items-center gap-1 ${isOverdue(q) ? "text-red" : ""}`}><CalendarClock size={13} /> {q.due_date ? relDue(q.due_date) : "—"}</dd></div>
-          <div className="rounded-xl bg-white/5 p-3"><dt className="label">Repeats</dt><dd className="flex items-center gap-1"><Repeat size={13} /> {RECURRENCES.find((r) => r.id === q.recurrence)?.label}</dd></div>
+          <div className="rounded-xl bg-text/5 p-3"><dt className="label">Reward</dt><dd className="pixel text-lime">+{questXp(q)} XP</dd></div>
+          <div className="rounded-xl bg-text/5 p-3"><dt className="label">Estimate</dt><dd className="flex items-center gap-1"><Clock size={13} /> {fmtHours(q.est_minutes)}</dd></div>
+          <div className="rounded-xl bg-text/5 p-3"><dt className="label">Due</dt><dd className={`flex items-center gap-1 ${isOverdue(q) ? "text-red" : ""}`}><CalendarClock size={13} /> {q.due_date ? relDue(q.due_date) : "—"}</dd></div>
+          <div className="rounded-xl bg-text/5 p-3"><dt className="label">Repeats</dt><dd className="flex items-center gap-1"><Repeat size={13} /> {RECURRENCES.find((r) => r.id === q.recurrence)?.label}</dd></div>
         </dl>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
@@ -58,7 +59,7 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
             {assignee ? (
               <Link href={`/residents/${assignee.handle}`} className="flex items-center gap-2"><Avatar r={assignee} size={32} /> <span><span className="text-muted">On it:</span> {assignee.name}</span></Link>
             ) : <span className="text-amber">Up for grabs</span>}
-            {project && <Link href={`/projects/${project.id}`} className="chip" style={{ color: project.color }}>{project.emoji} {project.title}</Link>}
+            {project && <Link href={`/projects/${project.id}`} className="chip" style={{ color: inkOf(project.color) }}>{project.emoji} {project.title}</Link>}
           </div>
           <div className="flex flex-wrap gap-2">
             <QuestActions id={q.id} mine={q.assignee_id === me.id} assigned={!!q.assignee_id} status={q.status} estMinutes={q.est_minutes} />
@@ -94,7 +95,7 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
             return (
               <li key={c.id} className="flex gap-3">
                 {a && <Avatar r={a} size={30} />}
-                <div className="flex-1 rounded-2xl rounded-tl-sm bg-white/5 px-3 py-2">
+                <div className="flex-1 rounded-2xl rounded-tl-sm bg-text/5 px-3 py-2">
                   <p className="text-xs text-muted">{a?.name} · {timeAgo(c.created_at)}</p>
                   <p className="whitespace-pre-wrap text-sm">{c.body}</p>
                 </div>
