@@ -1,0 +1,191 @@
+# Artist House: App Store & Google Play launch guide
+
+The apps are a native shell (Capacitor 9) around the live site
+`https://artist-house-work-exchange.vercel.app`. **Every web deploy reaches
+phones instantly.** Only native changes (icon, splash, plugins) need a new store build.
+
+| | iPhone (App Store) | Android (Google Play) |
+|---|---|---|
+| App name | Artist House | Artist House |
+| Bundle / package id | `com.makeartisthousegreatagain.app` | `com.makeartisthousegreatagain.app` |
+| Version | 1.0 (build 1) | 1.0 (versionCode 1) |
+| Targets | iOS 16+, iPhone only, built with Xcode 26 / iOS 26 SDK | min Android 8.0 (API 26), target API 37 |
+| Build | GitHub Actions macOS runner → TestFlight | Already built: `app-release.aab` (signed) |
+
+> The id can't change after the first upload. To use your own domain instead
+> (e.g. `com.yourname.artisthouse`), change `appId` in `mobile/capacitor.config.ts`,
+> `namespace`/`applicationId` in `mobile/android/app/build.gradle` and
+> `PRODUCT_BUNDLE_IDENTIFIER` in the Xcode project **before** step 1. Then rebuild.
+
+---
+
+## Costs
+
+| Item | Price | Notes |
+|---|---|---|
+| Apple Developer Program | **$99 / year** | https://developer.apple.com/programs/enroll/ |
+| Google Play Console | **$25 one-time** | https://play.google.com/console/signup |
+| GitHub Actions (iOS builds on macOS) | $0 to start | Private repos: the free plan's minutes are billed at 10× on macOS, so roughly 200 macOS minutes a month. One build takes about 15 min. https://docs.github.com/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions |
+| Vercel Hosting, Supabase | $0 (current free tiers) | Upgrade only if usage grows |
+| AI Oracle (AI Gateway) | Free credit, then pay-as-you-go | Needs a card on Vercel: https://vercel.com/jdmiamis-projects/~/ai-gateway?modal=add-credit-card. Without it the Oracle still runs its built-in offline commands. |
+| **Total to launch on both stores** | **$124** | |
+
+---
+
+## Before either store: 3 must-dos
+
+1. **Support email.** In Vercel → Project → Settings → Environment Variables, add
+   `NEXT_PUBLIC_SUPPORT_EMAIL` = the address people should write to. Then redeploy
+   (`vercel deploy --prod`). Without it, /privacy and /support only say "ask your house admin".
+   Both stores want a real contact.
+2. **GitHub repo** (for the iOS cloud build): create it at
+   https://github.com/new?name=artist-house-work-exchange&visibility=private
+   and tell me. I'll push the code.
+3. **Reviewer access.** Reviewers need to sign in. Create a resident named
+   **App Review** with PIN **2468** (or give reviewers the invite code so they can join). Delete that
+   resident (Menu → Delete my account) after approval.
+
+---
+
+## Android: Google Play
+
+### 1. Account
+- Sign up at https://play.google.com/console/signup ($25). Choose **Personal** or **Organization**.
+- **Personal accounts created after Nov 13, 2023** must run a **closed test with at least 12 testers,
+  opted in for 14 days in a row**, before they can apply for production.
+  https://support.google.com/googleplay/android-developer/answer/14151465
+  Your housemates are the 12 testers.
+- **Organization** accounts skip that rule but need a **D-U-N-S number** (free, takes days to weeks):
+  https://support.google.com/googleplay/android-developer/answer/13628312
+
+### 2. Create the app
+Play Console → **Create app** → name "Artist House", App, Free. Accept the declarations.
+
+### 3. Upload the bundle
+Testing → **Closed testing** → Create track → **Create new release** →
+- Accept **Play App Signing** (Google keeps the real signing key, and yours is only the *upload key*.
+  If you ever lose it, Google can reset it: https://support.google.com/googleplay/android-developer/answer/9842756)
+- Upload `artist-house-1.0.aab`.
+- Add testers (an email list of housemates). Share the opt-in link, then start the 14 days.
+
+### 4. App content (Policy → App content)
+| Form | Answer |
+|---|---|
+| Privacy policy | `https://artist-house-work-exchange.vercel.app/privacy` |
+| App access | "Restricted": give the **App Review / 2468** login, or the invite code + instructions |
+| Ads | No ads |
+| Content rating | Questionnaire → Utility/Productivity. Users interact: **Yes** (comments, kudos inside a private group). No violence, etc. → expect **Everyone / PEGI 3** |
+| Target audience | **18+** |
+| News app | No |
+| Data safety | See the table below |
+| Government / financial / health | No |
+| Account deletion URL | `https://artist-house-work-exchange.vercel.app/support` (explains Menu → Delete my account) |
+
+**Data safety answers**
+- Data collected: **Yes**. Shared with third parties: **No** (hosting and AI processors count as "service providers", not sharing).
+- Encrypted in transit: **Yes**. Users can request deletion: **Yes** (in-app).
+- Types collected:
+  - **Personal info → Name** (app functionality, account management)
+  - **Personal info → User IDs** (handle) (account management)
+  - **App activity → Other user-generated content** (quests, comments, kudos, hours) (app functionality)
+  - **App activity → App interactions** (activity feed) (app functionality)
+- Not collected: location, contacts, photos, email, phone, financial, health, device IDs, crash logs, analytics.
+
+### 5. Store listing (Grow → Store presence → Main store listing)
+Copy from `listing.md`. Assets:
+- App icon: `play-icon-512.png`
+- Feature graphic: `play-feature-graphic-1024x500.png`
+- Phone screenshots: `screenshots/android-phone-*.png` (1080×1920, upload 4 to 8)
+
+### 6. Production
+After 14 days with 12+ opted-in testers: Dashboard → **Apply for production** → answer the
+questions about your test. Then Production → Create release (reuse the same AAB or a newer one).
+Review usually takes 1 to 7 days.
+
+### Later updates (only for native changes)
+Raise `versionCode` in `mobile/android/app/build.gradle`, then
+`cd mobile && npx cap sync android && cd android && ./gradlew bundleRelease`,
+or run the **Android → AAB** GitHub Action (secrets: `AH_KEYSTORE_BASE64`, `AH_KEYSTORE_PASSWORD`, `AH_KEY_PASSWORD`).
+
+---
+
+## iPhone: App Store
+
+No Mac needed. The **iOS → TestFlight** GitHub Action builds and uploads on Apple-silicon macOS
+runners with Xcode 26. Since April 28, 2026, uploads must be built with Xcode 26 / the iOS 26 SDK:
+https://developer.apple.com/news/upcoming-requirements/
+
+### 1. Account
+Enroll at https://developer.apple.com/programs/enroll/ ($99/yr). An individual enrollment takes
+about 1 to 2 days. An organization needs a D-U-N-S number.
+
+### 2. Register the app
+- https://developer.apple.com/account/resources/identifiers → **+** → App IDs → App →
+  Bundle ID **explicit** `com.makeartisthousegreatagain.app`, no extra capabilities.
+- https://appstoreconnect.apple.com → Apps → **+ New App** → iOS, name "Artist House" (if taken, try
+  "Artist House: Work Exchange"), language English, that bundle ID, SKU `artisthouse001`.
+
+### 3. API key for the cloud build
+App Store Connect → Users and Access → **Integrations → App Store Connect API** → Team Keys → **+**,
+role **App Manager**. Download the `.p8` (only once!). Note the **Key ID** and **Issuer ID**.
+
+### 4. GitHub secrets (repo → Settings → Secrets and variables → Actions)
+| Secret | Value |
+|---|---|
+| `APPLE_TEAM_ID` | Team ID from https://developer.apple.com/account → Membership details |
+| `ASC_KEY_ID` | Key ID |
+| `ASC_ISSUER_ID` | Issuer ID |
+| `ASC_KEY_P8_BASE64` | Output of `base64 -i AuthKey_XXXX.p8` (Mac) or `base64 -w0 AuthKey_XXXX.p8` (Linux) |
+
+### 5. Build
+GitHub → Actions → **iOS → TestFlight** → Run workflow. About 15 min later the build appears in
+App Store Connect → TestFlight (plus about 10 to 30 min of processing). Add yourself and housemates as
+testers and try it on real iPhones.
+
+### 6. App Store listing
+| Field | Value |
+|---|---|
+| Privacy Policy URL | `https://artist-house-work-exchange.vercel.app/privacy` |
+| Support URL | `https://artist-house-work-exchange.vercel.app/support` |
+| Category | Productivity (secondary: Lifestyle) |
+| Age rating | Questionnaire: all "None". Messaging/user-generated content: yes, private group → **4+** or 9+ |
+| Price | Free |
+| Screenshots | `screenshots/ios-6.9-*.png` (1320×2868, the required 6.9" size, up to 10) |
+| App Review → Sign-in | Name **App Review**, PIN **2468** (must-do #3 above). Notes: see below |
+| Export compliance | Already answered in the app (`ITSAppUsesNonExemptEncryption = NO`: standard HTTPS only) |
+
+**App Privacy (nutrition label):** Data Linked to You →
+**Name**, **User ID**, **Other User Content**, **Product Interaction**. All "App Functionality" only.
+**No tracking.** Nothing else collected.
+
+**Notes for the reviewer (paste):**
+> Artist House is a private, invite-only app for residents of a shared artist house to split
+> maintenance chores ("quests"), log work-exchange hours, and plan house projects. Sign in by
+> tapping "App Review" and entering PIN 2468. Native features: haptic feedback on swipes and
+> completions (Taptic Engine), offline mode (cached pages + hours logged offline sync later),
+> pull-to-refresh, and swipe gestures on quest cards. Account deletion: Menu → Delete my account.
+> Content is only visible to members of the same house. Admins can deactivate members.
+
+### 7. Submit
+Version page → select the TestFlight build → **Add for Review** → Submit. Reviews usually take 1 to 3 days.
+
+### Known review risks (and what's already done)
+| Guideline | Risk | Already handled |
+|---|---|---|
+| **4.2 Minimum functionality** ("just a website") | Medium: the most common rejection for web-shell apps. https://developer.apple.com/app-store/review/guidelines/#minimum-functionality | Native haptics, offline mode with offline hour logging, swipe and pull gestures, splash, app-only UI (no "add to home screen" tip). If rejected, the next step is **push notifications** for assigned/overdue quests. Ask me and I'll add it. |
+| **5.1.1(v) Account deletion** | Required | Done: in-app, with PIN, permanent. https://developer.apple.com/support/offering-account-deletion-in-your-app |
+| **1.2 User-generated content** | Low (private invite-only group) | Admins can deactivate members, contact info is in /support. If asked, add "report" and "block" buttons. |
+| **2.1 App completeness** | Reviewer can't sign in | Provide the App Review login (must-do #3 above) |
+
+---
+
+## Files
+| File | What |
+|---|---|
+| `mobile/android/app/build/outputs/bundle/release/app-release.aab` | Signed Play bundle (upload this) |
+| `mobile/android/app/build/outputs/apk/release/app-release.apk` | Signed APK to sideload on an Android phone for a quick try |
+| `mobile/signing/artist-house-upload.jks` + `keystore.properties.txt` | **Upload key + passwords. Keep them safe and private (password manager). Never commit them.** |
+| `store/listing.md` | Store text |
+| `store/screenshots/`, `store/*.png` | Store graphics |
+| `.github/workflows/ios-testflight.yml` | iPhone cloud build → TestFlight |
+| `.github/workflows/android-release.yml` | Android cloud build → AAB |
