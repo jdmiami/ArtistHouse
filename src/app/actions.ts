@@ -12,6 +12,7 @@ import { can, canRunProject, capsOf, TITLES } from "@/lib/roles";
 import { completeQuestById } from "@/lib/commands";
 import { isPushEndpoint, notifyLater, sendPush, TOPICS, type Topic } from "@/lib/push";
 import { fmtHours } from "@/lib/game";
+import { safeNext } from "@/lib/next";
 import {
   addDaysISO,
   AVATAR_BGS,
@@ -161,7 +162,7 @@ export async function login(_: FormState, f: FormData): Promise<FormState> {
   }
   await sb.from("residents").update({ failed_pins: 0, locked_until: null }).eq("id", r.id);
   await createSession(r.id);
-  redirect("/");
+  redirect(safeNext(str(f, "next", 300)) ?? "/");
 }
 
 export async function logout() {
@@ -688,6 +689,34 @@ export async function addQuestPhoto(f: FormData): Promise<FormState> {
   await logActivity(me.id, "photo", `${me.name} added ${kind === "before" ? "a before" : "an after"} photo to “${q.title}” 📷`, `/quests/${quest_id}`);
   await changed();
   return { ok: "Photo added 📷" };
+}
+
+/** Snap-to-quest: post the quest and keep the snapshot as its "before" photo, in one go. */
+export async function snapQuest(f: FormData): Promise<FormState & { id?: string }> {
+  const me = await requireMe();
+  const fields = questFields(f);
+  if (!fields.title) return { error: "Give the quest a title." };
+  const file = f.get("photo");
+  if (!(file instanceof File) || !file.size) return { error: "No photo." };
+  if (!PHOTO_TYPES.includes(file.type as (typeof PHOTO_TYPES)[number]) || file.size > 1_100_000) return { error: "That photo can't be used — take another." };
+  let assignee_id: string | null = str(f, "assignee_id") || null;
+  if (assignee_id === "auto") assignee_id = suggestAssignee(await getHouse())?.r.id ?? null;
+  if (assignee_id === "me") assignee_id = me.id;
+  const { data, error } = await db().from("quests").insert({ ...fields, assignee_id, created_by: me.id }).select("id").single();
+  if (error) return { error: error.message };
+  const { error: pe } = await db().from("quest_photos").insert({
+    quest_id: data.id,
+    author_id: me.id,
+    kind: "before",
+    mime: file.type,
+    data: Buffer.from(await file.arrayBuffer()).toString("base64"),
+    width: Math.round(num(f, "width", 0)) || null,
+    height: Math.round(num(f, "height", 0)) || null,
+  });
+  await logActivity(me.id, "created", `${me.name} snapped a quest: “${fields.title}” 📸`, `/quests/${data.id}`);
+  if (assignee_id && assignee_id !== me.id) notifyLater([assignee_id], "assigned", { title: `🗡️ ${me.name} gave you a quest`, body: fields.title, url: `/quests/${data.id}`, tag: `quest-${data.id}` });
+  await changed();
+  return { ok: pe ? `Quest posted (the photo didn't save): ${fields.title}` : `Quest posted: ${fields.title}`, id: data.id };
 }
 
 export async function deleteQuestPhoto(photoId: string) {

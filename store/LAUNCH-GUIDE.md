@@ -92,6 +92,8 @@ Testing → **Closed testing** → Create track → **Create new release** →
   - **Photos and videos → Photos** (optional before/after proof on quests; collected, not shared, optional) (app functionality)
   - **Device or other IDs** (push token, only if the person turns notifications on; optional) (app functionality)
 - Not collected: location, contacts, email, phone, financial, health, crash logs, analytics.
+- **Audio: No.** Hold-to-talk uses the phone's own speech recognition; only the resulting text reaches the server (same as a typed command). No audio is sent or stored.
+- Camera: used for quest photos (declared above) and for scanning room QR tags (decoded on the phone, nothing sent).
 - Fingerprint / face unlock: nothing biometric is collected. The phone checks the fingerprint itself and only releases a random key; answer **No** for biometric data.
 
 ### 5. Store listing (Grow → Store presence → Main store listing)
@@ -124,8 +126,14 @@ about 1 to 2 days. An organization needs a D-U-N-S number.
 
 ### 2. Register the app
 - https://developer.apple.com/account/resources/identifiers → **+** → App IDs → App →
-  Bundle ID **explicit** `com.makeartisthousegreatagain.app`, capability **Push Notifications** ticked
-  (the app ships with the push entitlement; without it the cloud build fails at signing).
+  Bundle ID **explicit** `com.makeartisthousegreatagain.app`, capabilities ticked:
+  **Push Notifications**, **Associated Domains** (room-tag links open the app) and **App Groups** with group
+  `group.com.makeartisthousegreatagain.app` (shares numbers with the home screen widget).
+  Then a second App ID for the widget: `com.makeartisthousegreatagain.app.HouseWidget`, capability **App Groups**
+  with the same group. (The cloud build's automatic signing usually creates these itself; doing it by hand first
+  avoids a failed first run.)
+- In Vercel add `APPLE_TEAM_ID` = your Team ID and redeploy, so `/.well-known/apple-app-site-association` goes live
+  (room-tag QR links then open straight in the app instead of Safari).
 - https://appstoreconnect.apple.com → Apps → **+ New App** → iOS, name "Artist House" (if taken, try
   "Artist House: Work Exchange"), language English, that bundle ID, SKU `artisthouse001`.
 
@@ -162,6 +170,7 @@ testers and try it on real iPhones.
 **Name**, **User ID**, **Photos** (optional quest proof), **Other User Content**, **Product Interaction**, and
 **Identifiers → Device ID** (the push token, only if notifications are on). All "App Functionality" only.
 **No tracking.** Nothing else collected. Face ID data never leaves the phone, so it is not declared.
+Audio is not collected: speech is turned into text on the phone by Apple's speech recognition; only the text is sent.
 
 **Notes for the reviewer (paste):**
 > Artist House is a private, invite-only app for residents of a shared artist house to split
@@ -170,7 +179,9 @@ testers and try it on real iPhones.
 > completions (Taptic Engine), offline mode (cached pages + hours logged offline sync later),
 > pull-to-refresh, swipe gestures on quest cards, Face ID unlock (offered after first sign-in),
 > push notifications (character page → Notifications), Home Screen quick actions (long-press the
-> icon) and a light/dark theme that follows the system. Account deletion: Menu → Delete my account.
+> icon), a Home Screen widget (hours this week, next quest), snap-a-quest with the camera,
+> hold-to-talk to the Oracle (speech recognition), room QR tags (Menu → Scan a room tag) and a
+> light/dark theme that follows the system. Account deletion: Menu → Delete my account.
 > Content is only visible to members of the same house. Admins can deactivate members.
 
 ### 7. Submit
@@ -207,6 +218,16 @@ each. Until a key is set, the app's Notifications card says it needs a one-time 
 
 Each person turns alerts on themselves (character page → Notifications) and picks which ones:
 quest given to me, perks to vote on, hours approved, kudos. There are no streak or "come back" pings.
+
+## Room tags, widgets, voice
+- **Room tags:** Menu → Room tags (QR / NFC) → Print. Stick one in each room. Scanning opens that room's page
+  (open quests, snap a quest there, log hours). On Android with an NFC phone, Chrome can also write the link to an NFC sticker.
+- **Android App Links** (tags open the app, not Chrome): `/.well-known/assetlinks.json` already lists the upload key.
+  After Play App Signing is on, copy Play Console → Setup → App signing → **SHA-256 of the app signing key** into Vercel
+  as `ANDROID_CERT_SHA256` (comma-separate several) and redeploy.
+- **Widgets:** long-press the Home Screen → Widgets → Artist House. It shows hours this week, next quest and the Entropy
+  Beast, refreshes itself about every 30 minutes, and right away whenever the app is used. Signing out clears it.
+- **Voice:** hold the Oracle button (bottom bar) and speak. Uses the phone's own speech recognition; free, no setup.
 
 ## Face ID / fingerprint
 Nothing to set up. After someone's first PIN sign-in in the store app, it offers "Unlock with Face ID"

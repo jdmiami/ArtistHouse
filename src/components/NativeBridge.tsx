@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { plugin } from "@/lib/native";
 import { openOracle } from "./Nav";
+import { openSnap } from "./SnapQuest";
 
 type Listener = { remove: () => void };
 type AppPlugin = {
@@ -20,6 +21,8 @@ const GO: Record<string, string | (() => void)> = {
   log: "/exchange#log",
   quest: "/quests?new=1",
   oracle: () => openOracle(),
+  snap: () => openSnap(),
+  scan: "/scan",
   perks: "/perks",
   hours: "/exchange",
 };
@@ -38,6 +41,12 @@ export function NativeBridge() {
       if (!raw) return;
       try {
         const u = new URL(raw);
+        // Room tags and QR codes are plain https links; with the app installed they open here (App Links / Universal Links).
+        if (u.protocol === "https:" && u.host === window.location.host) {
+          const p = safePath(u.pathname + u.search + u.hash);
+          if (p) router.push(p);
+          return;
+        }
         if (u.protocol !== "artisthouse:" || u.host !== "go") return;
         const target = GO[u.pathname.replace(/^\//, "")];
         if (typeof target === "function") setTimeout(target, 300);

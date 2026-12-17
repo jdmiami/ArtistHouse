@@ -10,4 +10,7 @@
     <string name="shortcut_quest_long">Post a new quest</string>
     <string name="shortcut_oracle">Ask Oracle</string>
     <string name="shortcut_oracle_long">Ask the House Oracle</string>
+    <string name="shortcut_snap">Snap it</string>
+    <string name="shortcut_snap_long">Snap a quest</string>
+    <string name="widget_desc">Your hours this week, your next quest and the Entropy Beast</string>
 </resources>

@@ -2,7 +2,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Mic, Sparkles, X, CornerDownLeft } from "lucide-react";
+import { Camera, Mic, Sparkles, X, CornerDownLeft } from "lucide-react";
+import { listen as startListening, voiceKind, type Listening } from "@/lib/voice";
+import { haptic } from "@/lib/native";
+import { openSnap } from "./SnapQuest";
 
 type Result = { ok: boolean; text: string; link?: string };
 type Entry = { input: string; results: Result[]; engine?: string };
@@ -16,14 +19,16 @@ const EXAMPLES = [
   "Who has the most capacity this week?",
 ];
 
-type SpeechRec = { lang: string; interimResults: boolean; onresult: (e: { results: { 0: { transcript: string } }[] }) => void; onend: () => void; start: () => void };
-
 export function Oracle() {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState<Entry[]>([]);
   const [listening, setListening] = useState(false);
+  const [voiceMsg, setVoiceMsg] = useState<string | null>(null);
+  const [canVoice, setCanVoice] = useState(false);
+  const rec = useRef<Listening | null>(null);
+  const wantVoice = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -49,7 +54,11 @@ export function Oracle() {
         setOpen(true);
       } else if (e.key === "Escape") setOpen(false);
     };
-    const onOpen = () => setOpen(true);
+    const onOpen = (e: Event) => {
+      // Holding the dock's Oracle button opens it already listening.
+      if ((e as CustomEvent<{ voice?: boolean }>).detail?.voice) wantVoice.current = true;
+      setOpen(true);
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener("open-oracle", onOpen);
     return () => {
@@ -96,22 +105,49 @@ export function Oracle() {
     [busy, router],
   );
 
-  const listen = () => {
-    const W = window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec };
-    const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
-    if (!Ctor) return alert("Voice input isn't supported in this browser.");
-    const rec = new Ctor();
-    rec.lang = "en-US";
-    rec.interimResults = false;
-    rec.onresult = (e) => {
-      const said = e.results[0][0].transcript;
-      setText(said);
-      void send(said);
-    };
-    rec.onend = () => setListening(false);
-    setListening(true);
-    rec.start();
-  };
+  useEffect(() => {
+    const t = setTimeout(() => setCanVoice(!!voiceKind()), 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  const stopListening = useCallback(() => {
+    rec.current?.stop();
+  }, []);
+
+  const listen = useCallback(async () => {
+    if (rec.current) return stopListening();
+    setVoiceMsg(null);
+    setText("");
+    haptic("medium");
+    const r = await startListening({
+      onText: (t) => setText(t),
+      onEnd: (said) => {
+        rec.current = null;
+        setListening(false);
+        if (said) void send(said);
+      },
+      onError: (m) => {
+        rec.current = null;
+        setListening(false);
+        setVoiceMsg(m);
+      },
+    });
+    rec.current = r;
+    setListening(!!r);
+  }, [send, stopListening]);
+
+  // Opened by a long-press: start listening once the sheet is up.
+  useEffect(() => {
+    if (!open || !wantVoice.current) return;
+    wantVoice.current = false;
+    const t = setTimeout(() => void listen(), 250);
+    return () => clearTimeout(t);
+  }, [open, listen]);
+
+  // Closing the sheet stops the microphone.
+  useEffect(() => {
+    if (!open && rec.current) stopListening();
+  }, [open, stopListening]);
 
   return (
     <>
@@ -148,7 +184,7 @@ export function Oracle() {
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
               {log.length === 0 && (
                 <div className="space-y-2">
-                  <p className="text-sm text-muted">Tap one, type, or hold the mic and talk:</p>
+                  <p className="text-sm text-muted">Tap one, type, or tap the mic and talk:</p>
                   <div className="grid gap-2 md:flex md:flex-wrap">
                     {EXAMPLES.map((e) => (
                       <button
@@ -179,6 +215,13 @@ export function Oracle() {
                 </div>
               ))}
               {busy && <p className="text-sm text-muted animate-pulse">The Oracle is thinking…</p>}
+              {listening && (
+                <p role="status" className="flex items-center gap-2 text-sm text-pink">
+                  <span className="relative flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pink opacity-60" /><span className="relative inline-flex h-3 w-3 rounded-full bg-pink" /></span>
+                  Listening… speak, then pause. Tap the mic to stop.
+                </p>
+              )}
+              {voiceMsg && <p role="alert" className="text-sm text-amber">{voiceMsg}</p>}
               <div ref={endRef} />
             </div>
 
@@ -199,9 +242,14 @@ export function Oracle() {
                 autoComplete="off"
                 disabled={busy}
               />
-              <button type="button" onClick={listen} className={`btn ${listening ? "btn-pink animate-pulse" : ""}`} aria-label="Voice command">
-                <Mic size={16} />
+              <button type="button" onClick={() => { setOpen(false); openSnap(); }} className="btn" aria-label="Snap a quest with the camera">
+                <Camera size={16} />
               </button>
+              {canVoice && (
+                <button type="button" onClick={() => void listen()} className={`btn ${listening ? "btn-pink animate-pulse" : ""}`} aria-label={listening ? "Stop listening" : "Talk to the Oracle"} aria-pressed={listening}>
+                  <Mic size={16} />
+                </button>
+              )}
               <button type="submit" className="btn btn-primary" disabled={busy || !text.trim()} aria-label="Send">
                 <CornerDownLeft size={16} />
               </button>

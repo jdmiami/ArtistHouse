@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(WidgetBridgePlugin.class); // local plugin: feeds the home screen widget
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

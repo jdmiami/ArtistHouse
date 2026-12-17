@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="snap" android:enabled="true" android:icon="@drawable/ic_shortcut_snap"
+        android:shortcutShortLabel="@string/shortcut_snap" android:shortcutLongLabel="@string/shortcut_snap_long">
+        <intent android:action="android.intent.action.VIEW" android:data="artisthouse://go/snap"
+            android:targetPackage="com.makeartisthousegreatagain.app" android:targetClass="com.makeartisthousegreatagain.app.MainActivity" />
+    </shortcut>
     <shortcut android:shortcutId="log" android:enabled="true" android:icon="@drawable/ic_shortcut_log"
         android:shortcutShortLabel="@string/shortcut_log" android:shortcutLongLabel="@string/shortcut_log_long">
         <intent android:action="android.intent.action.VIEW" android:data="artisthouse://go/log"

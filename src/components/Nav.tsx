@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
+import { haptic } from "@/lib/native";
 import { Home, Swords, FolderKanban, Users, Clock, ScrollText, Sparkles, Gift } from "lucide-react";
 
 const LINKS = [
@@ -45,8 +47,44 @@ const DOCK = [
   { href: "/residents", label: "Crew", icon: Users },
 ];
 
-export function openOracle() {
-  window.dispatchEvent(new Event("open-oracle"));
+export function openOracle(opts?: { voice?: boolean }) {
+  window.dispatchEvent(new CustomEvent("open-oracle", { detail: opts ?? {} }));
+}
+
+/** Tap: open the Oracle. Hold: open it already listening. */
+function OracleDockButton() {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const held = useRef(false);
+  const cancel = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  return (
+    <button
+      onPointerDown={() => {
+        held.current = false;
+        cancel();
+        timer.current = setTimeout(() => {
+          held.current = true;
+          haptic("heavy");
+          openOracle({ voice: true });
+        }, 450);
+      }}
+      onPointerUp={cancel}
+      onPointerLeave={cancel}
+      onPointerCancel={cancel}
+      onContextMenu={(e) => e.preventDefault()}
+      onClick={() => {
+        if (held.current) return;
+        openOracle();
+      }}
+      aria-label="Ask the House Oracle (hold to talk)"
+      data-oracle-dock
+      className="mx-auto -mt-7 grid h-16 w-16 touch-manipulation select-none place-items-center rounded-full border-4 border-ink bg-pink text-ink shadow-[0_0_28px_-2px_var(--pink)] transition [-webkit-touch-callout:none] active:scale-90"
+    >
+      <Sparkles size={26} />
+    </button>
+  );
 }
 
 export function NavMobile() {
@@ -71,15 +109,7 @@ export function NavMobile() {
             {item.label}
           </Link>
         ) : (
-          <button
-            key="oracle"
-            onClick={openOracle}
-            aria-label="Ask the House Oracle"
-            data-oracle-dock
-            className="mx-auto -mt-7 grid h-16 w-16 place-items-center rounded-full border-4 border-ink bg-pink text-ink shadow-[0_0_28px_-2px_var(--pink)] transition active:scale-90"
-          >
-            <Sparkles size={26} />
-          </button>
+          <OracleDockButton key="oracle" />
         ),
       )}
     </nav>

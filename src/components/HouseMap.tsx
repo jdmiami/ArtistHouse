@@ -131,8 +131,8 @@ export function HouseMap({
               <p className="rounded-xl border border-lime/30 bg-lime/10 p-4 text-center text-sm">All clear in here. ✦ The room thanks you.</p>
             )}
             <div className="flex gap-2">
-              <Link href={`/quests?zone=${room.id}`} onClick={() => setRoom(null)} className="btn flex-1">
-                Room board →
+              <Link href={`/rooms/${room.id}`} onClick={() => setRoom(null)} className="btn flex-1">
+                Room page →
               </Link>
               {meId && (
                 <NewQuestButton residents={active} projects={projects} suggestion={suggestion} defaults={{ zone: room.id }} className="btn btn-primary flex-1">

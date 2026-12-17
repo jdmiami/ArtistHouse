@@ -7,7 +7,7 @@ import { FormMessage, SubmitButton } from "@/components/SubmitButton";
 
 type Mini = { handle: string; name: string; avatar_style: string; avatar_seed: string; avatar_bg: string };
 
-export function LoginForm({ residents }: { residents: Mini[] }) {
+export function LoginForm({ residents, next }: { residents: Mini[]; next?: string | null }) {
   const [picked, setPicked] = useState<Mini | null>(null);
   const { state, onSubmit, pending } = useKeepForm(login);
 
@@ -28,6 +28,7 @@ export function LoginForm({ residents }: { residents: Mini[] }) {
   return (
     <form onSubmit={onSubmit} className="card mx-auto w-full max-w-sm space-y-4 p-6 text-center animate-pop">
       <input type="hidden" name="handle" value={picked.handle} />
+      {next && <input type="hidden" name="next" value={next} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={avatarUrl(picked)} alt="" className="mx-auto h-28 w-28 rounded-[28%] shadow-[0_0_40px_-8px_var(--lime)]" />
       <p className="text-xl font-bold">Hey {picked.name} 👋</p>

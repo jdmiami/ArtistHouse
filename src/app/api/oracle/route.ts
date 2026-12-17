@@ -7,14 +7,9 @@ import { HELP_TEXT, parseCommand } from "@/lib/parse";
 import { broadcastChange } from "@/lib/db";
 import { CATEGORIES, isOverdue, PRIORITIES, RECURRENCES, todayISO, ZONES } from "@/lib/game";
 import { revalidatePath } from "next/cache";
+import { AI_MODEL, aiAvailable, aiDownReason, markAiDown } from "@/lib/ai";
 
 export const maxDuration = 30;
-
-// If the gateway refuses (e.g. no credit/card on the account), skip it for a while so commands stay instant.
-let aiDownUntil = 0;
-let aiDownReason = "";
-const aiConfigured = () => !process.env.AI_DISABLED && !!(process.env.VERCEL || process.env.AI_GATEWAY_API_KEY);
-const aiAvailable = () => aiConfigured() && Date.now() > aiDownUntil;
 
 async function askModel(text: string, me: { name: string; handle: string }): Promise<Command[]> {
   const h = await getHouse();
@@ -31,7 +26,7 @@ async function askModel(text: string, me: { name: string; handle: string }): Pro
   ].join("\n");
 
   const { output } = await generateText({
-    model: process.env.AI_MODEL || "google/gemini-3.1-flash-lite",
+    model: AI_MODEL(),
     output: Output.object({ schema: z.object({ commands: z.array(CommandSchema).max(12) }) }),
     system: `You are the House Oracle for an artist residency's shared maintenance & work-exchange app.
 Turn the user's message into commands. Rules:
@@ -65,12 +60,7 @@ export async function POST(req: Request) {
       commands = await askModel(input, me);
       engine = "ai";
     } catch (e) {
-      const msg = (e as Error).message ?? "";
-      console.error("oracle ai error", msg);
-      aiDownUntil = Date.now() + 10 * 60_000;
-      aiDownReason = /credit card|customer_verification/i.test(msg)
-        ? "AI is paused: the Vercel account needs a card on file to unlock its free AI Gateway credits."
-        : "AI is temporarily unavailable.";
+      markAiDown(e);
       commands = null;
     }
   }
@@ -81,7 +71,7 @@ export async function POST(req: Request) {
   if (!commands) {
     return Response.json({
       engine,
-      results: [{ ok: false, text: `I didn't catch that. ${aiAvailable() ? "" : `(${aiDownReason || "AI is off"} Quick commands still work.) `}Try:\n${HELP_TEXT}` }],
+      results: [{ ok: false, text: `I didn't catch that. ${aiAvailable() ? "" : `(${aiDownReason() || "AI is off"} Quick commands still work.) `}Try:\n${HELP_TEXT}` }],
     });
   }
 

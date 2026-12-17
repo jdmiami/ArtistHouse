@@ -1,5 +1,6 @@
 "use client";
 import { stopPushHere } from "./PushSettings";
+import { clearWidget } from "./WidgetSync";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { CloudOff, RefreshCw } from "lucide-react";
@@ -109,6 +110,7 @@ export function Offline({ handle, profile }: { handle: string; profile: string }
 /** Sign out, and wipe this device's offline copies of house pages first. */
 export function clearOfflineData() {
   void stopPushHere();
+  clearWidget();
   navigator.serviceWorker?.controller?.postMessage({ type: "clear" });
   sessionStorage.removeItem("ah-warm");
 }

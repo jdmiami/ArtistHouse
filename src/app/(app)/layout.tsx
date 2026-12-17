@@ -15,6 +15,8 @@ import { Tour } from "@/components/Tour";
 import { PushKeeper } from "@/components/PushSettings";
 import { BiometricOffer } from "@/components/Biometric";
 import { NativeBridge } from "@/components/NativeBridge";
+import { SnapQuest } from "@/components/SnapQuest";
+import { WidgetSync } from "@/components/WidgetSync";
 import { ThemePicker } from "@/components/Theme";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -70,6 +72,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <PullToRefresh />
       <Offline handle={me.handle} profile={`/residents/${me.handle}`} />
       <NativeBridge />
+      <SnapQuest />
+      <WidgetSync sig={`${stats.minutesThisWeek}:${h.quests.filter((q) => q.status !== "done").length}:${h.quests.length}`} />
       <BiometricOffer handle={me.handle} />
       <PushKeeper vapid={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} />
       <Tour handle={me.handle} houseName={settings?.house_name} welcome={settings?.welcome} />

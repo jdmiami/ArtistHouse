@@ -10,7 +10,7 @@ import { timeAgo } from "@/lib/game";
 const Icon = ({ name, size = 22 }: { name: string; size?: number }) => (/face/i.test(name) ? <ScanFace size={size} /> : <Fingerprint size={size} />);
 
 /** Login screen, in the app: one tap (or none) to sign in with Face ID / fingerprint. */
-export function BiometricLogin({ houseName }: { houseName: string }) {
+export function BiometricLogin({ houseName, next }: { houseName: string; next?: string | null }) {
   const [name, setName] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, start] = useTransition();
@@ -31,7 +31,7 @@ export function BiometricLogin({ houseName }: { houseName: string }) {
         setName(null);
         return setMsg(r.error);
       }
-      router.replace("/");
+      router.replace(next ?? "/");
     });
 
   useEffect(() => {
@@ -172,7 +172,7 @@ export function BiometricDevices({ devices, handle }: { devices: Device[]; handl
             <Smartphone size={20} className="shrink-0 text-muted" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">{d.label}{d.id === here && <span className="text-lime"> · this phone</span>}</p>
-              <p className="text-xs text-muted">Added {timeAgo(d.created_at)}{d.last_used_at ? ` · last used ${timeAgo(d.last_used_at)}` : ""}</p>
+              <p className="text-xs text-muted" suppressHydrationWarning>Added {timeAgo(d.created_at)}{d.last_used_at ? ` · last used ${timeAgo(d.last_used_at)}` : ""}</p>
             </div>
             <button className="btn btn-sm h-10 w-10 justify-center px-0 text-red" disabled={busy} onClick={() => remove(d.id)} aria-label={`Remove ${d.label}`}><Trash2 size={16} /></button>
           </li>

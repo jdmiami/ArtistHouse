@@ -243,3 +243,14 @@ body::before {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Printing the room tags sheet: only the tags, black on white, three across. */
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body::before { display: none !important; }
+  body * { visibility: hidden; }
+  .room-tags, .room-tags * { visibility: visible; }
+  .room-tags { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  .room-tag { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+}

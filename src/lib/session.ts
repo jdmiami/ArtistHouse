@@ -39,7 +39,8 @@ export const getMe = cache(async (): Promise<Resident | null> => {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key());
-    if (!payload.sub) return null;
+    // Scoped tokens (e.g. the read-only home screen widget token) are never a login.
+    if (!payload.sub || payload.scope) return null;
     const { data } = await db()
       .from("residents")
       .select("id,name,handle,role,avatar_style,avatar_seed,avatar_bg,bio,practice,room,weekly_commitment_hours,active,created_at,titles,notify")

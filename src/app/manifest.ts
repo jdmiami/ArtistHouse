@@ -18,10 +18,10 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/apple-icon", sizes: "180x180", type: "image/png" },
     ],
     shortcuts: [
+      { name: "Snap a quest", short_name: "Snap it", url: "/?snap=1", icons: [{ src: "/shortcut/snap", sizes: "96x96", type: "image/png" }] },
       { name: "Log hours", short_name: "Log hours", url: "/exchange#log", icons: [{ src: "/shortcut/log", sizes: "96x96", type: "image/png" }] },
       { name: "New quest", short_name: "New quest", url: "/quests?new=1", icons: [{ src: "/shortcut/quest", sizes: "96x96", type: "image/png" }] },
       { name: "Ask the Oracle", short_name: "Oracle", url: "/?oracle=1", icons: [{ src: "/shortcut/oracle", sizes: "96x96", type: "image/png" }] },
-      { name: "Perks", short_name: "Perks", url: "/perks", icons: [{ src: "/shortcut/perks", sizes: "96x96", type: "image/png" }] },
     ],
     // Share a photo from the camera roll straight into a quest (Android; the service worker catches the POST).
     share_target: {

@@ -20,6 +20,11 @@ export default function Privacy() {
           <li>Photos you choose to add to a quest as before/after proof. They are shrunk on your phone first, only people in your house can see them, and the author or a quest manager can delete them at any time.</li>
           <li>One sign-in cookie that keeps you logged in for up to 60 days.</li>
           <li>
+            If you add the home screen widget: a small copy of your hours this week, your next quest and the Entropy Beast, plus a read-only widget
+            key, kept on your phone so the widget can refresh itself. The key can only read those numbers, never sign in, and lasts 30 days.
+            Signing out clears it.
+          </li>
+          <li>
             If you turn on notifications: a push address for that phone or browser (issued by Apple, Google or your browser&apos;s push service) and
             which alerts you picked. Turning them off, signing out from offline data, or deleting your account removes it.
           </li>
@@ -33,7 +38,15 @@ export default function Privacy() {
       <section>
         <h2>What we don&apos;t collect</h2>
         <ul>
-          <li>No email, phone number, contacts, location or microphone. The camera and photo library are used only when you tap to add a quest photo, and only the photo you pick is uploaded.</li>
+          <li>No email, phone number, contacts or location.</li>
+          <li>
+            The camera and photo library are used only when you tap to add a quest photo, snap a quest or scan a room tag. Only the photo you pick is
+            uploaded; room-tag scans are read on your phone and never leave it.
+          </li>
+          <li>
+            The microphone is used only while you hold the Oracle button to talk. Your phone (Apple or Google speech recognition, or your browser&apos;s)
+            turns speech into text; we receive only that text, the same as a typed command, and never any audio.
+          </li>
           <li>No advertising identifiers, no third-party analytics or crash trackers, no cross-app tracking.</li>
           <li>Avatars are drawn on our own server from a random seed; no avatar service ever sees your name.</li>
         </ul>
@@ -47,6 +60,11 @@ export default function Privacy() {
             snapshot of the house (resident names and handles, this week&apos;s hours, project names and open quest titles) is sent through the Vercel AI
             Gateway to an AI model (Google Gemini) to work out what you meant. We don&apos;t store the command text; only what it creates, like a new
             quest, is saved.
+          </li>
+          <li>
+            <b>Snap a quest</b>: the photo you take (shrunk first) and any hint you type go through the same gateway to the same model so it can
+            draft a title, room and urgency for you. If you post the quest, the photo is saved as its &ldquo;before&rdquo; picture; if you cancel,
+            nothing is kept.
           </li>
           <li>
             <b>Notifications</b>, if you turn them on, are delivered by Apple Push Notification service, Google Firebase Cloud Messaging or your
