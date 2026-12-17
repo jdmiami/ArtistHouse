@@ -6,6 +6,9 @@ import { Camera, Mic, Sparkles, X, CornerDownLeft } from "lucide-react";
 import { listen as startListening, voiceKind, type Listening } from "@/lib/voice";
 import { haptic } from "@/lib/native";
 import { openSnap } from "./SnapQuest";
+import { searchHouse, type SearchItem } from "@/lib/search";
+import { startTimer } from "@/app/timer-actions";
+import { openTimerSheet } from "./WorkTimer";
 
 type Result = { ok: boolean; text: string; link?: string };
 type Entry = { input: string; results: Result[]; engine?: string };
@@ -17,9 +20,10 @@ const EXAMPLES = [
   "Thanks @maya for fixing the sink",
   "New project Rooftop Garden",
   "Who has the most capacity this week?",
+  "Start timer on fixing the gate",
 ];
 
-export function Oracle() {
+export function Oracle({ index = [] }: { index?: SearchItem[] }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,6 +36,15 @@ export function Oracle() {
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const [sel, setSel] = useState(-1);
+  const hits = text.trim().length >= 2 && !listening && !busy ? searchHouse(index, text) : [];
+  const jump = (href: string) => {
+    haptic();
+    setOpen(false);
+    setText("");
+    setSel(-1);
+    router.push(href);
+  };
 
   // Home-screen "Ask Oracle" shortcut lands on /?oracle=1.
   useEffect(() => {
@@ -87,6 +100,22 @@ export function Oracle() {
       if (!t || busy) return;
       setBusy(true);
       setText("");
+      // Timer commands run right here (also by voice): "start timer [on fixing the gate]", "stop timer".
+      const timerCmd = t.match(/^(?:\/)?(start|begin|stop|end|finish)\s+(?:a\s+|the\s+|my\s+)?(?:work\s+)?timer\b\s*(?:on|for)?\s*(.*)$/i);
+      if (timerCmd) {
+        const starting = /start|begin/i.test(timerCmd[1]);
+        if (starting) {
+          const r = await startTimer(null, timerCmd[2] || null).catch(() => ({ error: "Couldn't reach the house." }));
+          setLog((l) => [...l, { input: t, results: [{ ok: !r?.error, text: r?.error ?? `⏱ Timer started${timerCmd[2] ? ` — ${timerCmd[2]}` : ""}. Say “stop timer” when you're done.` }] }]);
+          if (!r?.error) haptic("medium");
+          router.refresh();
+        } else {
+          setOpen(false);
+          openTimerSheet();
+        }
+        setBusy(false);
+        return;
+      }
       try {
         const res = await fetch("/api/oracle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: t }) });
         const data = (await res.json()) as { results: Result[]; engine?: string };
@@ -182,7 +211,33 @@ export function Oracle() {
             </div>
 
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
-              {log.length === 0 && (
+              {hits.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">Jump to</p>
+                  <ul role="listbox" id="oracle-hits" aria-label="Search results" className="space-y-1">
+                    {hits.map((r, i) => (
+                      <li key={r.href + r.label}>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={i === sel}
+                          onClick={() => jump(r.href)}
+                          className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left active:bg-lime/15 aria-selected:border-lime/40 aria-selected:bg-lime/10 md:hover:bg-text/5"
+                        >
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-text/5 text-base" aria-hidden>{r.emoji ?? "•"}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold">{r.label}</span>
+                            {r.sub && <span className="block truncate text-xs text-muted">{r.sub}</span>}
+                          </span>
+                          <span className="text-[10px] uppercase tracking-wider text-muted">{r.kind}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-[11px] text-muted">Or press send to ask the Oracle to do it.</p>
+                </div>
+              )}
+              {log.length === 0 && hits.length === 0 && (
                 <div className="space-y-2">
                   <p className="text-sm text-muted">Tap one, type, or tap the mic and talk:</p>
                   <div className="grid gap-2 md:flex md:flex-wrap">
@@ -235,9 +290,30 @@ export function Oracle() {
               <input
                 ref={inputRef}
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setSel(-1);
+                }}
+                onKeyDown={(e) => {
+                  if (!hits.length) return;
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setSel((s) => (s + 1) % hits.length);
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setSel((s) => (s <= 0 ? hits.length - 1 : s - 1));
+                  } else if (e.key === "Enter" && sel >= 0) {
+                    e.preventDefault();
+                    jump(hits[sel].href);
+                  }
+                }}
+                role="combobox"
+                aria-expanded={hits.length > 0}
+                aria-controls="oracle-hits"
+                aria-activedescendant={undefined}
+                aria-label="Search the house or tell the Oracle what to do"
                 className="input flex-1"
-                placeholder="add clean the gallery for @sam due friday…"
+                placeholder="Search, or: add clean the gallery for @sam…"
                 enterKeyHint="send"
                 autoComplete="off"
                 disabled={busy}

@@ -10,6 +10,7 @@ export const TOPICS = [
   { id: "perks", label: "New perks to vote on, and perks bought", emoji: "🎁" },
   { id: "hours", label: "My hours are approved", emoji: "✅" },
   { id: "kudos", label: "Someone thanks me", emoji: "💌" },
+  { id: "chat", label: "Someone @mentions me or writes on my quest", emoji: "💬" },
 ] as const;
 export type Topic = (typeof TOPICS)[number]["id"];
 export type PushMessage = { title: string; body: string; url: string; tag?: string };

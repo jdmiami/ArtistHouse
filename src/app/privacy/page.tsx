@@ -18,6 +18,11 @@ export default function Privacy() {
           <li>Your PIN, stored only as a salted one-way hash (scrypt). Nobody can read it back.</li>
           <li>What you do in the house: quests you create, take or finish, comments, kudos, work hours, projects, perk ideas and votes, and the house activity feed.</li>
           <li>Photos you choose to add to a quest as before/after proof. They are shrunk on your phone first, only people in your house can see them, and the author or a quest manager can delete them at any time.</li>
+          <li>
+            Chat messages you send in the house chat or on a quest, and any photo you attach (shrunk on your phone first). Only people in your house
+            can read them. You can delete your own messages; admins can remove any message; deleting your account deletes all of yours.
+          </li>
+          <li>If you use the work timer: when it started and which quest it is for, until you stop it and it becomes a normal hours entry.</li>
           <li>One sign-in cookie that keeps you logged in for up to 60 days.</li>
           <li>
             If you add the home screen widget: a small copy of your hours this week, your next quest and the Entropy Beast, plus a read-only widget
@@ -46,6 +51,9 @@ export default function Privacy() {
           <li>
             The microphone is used only while you hold the Oracle button to talk. Your phone (Apple or Google speech recognition, or your browser&apos;s)
             turns speech into text; we receive only that text, the same as a typed command, and never any audio.
+          </li>
+          <li>
+            Invite links and QR codes carry no personal data: just a signed ticket that expires (1 or 7 days) and can be cancelled by an admin at any time.
           </li>
           <li>No advertising identifiers, no third-party analytics or crash trackers, no cross-app tracking.</li>
           <li>Avatars are drawn on our own server from a random seed; no avatar service ever sees your name.</li>

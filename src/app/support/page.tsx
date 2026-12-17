@@ -5,7 +5,7 @@ import { LegalShell, SUPPORT_EMAIL } from "@/components/LegalShell";
 export const metadata: Metadata = { title: "Support" };
 
 const FAQ: [string, React.ReactNode][] = [
-  ["How do I join my house?", "Open the app, tap “Join the house”, and enter the invite code your house admin gives you. Pick a name, a 4–8 digit PIN and an avatar."],
+  ["How do I join my house?", "Scan the invite QR your house admin shows you (or open their invite link), then pick a name, a 4–8 digit PIN and an avatar. No QR? Tap “Join the house” and enter the house invite code instead."],
   ["I forgot my PIN.", "Ask a house admin: they can reset it from your character page (Admin section). After 5 wrong tries, sign-in pauses for 15 minutes to keep the house safe."],
   ["How do I log work-exchange hours?", "Tap Hours in the dock (or ask the Oracle: “log 2h garden”). Hours count toward your weekly commitment. Logged with no signal? They sync automatically when you're back online."],
   ["What is the Oracle?", "The sparkle button in the middle of the dock. Type plain commands like “add fix the leaking sink in the kitchen, urgent, assign to Maya” and it does it."],

@@ -43,7 +43,7 @@ export const getMe = cache(async (): Promise<Resident | null> => {
     if (!payload.sub || payload.scope) return null;
     const { data } = await db()
       .from("residents")
-      .select("id,name,handle,role,avatar_style,avatar_seed,avatar_bg,bio,practice,room,weekly_commitment_hours,active,created_at,titles,notify")
+      .select("id,name,handle,role,avatar_style,avatar_seed,avatar_bg,bio,practice,room,weekly_commitment_hours,active,created_at,titles,notify,chat_seen_at")
       .eq("id", payload.sub)
       .maybeSingle();
     if (!data || !data.active) return null;

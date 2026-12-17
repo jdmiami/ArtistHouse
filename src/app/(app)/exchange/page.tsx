@@ -6,10 +6,13 @@ import { addDaysISO, fmtHours, weekStartISO } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
 import { XPBar } from "@/components/Bars";
 import { LogHoursForm } from "@/components/LogHoursForm";
+import { StartTimerButton } from "@/components/WorkTimer";
+import { getTimer } from "@/lib/timer";
 import { LogRowActions } from "@/components/Buttons";
 
 export default async function ExchangePage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
   const me = await requireMe();
+  const timer = await getTimer(me.id);
   const sp = await searchParams;
   const h = await getHouse();
   const ws = /^\d{4}-\d{2}-\d{2}$/.test(sp.week ?? "") ? weekStartISO(new Date(sp.week + "T00:00:00Z")) : weekStartISO();
@@ -53,7 +56,10 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
       )}
 
       <section id="log" className="card scroll-mt-4 p-4 md:p-5">
-        <h2 className="pixel mb-3 text-sm">Log hours</h2>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="pixel text-sm">Log hours</h2>
+          <StartTimerButton running={!!timer} className="btn btn-ghost btn-sm" label="Start a timer" />
+        </div>
         <LogHoursForm quests={myQuests} handle={me.handle} />
       </section>
 

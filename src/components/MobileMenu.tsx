@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ChevronRight, ShieldCheck, LifeBuoy, Trash2, Gift, Map, ScanLine, QrCode } from "lucide-react";
+import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ChevronRight, ShieldCheck, LifeBuoy, Trash2, Gift, Map, ScanLine, QrCode, Users } from "lucide-react";
 import { isNativeApp } from "@/lib/native";
 import { SignOut } from "./SignOut";
 import { Modal } from "./NewQuest";
@@ -16,6 +16,7 @@ export function MobileMenu({ handle }: { handle: string }) {
   const row = "flex items-center gap-3 rounded-2xl px-3 py-3.5 text-[15px] font-semibold active:bg-text/5";
   const items = [
     { href: `/residents/${handle}`, label: "My character", icon: UserRound },
+    { href: "/residents", label: "Residents (crew)", icon: Users },
     { href: "/perks", label: "Perks & house upgrades", icon: Gift },
     { href: "/projects", label: "Projects", icon: FolderKanban },
     { href: "/scan", label: "Scan a room tag", icon: ScanLine },

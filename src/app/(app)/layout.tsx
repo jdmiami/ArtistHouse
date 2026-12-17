@@ -17,12 +17,17 @@ import { BiometricOffer } from "@/components/Biometric";
 import { NativeBridge } from "@/components/NativeBridge";
 import { SnapQuest } from "@/components/SnapQuest";
 import { WidgetSync } from "@/components/WidgetSync";
+import { unreadHouseChat } from "@/lib/chat";
+import { getTimer } from "@/lib/timer";
+import { WorkTimer } from "@/components/WorkTimer";
+import { buildSearchIndex } from "@/lib/searchIndex";
 import { ThemePicker } from "@/components/Theme";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireMe();
-  const [h, settings] = await Promise.all([getHouse(), getSettings()]);
+  const [h, settings, chatUnread, timer] = await Promise.all([getHouse(), getSettings(), unreadHouseChat(me.id, me.chat_seen_at), getTimer(me.id)]);
   const { level, stats, badges } = profileOf(h, me);
+  const searchIndex = buildSearchIndex(h, me.handle);
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl gap-6 px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(.75rem,env(safe-area-inset-top))] sm:px-5 md:pb-10 md:pt-4">
       {/* Solid strip under the iOS status bar when installed to the home screen. */}
@@ -41,7 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <p className="mt-1 text-[10px] text-muted">{stats.xp} XP · {level.toNext} to next</p>
           </div>
         </Link>
-        <Nav />
+        <Nav chatUnread={chatUnread} />
         <div className="mt-auto space-y-3">
           <ThemePicker compact />
           <SignOut />
@@ -64,10 +69,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </Link>
           <MobileMenu handle={me.handle} />
         </header>
+        <WorkTimer timer={timer} />
         {children}
       </div>
-      <NavMobile />
-      <Oracle />
+      <NavMobile chatUnread={chatUnread} />
+      <Oracle index={searchIndex} />
       <Realtime />
       <PullToRefresh />
       <Offline handle={me.handle} profile={`/residents/${me.handle}`} />

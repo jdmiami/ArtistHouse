@@ -4,7 +4,7 @@ import { joinHouse } from "@/app/actions";
 import { AvatarPicker } from "@/components/AvatarPicker";
 import { FormMessage, SubmitButton } from "@/components/SubmitButton";
 
-export function JoinForm() {
+export function JoinForm({ invite }: { invite?: string }) {
   const { state, onSubmit, pending } = useKeepForm(joinHouse);
   return (
     <form onSubmit={onSubmit} className="card space-y-5 p-6">
@@ -27,10 +27,14 @@ export function JoinForm() {
           <input id="hours" name="hours" className="input" type="number" min={0} max={60} step={0.5} defaultValue={8} />
         </div>
       </div>
-      <div>
-        <label className="label" htmlFor="invite_code">Invite code</label>
-        <input id="invite_code" name="invite_code" className="input" required autoComplete="off" />
-      </div>
+      {invite ? (
+        <input type="hidden" name="invite_token" value={invite} />
+      ) : (
+        <div>
+          <label className="label" htmlFor="invite_code">Invite code</label>
+          <input id="invite_code" name="invite_code" className="input" required autoComplete="off" />
+        </div>
+      )}
       <FormMessage state={state} />
       <SubmitButton pending={pending} className="btn btn-primary w-full" pendingText="Moving in…">Move in 🔑</SubmitButton>
     </form>

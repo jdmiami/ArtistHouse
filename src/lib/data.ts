@@ -26,7 +26,7 @@ import {
 const RESIDENT_COLS =
   "id,name,handle,role,avatar_style,avatar_seed,avatar_bg,bio,practice,room,weekly_commitment_hours,active,created_at,titles";
 
-export type Settings = { house_name: string; invite_code: string; welcome: string | null; rules: string | null };
+export type Settings = { house_name: string; invite_code: string; welcome: string | null; rules: string | null; invite_version?: number };
 export const getSettings = cache(async () => {
   const { data } = await db().from("house_settings").select("*").eq("id", 1).maybeSingle();
   return data as Settings | null;

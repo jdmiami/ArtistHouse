@@ -45,6 +45,8 @@
 	<string>Pick a before or after photo to add as proof on a house quest.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Turn what you say to the Oracle into text. Audio is not kept.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

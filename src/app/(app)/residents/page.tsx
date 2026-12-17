@@ -1,20 +1,24 @@
 import { RoleChips } from "@/components/RoleChips";
 import Link from "next/link";
-import { requireMe } from "@/lib/session";
+import { requireMe, can } from "@/lib/session";
+import { InviteQR } from "@/components/InviteQR";
 import { getHouse, profileOf } from "@/lib/data";
 import { fmtHours } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
 import { XPBar } from "@/components/Bars";
 
 export default async function ResidentsPage() {
-  await requireMe();
+  const me = await requireMe();
   const h = await getHouse();
   const people = [...h.active].sort((a, b) => a.name.localeCompare(b.name));
   return (
     <div className="space-y-4 md:space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold md:text-3xl">Residents</h1>
-        <p className="text-xs text-muted md:text-sm">Everyone in the house, A→Z. Levels show experience, not worth.</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold md:text-3xl">Residents</h1>
+          <p className="text-xs text-muted md:text-sm">Everyone in the house, A→Z. Levels show experience, not worth.</p>
+        </div>
+        {can(me, "people") && <InviteQR />}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
         {people.map((r) => {

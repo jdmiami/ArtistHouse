@@ -16,10 +16,14 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		76B479708725C4C7050FC79B /* WorkTimerAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 284C06C3DBE241B061902290 /* WorkTimerAttributes.swift */; };
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
 		9787AB65DA25B4E83C3DFD76 /* WidgetBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 323927A2BE75CA2E3EFCDCAD /* WidgetBridgePlugin.swift */; };
+		AC93AB88D6B712FBA79049F6 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 681C7EBAD36699EA996690CB /* ActivityKit.framework */; };
+		D420D1E6423D8AEA94A961FC /* WorkTimerLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B149362C3B9CA116FA8A83AB /* WorkTimerLiveActivity.swift */; };
+		E493AACB7069693BDB1439B5 /* WorkTimerAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 284C06C3DBE241B061902290 /* WorkTimerAttributes.swift */; };
 		ECFCBDDBCEF6FDE0F2CF0728 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 008509DC8295E8E924456480 /* WidgetKit.framework */; };
 		F3158553B88886331207F1B8 /* HouseWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B92FDE0BB4093D5D9FBEA42 /* HouseWidget.swift */; };
 		F44ECEEC1FB2ECB2CEE7C88E /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2DE99A9B61BB622FC19B194 /* Foundation.framework */; };
@@ -52,6 +56,7 @@
 /* Begin PBXFileReference section */
 		008509DC8295E8E924456480 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
 		1B92FDE0BB4093D5D9FBEA42 /* HouseWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HouseWidget.swift; sourceTree = "<group>"; };
+		284C06C3DBE241B061902290 /* WorkTimerAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkTimerAttributes.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		323927A2BE75CA2E3EFCDCAD /* WidgetBridgePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetBridgePlugin.swift; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
@@ -61,12 +66,14 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		681C7EBAD36699EA996690CB /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/ActivityKit.framework; sourceTree = DEVELOPER_DIR; };
 		6B93E325B6E0746659FF8F7A /* HouseWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = HouseWidget.entitlements; sourceTree = "<group>"; };
 		739506045E85432EC02ABBE0 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
 		9575E844302683A6004C1ED7 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9575E846302683BC004C1ED7 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		A69EF43576B4574F2A67D900 /* HouseWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HouseWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B149362C3B9CA116FA8A83AB /* WorkTimerLiveActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkTimerLiveActivity.swift; sourceTree = "<group>"; };
 		C679D4FD2A889A0EB034EBB5 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E2DE99A9B61BB622FC19B194 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
@@ -87,6 +94,7 @@
 				F44ECEEC1FB2ECB2CEE7C88E /* Foundation.framework in Frameworks */,
 				ECFCBDDBCEF6FDE0F2CF0728 /* WidgetKit.framework in Frameworks */,
 				467CDCF224C52DFD6C6DFFF2 /* SwiftUI.framework in Frameworks */,
+				AC93AB88D6B712FBA79049F6 /* ActivityKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -99,6 +107,7 @@
 				E2DE99A9B61BB622FC19B194 /* Foundation.framework */,
 				008509DC8295E8E924456480 /* WidgetKit.framework */,
 				739506045E85432EC02ABBE0 /* SwiftUI.framework */,
+				681C7EBAD36699EA996690CB /* ActivityKit.framework */,
 			);
 			name = iOS;
 			sourceTree = "<group>";
@@ -110,6 +119,7 @@
 				504EC3051FED79650016851F /* Products */,
 				6F12341A5042EDCBD58ABEBE /* Frameworks */,
 				748B538385754EF30ADEE64C /* HouseWidget */,
+				A9400C73B622617285AA0BE1 /* Shared */,
 			);
 			sourceTree = "<group>";
 		};
@@ -154,9 +164,19 @@
 				1B92FDE0BB4093D5D9FBEA42 /* HouseWidget.swift */,
 				C679D4FD2A889A0EB034EBB5 /* Info.plist */,
 				6B93E325B6E0746659FF8F7A /* HouseWidget.entitlements */,
+				B149362C3B9CA116FA8A83AB /* WorkTimerLiveActivity.swift */,
 			);
 			name = HouseWidget;
 			path = HouseWidget;
+			sourceTree = "<group>";
+		};
+		A9400C73B622617285AA0BE1 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				284C06C3DBE241B061902290 /* WorkTimerAttributes.swift */,
+			);
+			name = Shared;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -271,6 +291,7 @@
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
 				9787AB65DA25B4E83C3DFD76 /* WidgetBridgePlugin.swift in Sources */,
+				E493AACB7069693BDB1439B5 /* WorkTimerAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -279,6 +300,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				F3158553B88886331207F1B8 /* HouseWidget.swift in Sources */,
+				76B479708725C4C7050FC79B /* WorkTimerAttributes.swift in Sources */,
+				D420D1E6423D8AEA94A961FC /* WorkTimerLiveActivity.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

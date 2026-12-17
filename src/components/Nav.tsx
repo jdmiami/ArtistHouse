@@ -1,15 +1,16 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { haptic } from "@/lib/native";
-import { Home, Swords, FolderKanban, Users, Clock, ScrollText, Sparkles, Gift } from "lucide-react";
+import { Home, Swords, FolderKanban, Users, Clock, ScrollText, Sparkles, Gift, MessageCircle } from "lucide-react";
 
 const LINKS = [
   { href: "/", label: "Hub", icon: Home },
   { href: "/quests", label: "Quests", icon: Swords },
   { href: "/projects", label: "Projects", icon: FolderKanban },
   { href: "/exchange", label: "Exchange", icon: Clock },
+  { href: "/chat", label: "Chat", icon: MessageCircle },
   { href: "/perks", label: "Perks", icon: Gift },
   { href: "/residents", label: "Residents", icon: Users },
   { href: "/how", label: "Rules", icon: ScrollText },
@@ -20,7 +21,20 @@ function useActive() {
   return (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 }
 
-export function Nav() {
+/** Instant feedback while a tab loads: the icon pulses and a thin bar runs under it. */
+function Pending() {
+  const { pending } = useLinkStatus();
+  return <span aria-hidden className={`nav-pending ${pending ? "is-pending" : ""}`} />;
+}
+
+const Unread = ({ n, className = "" }: { n: number; className?: string }) =>
+  n > 0 ? (
+    <span className={`grid min-w-5 place-items-center rounded-full bg-pink px-1 text-[10px] font-bold leading-5 text-ink ${className}`} aria-label={`${n} unread`}>
+      {n > 99 ? "99+" : n}
+    </span>
+  ) : null;
+
+export function Nav({ chatUnread = 0 }: { chatUnread?: number }) {
   const active = useActive();
   return (
       <nav className="hidden flex-col gap-1 md:flex">
@@ -28,11 +42,14 @@ export function Nav() {
           <Link
             key={href}
             href={href}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+            prefetch
+            className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
               active(href) ? "bg-lime text-ink shadow-[0_0_24px_-6px_var(--lime)]" : "text-muted hover:bg-text/5 hover:text-text"
             }`}
           >
-            <Icon size={18} /> {label}
+            <Icon size={18} /> <span className="flex-1">{label}</span>
+            {href === "/chat" && <Unread n={chatUnread} />}
+            <Pending />
           </Link>
         ))}
       </nav>
@@ -44,7 +61,7 @@ const DOCK = [
   { href: "/quests", label: "Quests", icon: Swords, also: "/projects" },
   null, // the Oracle sits in the thumb's sweet spot
   { href: "/exchange", label: "Hours", icon: Clock },
-  { href: "/residents", label: "Crew", icon: Users },
+  { href: "/chat", label: "Chat", icon: MessageCircle },
 ];
 
 export function openOracle(opts?: { voice?: boolean }) {
@@ -87,7 +104,7 @@ function OracleDockButton() {
   );
 }
 
-export function NavMobile() {
+export function NavMobile({ chatUnread = 0 }: { chatUnread?: number }) {
   const active = useActive();
   return (
     <nav
@@ -100,13 +117,17 @@ export function NavMobile() {
           <Link
             key={item.href}
             href={item.href}
+            prefetch
+            onClick={() => haptic()}
             aria-current={active(item.href) || (item.also && active(item.also)) ? "page" : undefined}
-            className="group flex flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10px] font-semibold text-muted transition active:scale-95 aria-[current=page]:text-lime"
+            className="group relative flex flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10px] font-semibold text-muted transition active:scale-95 aria-[current=page]:text-lime"
           >
-            <span className="grid h-7 w-12 place-items-center rounded-full transition group-aria-[current=page]:bg-lime/15">
+            <span className="relative grid h-7 w-12 place-items-center rounded-full transition group-aria-[current=page]:bg-lime/15">
               <item.icon size={20} />
+              {item.href === "/chat" && <Unread n={chatUnread} className="absolute -right-0.5 -top-1.5" />}
             </span>
             {item.label}
+            <Pending />
           </Link>
         ) : (
           <OracleDockButton key="oracle" />

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { plugin } from "@/lib/native";
 import { openOracle } from "./Nav";
 import { openSnap } from "./SnapQuest";
+import { openTimerSheet } from "./WorkTimer";
 
 type Listener = { remove: () => void };
 type AppPlugin = {
@@ -23,6 +24,8 @@ const GO: Record<string, string | (() => void)> = {
   oracle: () => openOracle(),
   snap: () => openSnap(),
   scan: "/scan",
+  timer: () => openTimerSheet(),
+  chat: "/chat",
   perks: "/perks",
   hours: "/exchange",
 };

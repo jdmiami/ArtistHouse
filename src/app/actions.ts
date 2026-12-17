@@ -13,6 +13,7 @@ import { completeQuestById } from "@/lib/commands";
 import { isPushEndpoint, notifyLater, sendPush, TOPICS, type Topic } from "@/lib/push";
 import { fmtHours } from "@/lib/game";
 import { safeNext } from "@/lib/next";
+import { checkInvite } from "@/lib/invite";
 import {
   addDaysISO,
   AVATAR_BGS,
@@ -118,7 +119,11 @@ export async function setupHouse(_: FormState, f: FormData): Promise<FormState> 
 export async function joinHouse(_: FormState, f: FormData): Promise<FormState> {
   const settings = await getSettings();
   if (!settings) redirect("/setup");
-  if (str(f, "invite_code", 40).toLowerCase() !== settings.invite_code.toLowerCase()) return { error: "That invite code doesn't match. Ask a steward." };
+  const ticket = str(f, "invite_token", 1000);
+  if (ticket) {
+    const c = await checkInvite(ticket);
+    if (!c.ok) return { error: c.reason === "invalid" ? "That invite link isn't valid. Ask for a new one." : `That invite link ${c.reason === "expired" ? "expired" : "was cancelled"}. Ask for a new one, or use the house code.` };
+  } else if (str(f, "invite_code", 40).toLowerCase() !== settings.invite_code.toLowerCase()) return { error: "That invite code doesn't match. Ask a steward." };
   const name = str(f, "name", 60);
   const pin = str(f, "pin", 8);
   if (!name) return { error: "Name is required." };
@@ -187,7 +192,7 @@ export async function deleteMyAccount(_: FormState, f: FormData): Promise<FormSt
 
   if (!remaining.length) {
     // Last one out: the house itself goes.
-    for (const t of ["activity", "kudos", "work_logs", "quest_photos", "quest_comments", "quests", "perks", "projects"]) await db().from(t).delete().not("id", "is", null);
+    for (const t of ["activity", "kudos", "work_logs", "quest_photos", "quest_comments", "chat_messages", "quests", "perks", "projects"]) await db().from(t).delete().not("id", "is", null);
     await db().from("residents").delete().not("id", "is", null);
     await db().from("house_settings").delete().not("id", "is", null);
   } else {
@@ -197,6 +202,7 @@ export async function deleteMyAccount(_: FormState, f: FormData): Promise<FormSt
       await db().from("residents").update({ role: "admin" }).eq("id", heir.id);
     }
     await db().from("quest_comments").delete().eq("author_id", me.id);
+    await db().from("chat_messages").delete().eq("author_id", me.id);
     await db().from("kudos").delete().eq("from_id", me.id);
     await db().from("activity").delete().eq("actor_id", me.id);
     // Other people's log lines can still name them ("… sent kudos to Sam"): scrub the name.
@@ -317,16 +323,6 @@ export async function deleteQuest(id: string) {
   await logActivity(me.id, "deleted", `${me.name} removed quest “${q.title}”`);
   await changed();
   redirect("/quests");
-}
-
-export async function addComment(_: FormState, f: FormData): Promise<FormState> {
-  const me = await requireMe();
-  const quest_id = str(f, "quest_id");
-  const body = str(f, "body", 2000);
-  if (!body) return { error: "Say something first." };
-  await db().from("quest_comments").insert({ quest_id, body, author_id: me.id });
-  await changed();
-  return { ok: "Posted." };
 }
 
 // ---------------- Projects ----------------

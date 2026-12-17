@@ -254,3 +254,12 @@ body::before {
   .room-tags { position: absolute; inset: 0 auto auto 0; width: 100%; }
   .room-tag { background: #fff !important; color: #000 !important; box-shadow: none !important; }
 }
+
+/* Chat: the message box grows with what you type (no JS). */
+.chat-input { field-sizing: content; }
+
+/* Tab is loading: a thin bar sweeps under the tapped tab (shown only if it takes > 120 ms). */
+.nav-pending { position: absolute; left: 25%; right: 25%; bottom: 2px; height: 2px; border-radius: 2px; background: var(--lime); opacity: 0; transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.nav-pending.is-pending { animation: nav-pending 900ms ease-in-out 120ms infinite; }
+@keyframes nav-pending { 0% { opacity: 1; transform: scaleX(0); } 60% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .nav-pending.is-pending { animation: none; opacity: 1; transform: scaleX(1); } }

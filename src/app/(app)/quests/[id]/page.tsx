@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { inkOf } from "@/lib/theme";
 import { notFound } from "next/navigation";
+import { getChat } from "@/lib/chat";
+import { ChatThread } from "@/components/ChatThread";
+import { getTimer } from "@/lib/timer";
+import { StartTimerButton } from "@/components/WorkTimer";
 import { ArrowLeft, BadgeCheck, CalendarClock, Clock, Repeat } from "lucide-react";
 import { can, requireMe } from "@/lib/session";
 import { canRunProject } from "@/lib/roles";
 import { projectTree } from "@/lib/perks";
 import { QuestPhotos } from "@/components/QuestPhotos";
 import { getHouse } from "@/lib/data";
-import { db } from "@/lib/db";
 import { categoryById, fmtHours, isOverdue, priorityById, questXp, RECURRENCES, relDue, STATUSES, timeAgo, zoneById } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
 import { QuestActions } from "@/components/QuestActions";
-import { CommentForm, DeleteQuestButton, EditQuestButton, VerifyQuestButton } from "@/components/Buttons";
+import { DeleteQuestButton, EditQuestButton, VerifyQuestButton } from "@/components/Buttons";
 
 export default async function QuestPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireMe();
@@ -19,7 +22,7 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
   const h = await getHouse();
   const q = h.quests.find((x) => x.id === id);
   if (!q) notFound();
-  const { data: comments } = await db().from("quest_comments").select("*").eq("quest_id", id).order("created_at");
+  const [chat, timer] = await Promise.all([getChat(id, 200), getTimer(me.id)]);
   const who = (rid: string | null) => h.residents.find((r) => r.id === rid);
   const assignee = who(q.assignee_id);
   const project = h.projects.find((p) => p.id === q.project_id);
@@ -63,6 +66,7 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
           </div>
           <div className="flex flex-wrap gap-2">
             <QuestActions id={q.id} mine={q.assignee_id === me.id} assigned={!!q.assignee_id} status={q.status} estMinutes={q.est_minutes} />
+            {q.status !== "done" && <StartTimerButton questId={q.id} running={!!timer} />}
             {canEdit && <EditQuestButton quest={q} residents={h.active} projects={h.projects} />}
             {runs && q.status === "done" && !q.verified_by && <VerifyQuestButton id={q.id} />}
             {(runs || q.created_by === me.id) && <DeleteQuestButton id={q.id} />}
@@ -87,24 +91,15 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
         </section>
       )}
 
-      <section className="card p-5">
-        <h2 className="pixel mb-4 text-sm">Thread</h2>
-        <ul className="mb-4 space-y-3">
-          {(comments ?? []).map((c) => {
-            const a = who(c.author_id);
-            return (
-              <li key={c.id} className="flex gap-3">
-                {a && <Avatar r={a} size={30} />}
-                <div className="flex-1 rounded-2xl rounded-tl-sm bg-text/5 px-3 py-2">
-                  <p className="text-xs text-muted">{a?.name} · {timeAgo(c.created_at)}</p>
-                  <p className="whitespace-pre-wrap text-sm">{c.body}</p>
-                </div>
-              </li>
-            );
-          })}
-          {!comments?.length && <p className="text-sm text-muted">No notes yet.</p>}
-        </ul>
-        <CommentForm questId={q.id} />
+      <section id="chat" className="card scroll-mt-4 p-4 md:p-5">
+        <h2 className="pixel mb-3 text-sm">Quest chat</h2>
+        <ChatThread
+          questId={q.id}
+          meId={me.id}
+          people={h.active.map(({ id, name, handle, avatar_style, avatar_seed, avatar_bg }) => ({ id, name, handle, avatar_style, avatar_seed, avatar_bg }))}
+          initial={chat}
+          canModerate={can(me, "people")}
+        />
       </section>
     </div>
   );

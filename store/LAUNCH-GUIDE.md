@@ -89,7 +89,8 @@ Testing → **Closed testing** → Create track → **Create new release** →
   - **Personal info → User IDs** (handle) (account management)
   - **App activity → Other user-generated content** (quests, comments, kudos, hours) (app functionality)
   - **App activity → App interactions** (activity feed) (app functionality)
-  - **Photos and videos → Photos** (optional before/after proof on quests; collected, not shared, optional) (app functionality)
+  - **Photos and videos → Photos** (optional before/after proof on quests and chat photos; collected, not shared, optional) (app functionality)
+  - **Messages → Other in-app messages** (house chat and quest chat; collected, not shared, required for chat) (app functionality)
   - **Device or other IDs** (push token, only if the person turns notifications on; optional) (app functionality)
 - Not collected: location, contacts, email, phone, financial, health, crash logs, analytics.
 - **Audio: No.** Hold-to-talk uses the phone's own speech recognition; only the resulting text reaches the server (same as a typed command). No audio is sent or stored.
@@ -167,7 +168,7 @@ testers and try it on real iPhones.
 | Export compliance | Already answered in the app (`ITSAppUsesNonExemptEncryption = NO`: standard HTTPS only) |
 
 **App Privacy (nutrition label):** Data Linked to You →
-**Name**, **User ID**, **Photos** (optional quest proof), **Other User Content**, **Product Interaction**, and
+**Name**, **User ID**, **Photos** (optional quest proof and chat photos), **Other User Content** (incl. chat messages), **Product Interaction**, and
 **Identifiers → Device ID** (the push token, only if notifications are on). All "App Functionality" only.
 **No tracking.** Nothing else collected. Face ID data never leaves the phone, so it is not declared.
 Audio is not collected: speech is turned into text on the phone by Apple's speech recognition; only the text is sent.
@@ -180,8 +181,9 @@ Audio is not collected: speech is turned into text on the phone by Apple's speec
 > pull-to-refresh, swipe gestures on quest cards, Face ID unlock (offered after first sign-in),
 > push notifications (character page → Notifications), Home Screen quick actions (long-press the
 > icon), a Home Screen widget (hours this week, next quest), snap-a-quest with the camera,
-> hold-to-talk to the Oracle (speech recognition), room QR tags (Menu → Scan a room tag) and a
-> light/dark theme that follows the system. Account deletion: Menu → Delete my account.
+> hold-to-talk to the Oracle (speech recognition), room QR tags (Menu → Scan a room tag), a work
+> timer shown as a Live Activity on the Lock Screen / Dynamic Island (Hours → Start a timer), house
+> chat with photos and @mentions, and a light/dark theme that follows the system. Account deletion: Menu → Delete my account.
 > Content is only visible to members of the same house. Admins can deactivate members.
 
 ### 7. Submit
@@ -228,6 +230,15 @@ quest given to me, perks to vote on, hours approved, kudos. There are no streak 
 - **Widgets:** long-press the Home Screen → Widgets → Artist House. It shows hours this week, next quest and the Entropy
   Beast, refreshes itself about every 30 minutes, and right away whenever the app is used. Signing out clears it.
 - **Voice:** hold the Oracle button (bottom bar) and speak. Uses the phone's own speech recognition; free, no setup.
+
+## Timer, chat, invites
+- **Work timer:** Hours → Start a timer (or on any quest, or say "start timer" to the Oracle). It runs on the server,
+  so it's the same on every device. iPhone shows it as a Live Activity (Lock Screen + Dynamic Island); Android shows an
+  ongoing notification with a live clock. Stop → adjust the minutes → it becomes a normal hours entry.
+- **Chat:** the Chat tab is the house chat; every quest has its own chat. @name pings that person (notification topic
+  "Someone @mentions me or writes on my quest"). Admins can delete any message.
+- **Invite by QR:** Residents → Invite (admins, owner, leader). The new person scans it with their camera and joins without
+  the house code. Links expire after 24 h or 7 days; "Cancel all invite links" stops every one handed out.
 
 ## Face ID / fingerprint
 Nothing to set up. After someone's first PIN sign-in in the store app, it offers "Unlock with Face ID"

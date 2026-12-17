@@ -160,5 +160,8 @@ struct HouseWidget: Widget {
 
 @main
 struct HouseWidgetBundle: WidgetBundle {
-    var body: some Widget { HouseWidget() }
+    var body: some Widget {
+        HouseWidget()
+        WorkTimerLiveActivity()
+    }
 }

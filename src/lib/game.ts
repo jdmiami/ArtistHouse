@@ -23,6 +23,8 @@ export type Resident = {
   titles: string[];
   /** Only loaded for the signed-in person. */
   notify?: string[];
+  /** Only loaded for the signed-in person: when they last opened the house chat. */
+  chat_seen_at?: string;
 };
 
 export type Quest = {
