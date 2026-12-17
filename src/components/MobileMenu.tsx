@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, UserRound, FolderKanban, ScrollText, Download, LogOut, Sparkles, ChevronRight } from "lucide-react";
-import { logout } from "@/app/actions";
+import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ChevronRight } from "lucide-react";
+import { SignOut } from "./SignOut";
 import { Modal } from "./NewQuest";
 import { openOracle } from "./Nav";
 
@@ -34,11 +34,7 @@ export function MobileMenu({ handle }: { handle: string }) {
           <a href="/api/export" className={row}>
             <Download size={20} className="text-muted" /> <span className="flex-1">Export all hours (CSV)</span>
           </a>
-          <form action={logout}>
-            <button className={`${row} w-full text-red`}>
-              <LogOut size={20} /> <span className="flex-1 text-left">Sign out</span>
-            </button>
-          </form>
+          <SignOut className={`${row} w-full text-red`} size={20} />
         </nav>
         <p className="mt-4 text-center text-[11px] text-muted">Tip: add this app to your home screen from the browser&apos;s share menu.</p>
       </Modal>

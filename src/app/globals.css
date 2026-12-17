@@ -132,6 +132,28 @@ body::before {
 .animate-fade { animation: fade-in .2s ease-out both; }
 .xp-shine { background-size: 200% 100%; animation: shine 3s linear infinite; }
 
+/* Page transitions (React <ViewTransition> in app/(app)/template.tsx). The rest of the screen stays put. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(.page-out) { animation: 120ms ease-in both vt-out; }
+::view-transition-new(.page-in) { animation: 280ms cubic-bezier(.2,.9,.3,1) 40ms both vt-in; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px) scale(.99); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(16px); } }
+
+/* Level-up moment */
+@keyframes levelup-pop { 0% { transform: scale(.4); opacity: 0 } 60% { transform: scale(1.06); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes levelup-num { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-8px) rotate(2deg) } }
+.levelup-pop { animation: levelup-pop .55s cubic-bezier(.2,.9,.3,1.2) both; }
+.levelup-num { display: inline-block; animation: levelup-num 1.8s ease-in-out .5s infinite; }
+
+/* House map: rooms that need help breathe; the beast wanders. */
+@keyframes room-alert { 0%,100% { box-shadow: inset 0 0 24px -10px var(--red), 0 0 0 0 #ff4f6d00 } 50% { box-shadow: inset 0 0 34px -6px var(--red), 0 0 18px -4px #ff4f6d66 } }
+@keyframes beast { 0%,100% { transform: translate(0,0) rotate(-6deg) } 25% { transform: translate(4px,-5px) rotate(4deg) } 50% { transform: translate(-3px,-2px) rotate(-2deg) } 75% { transform: translate(2px,3px) rotate(6deg) } }
+@keyframes twinkle { 0%,100% { opacity: .15 } 50% { opacity: .7 } }
+.room-alert { animation: room-alert 2.2s ease-in-out infinite; }
+.beast { animation: beast 3.2s ease-in-out infinite; }
+.twinkle { animation: twinkle 3s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

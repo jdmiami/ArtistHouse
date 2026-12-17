@@ -34,7 +34,7 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
 
       <section id="log" className="card scroll-mt-4 p-4 md:p-5">
         <h2 className="pixel mb-3 text-sm">Log hours</h2>
-        <LogHoursForm quests={myQuests} />
+        <LogHoursForm quests={myQuests} handle={me.handle} />
       </section>
 
       <section className="card overflow-hidden">

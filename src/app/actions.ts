@@ -320,13 +320,22 @@ export async function logHours(_: FormState, f: FormData): Promise<FormState> {
   const minutes = Math.round(hours * 60);
   if (minutes <= 0 || minutes > 16 * 60) return { error: "Hours must be between 0 and 16." };
   const note = str(f, "note", 300);
-  await db().from("work_logs").insert({
+  // Offline-queued entries carry a client id: a retried sync of the same entry is accepted but not recorded twice.
+  const clientId = str(f, "client_id", 80);
+  const row = {
     resident_id: me.id,
     minutes,
     note: note || null,
     quest_id: str(f, "quest_id") || null,
     work_date: dateOrNull(str(f, "work_date")) ?? todayISO(),
-  });
+    client_id: clientId ? `${me.id}:${clientId}` : null,
+  };
+  if (clientId) {
+    const { data } = await db().from("work_logs").upsert(row, { onConflict: "client_id", ignoreDuplicates: true }).select("id");
+    if (!data?.length) return { ok: `Logged ${hours}h ✔` }; // already recorded by an earlier attempt
+  } else {
+    await db().from("work_logs").insert(row);
+  }
   await logActivity(me.id, "logged", `${me.name} logged ${hours}h${note ? ` — ${note}` : ""}`, "/exchange");
   await changed();
   return { ok: `Logged ${hours}h ✔` };

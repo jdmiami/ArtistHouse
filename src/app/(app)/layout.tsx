@@ -1,19 +1,21 @@
 import Link from "next/link";
-import { LogOut } from "lucide-react";
 import { requireMe } from "@/lib/session";
 import { getHouse, getSettings, profileOf } from "@/lib/data";
-import { logout } from "@/app/actions";
 import { Avatar } from "@/components/Avatar";
 import { Nav, NavMobile } from "@/components/Nav";
 import { XPBar } from "@/components/Bars";
 import { Oracle } from "@/components/Oracle";
 import { Realtime } from "@/components/Realtime";
 import { MobileMenu } from "@/components/MobileMenu";
+import { SignOut } from "@/components/SignOut";
+import { Offline } from "@/components/Offline";
+import { PullToRefresh } from "@/components/PullToRefresh";
+import { LevelUp } from "@/components/LevelUp";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireMe();
   const [h, settings] = await Promise.all([getHouse(), getSettings()]);
-  const { level, stats } = profileOf(h, me);
+  const { level, stats, badges } = profileOf(h, me);
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl gap-6 px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(.75rem,env(safe-area-inset-top))] sm:px-5 md:pb-10 md:pt-4">
       {/* Solid strip under the iOS status bar when installed to the home screen. */}
@@ -33,9 +35,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </Link>
         <Nav />
-        <form action={logout} className="mt-auto">
-          <button className="btn btn-ghost btn-sm w-full justify-start text-muted"><LogOut size={14} /> Sign out</button>
-        </form>
+        <div className="mt-auto">
+          <SignOut />
+        </div>
       </aside>
 
       <div className="min-w-0 flex-1">
@@ -50,11 +52,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </Link>
           <MobileMenu handle={me.handle} />
         </header>
-        <NavMobile />
         {children}
       </div>
+      <NavMobile />
       <Oracle />
       <Realtime />
+      <PullToRefresh />
+      <Offline handle={me.handle} profile={`/residents/${me.handle}`} />
+      <LevelUp
+        handle={me.handle}
+        level={level.level}
+        title={level.title}
+        badges={badges.filter((b) => b.earned).map(({ id, name, emoji, desc }) => ({ id, name, emoji, desc }))}
+      />
     </div>
   );
 }

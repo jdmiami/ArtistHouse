@@ -53,6 +53,7 @@ export function NavMobile() {
   return (
     <nav
       aria-label="Main"
+      style={{ viewTransitionName: "dock" }}
       className="fixed inset-x-3 bottom-[max(.6rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 items-end rounded-[22px] border border-line bg-[#141220ee] px-1 py-1.5 shadow-[0_12px_40px_-8px_#000] backdrop-blur-xl md:hidden"
     >
       {DOCK.map((item) =>

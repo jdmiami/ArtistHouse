@@ -77,7 +77,7 @@ export default async function Hub() {
           <h2 className="pixel text-sm">The House</h2>
           <span className="text-xs text-muted">tap a room</span>
         </div>
-        <HouseMap quests={h.quests} residents={h.residents} />
+        <HouseMap quests={h.quests} residents={h.residents} projects={h.projects} meId={me.id} suggestion={suggestion} />
       </section>
 
       {/* Boss */}

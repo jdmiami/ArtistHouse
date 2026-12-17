@@ -3,10 +3,26 @@ import { useRef } from "react";
 import { useKeepForm } from "@/components/useKeepForm";
 import { logHours } from "@/app/actions";
 import { todayISO, type Quest } from "@/lib/game";
+import { isNetworkError, queueHours } from "@/lib/offlineQueue";
 import { FormMessage, SubmitButton } from "./SubmitButton";
 
-export function LogHoursForm({ quests }: { quests: Pick<Quest, "id" | "title">[] }) {
-  const { state, onSubmit, pending, resetKey } = useKeepForm(logHours);
+const SAVED = "Saved on your phone ✔ — it syncs as soon as you're back online.";
+
+export function LogHoursForm({ quests, handle }: { quests: Pick<Quest, "id" | "title">[]; handle: string }) {
+  const { state, onSubmit, pending, resetKey } = useKeepForm(async (prev, f) => {
+    // Basement, garden, roof: no signal shouldn't mean lost hours.
+    if (!navigator.onLine) {
+      queueHours(handle, f);
+      return { ok: SAVED };
+    }
+    try {
+      return await logHours(prev, f);
+    } catch (e) {
+      if (!isNetworkError(e)) throw e;
+      queueHours(handle, f);
+      return { ok: SAVED };
+    }
+  });
   const hours = useRef<HTMLInputElement>(null);
   const quick = (v: number) => {
     if (hours.current) hours.current.value = String(v);

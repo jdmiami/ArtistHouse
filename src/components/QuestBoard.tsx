@@ -4,6 +4,7 @@ import { setQuestStatus } from "@/app/actions";
 import { STATUSES, type Project, type Quest, type QuestStatus, type Resident } from "@/lib/game";
 import { QuestCardClient } from "./QuestCardClient";
 import { burst } from "./Confetti";
+import { useMedia } from "./useMedia";
 
 export function QuestBoard({ quests, residents, projects, meId }: { quests: Quest[]; residents: Resident[]; projects: Project[]; meId: string }) {
   const [, start] = useTransition();
@@ -24,6 +25,7 @@ export function QuestBoard({ quests, residents, projects, meId }: { quests: Ques
     const q = optimistic.find((x) => x.id === id);
     if (q && q.status !== status) moveTo(id, status);
   };
+  const mouse = useMedia("(pointer: fine)"); // HTML drag-and-drop only with a mouse; touch uses swipes
   const count = (s: QuestStatus) => optimistic.filter((q) => q.status === s).length;
 
   return (
@@ -45,6 +47,8 @@ export function QuestBoard({ quests, residents, projects, meId }: { quests: Ques
         ))}
       </div>
 
+      <p className="-mt-1 mb-3 text-center text-[11px] text-muted md:hidden">Swipe a card → to move it forward, ← to send it back.</p>
+
       <div className="md:grid md:grid-cols-2 md:gap-3 xl:grid-cols-4">
         {STATUSES.map((s) => {
           const col = optimistic.filter((q) => q.status === s.id);
@@ -62,7 +66,7 @@ export function QuestBoard({ quests, residents, projects, meId }: { quests: Ques
               </h2>
               <div className="space-y-2.5">
                 {col.slice(0, s.id === "done" ? 30 : 200).map((q) => (
-                  <div key={q.id} draggable onDragStart={(e) => e.dataTransfer.setData("text/quest", q.id)} className="md:cursor-grab md:active:cursor-grabbing">
+                  <div key={q.id} draggable={mouse} onDragStart={(e) => e.dataTransfer.setData("text/quest", q.id)} className="md:cursor-grab md:active:cursor-grabbing">
                     <QuestCardClient
                       q={q}
                       assignee={residents.find((r) => r.id === q.assignee_id)}
