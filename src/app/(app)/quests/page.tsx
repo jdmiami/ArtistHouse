@@ -4,6 +4,7 @@ import { getHouse, suggestAssignee } from "@/lib/data";
 import { CATEGORIES, ZONES } from "@/lib/game";
 import { QuestBoard } from "@/components/QuestBoard";
 import { NewQuestButton } from "@/components/NewQuest";
+import { BoardSwitch } from "@/components/Nav";
 
 type SP = Promise<{ zone?: string; who?: string; project?: string; cat?: string; q?: string }>;
 
@@ -36,22 +37,24 @@ export default async function QuestsPage({ searchParams }: { searchParams: SP })
   const zone = ZONES.find((z) => z.id === sp.zone);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold">Quest board {zone && <span className="text-muted">· {zone.emoji} {zone.name}</span>}</h1>
-          <p className="text-sm text-muted">Drag between columns, or use the arrows. Sorted by urgency then due date — nothing else.</p>
+    <div className="space-y-4 md:space-y-5">
+      <BoardSwitch />
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold md:text-3xl">Quest board {zone && <span className="block truncate text-base text-muted md:inline md:text-3xl">· {zone.emoji} {zone.name}</span>}</h1>
+          <p className="hidden text-sm text-muted md:block">Drag between columns, or use the arrows. Sorted by urgency then due date — nothing else.</p>
+          <p className="text-xs text-muted md:hidden">Sorted by urgency, then due date. Nothing else.</p>
         </div>
         <NewQuestButton residents={h.active} projects={h.projects} suggestion={next ? { name: next.r.name, reason: next.reason } : null} defaults={{ zone: sp.zone, project_id: sp.project }} />
       </div>
 
-      <div className="card flex flex-col gap-3 p-3">
-        <form className="flex gap-2" action="/quests">
+      <div className="flex flex-col gap-2.5 md:gap-3 md:rounded-[18px] md:border md:border-line md:bg-white/[.03] md:p-3">
+        <form className="flex gap-2" action="/quests" role="search">
           {Object.entries(sp).filter(([k, v]) => k !== "q" && v).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-          <input name="q" defaultValue={sp.q} placeholder="Search quests…" className="input" />
-          <button className="btn">Search</button>
+          <input name="q" type="search" enterKeyHint="search" defaultValue={sp.q} placeholder="Search quests…" className="input" />
+          <button className="btn max-md:hidden">Search</button>
         </form>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
           {[["", "Everyone"], ["me", "Mine"], ["open", "Up for grabs"]].map(([v, l]) => (
             <Link key={v} href={link({ who: v || undefined })} className={`chip ${(sp.who ?? "") === v ? "border-lime text-lime" : ""}`}>{l}</Link>
           ))}

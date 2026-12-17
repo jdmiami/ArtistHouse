@@ -8,13 +8,16 @@ import { Nav, NavMobile } from "@/components/Nav";
 import { XPBar } from "@/components/Bars";
 import { Oracle } from "@/components/Oracle";
 import { Realtime } from "@/components/Realtime";
+import { MobileMenu } from "@/components/MobileMenu";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireMe();
   const [h, settings] = await Promise.all([getHouse(), getSettings()]);
   const { level, stats } = profileOf(h, me);
   return (
-    <div className="mx-auto flex min-h-dvh max-w-7xl gap-6 px-3 pb-28 pt-4 sm:px-5 md:pb-10">
+    <div className="mx-auto flex min-h-dvh max-w-7xl gap-6 px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(.75rem,env(safe-area-inset-top))] sm:px-5 md:pb-10 md:pt-4">
+      {/* Solid strip under the iOS status bar when installed to the home screen. */}
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[env(safe-area-inset-top)] bg-ink md:hidden" />
       <aside className="sticky top-4 hidden h-[calc(100dvh-2rem)] w-60 shrink-0 flex-col gap-5 md:flex">
         <Link href="/" className="block px-2">
           <p className="pixel text-[10px] uppercase leading-tight text-pink">Make Artist House<br />Great Again</p>
@@ -36,15 +39,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="mb-4 flex items-center justify-between gap-3 md:hidden">
-          <div>
-            <p className="pixel text-[9px] uppercase text-pink">Make Artist House Great Again</p>
-            <p className="font-bold">{settings?.house_name}</p>
-          </div>
-          <Link href={`/residents/${me.handle}`} className="flex items-center gap-2">
-            <span className="pixel text-[10px] text-lime">LV{level.level}</span>
-            <Avatar r={me} size={36} ring />
+        <header className="mb-4 flex items-center gap-3 md:hidden">
+          <Link href={`/residents/${me.handle}`} className="relative shrink-0 active:scale-95" aria-label="My character">
+            <Avatar r={me} size={44} ring />
+            <span className="pixel absolute -bottom-1 -right-1 rounded-md bg-lime px-1 text-[9px] text-ink">{level.level}</span>
           </Link>
+          <Link href="/" className="min-w-0 flex-1">
+            <p className="pixel truncate text-[9px] uppercase text-pink">Make Artist House Great Again</p>
+            <p className="truncate font-bold leading-tight">{settings?.house_name}</p>
+          </Link>
+          <MobileMenu handle={me.handle} />
         </header>
         <NavMobile />
         {children}

@@ -23,30 +23,72 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
   const who = (id: string) => h.residents.find((r) => r.id === id);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold">Work exchange</h1>
-          <p className="text-sm text-muted">Hours given to the house, in exchange for space. Plain ledger, exportable, yours.</p>
+    <div className="space-y-4 md:space-y-5">
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold md:text-3xl">Work exchange</h1>
+          <p className="text-xs text-muted md:text-sm">Hours given to the house, in exchange for space. Plain ledger, exportable, yours.</p>
         </div>
-        <a href={`/api/export?week=${ws}`} className="btn btn-sm"><Download size={14} /> Export CSV</a>
+        <a href={`/api/export?week=${ws}`} className="btn btn-sm shrink-0" aria-label="Export CSV"><Download size={14} /> <span className="max-sm:hidden">Export CSV</span><span className="sm:hidden">CSV</span></a>
       </div>
 
-      <section className="card p-5">
+      <section id="log" className="card scroll-mt-4 p-4 md:p-5">
         <h2 className="pixel mb-3 text-sm">Log hours</h2>
         <LogHoursForm quests={myQuests} />
       </section>
 
       <section className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4">
-          <div className="flex items-center gap-2">
-            <Link href={`/exchange?week=${addDaysISO(ws, -7)}`} className="btn btn-sm">←</Link>
+        <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center justify-between gap-2 sm:justify-start">
+            <Link href={`/exchange?week=${addDaysISO(ws, -7)}`} className="btn btn-sm" aria-label="Previous week">←</Link>
             <span className="pixel text-xs">Week of {new Date(ws + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</span>
-            <Link href={`/exchange?week=${addDaysISO(ws, 7)}`} className="btn btn-sm">→</Link>
+            <Link href={`/exchange?week=${addDaysISO(ws, 7)}`} className="btn btn-sm" aria-label="Next week">→</Link>
           </div>
-          <div className="w-56"><XPBar progress={target ? total / target : 0} color="var(--cyan)" /><p className="mt-1 text-right text-xs text-muted">House: {fmtHours(total)} / {fmtHours(target)}</p></div>
+          <div className="sm:w-56"><XPBar progress={target ? total / target : 0} color="var(--cyan)" /><p className="mt-1 text-right text-xs text-muted">House: {fmtHours(total)} / {fmtHours(target)}</p></div>
         </div>
-        <div className="overflow-x-auto">
+        {/* Phones: one card per person, the week as seven dots. */}
+        <ul className="divide-y divide-line md:hidden">
+          {people.map((r) => {
+            const mine = weekLogs.filter((l) => l.resident_id === r.id);
+            const sum = mine.reduce((s, l) => s + l.minutes, 0);
+            const goal = r.weekly_commitment_hours * 60;
+            return (
+              <li key={r.id} className={`p-4 ${r.id === me.id ? "bg-lime/5" : ""}`}>
+                <div className="flex items-center gap-3">
+                  <Link href={`/residents/${r.handle}`} className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <Avatar r={r} size={34} />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-bold">{r.name}</span>
+                      <span className="block text-[11px] text-muted">{sum >= goal ? "commitment met ✓" : `${fmtHours(goal - sum)} to go`}</span>
+                    </span>
+                  </Link>
+                  <span className="text-right">
+                    <span className="block text-lg font-bold leading-none">{fmtHours(sum)}</span>
+                    <span className="text-[10px] text-muted">of {r.weekly_commitment_hours}h</span>
+                  </span>
+                </div>
+                <div className="mt-2.5"><XPBar progress={goal ? sum / goal : 1} height={6} color={sum >= goal ? "var(--lime)" : "var(--violet)"} /></div>
+                <div className="mt-2.5 grid grid-cols-7 gap-1">
+                  {days.map((d) => {
+                    const m = mine.filter((l) => l.work_date === d).reduce((s, l) => s + l.minutes, 0);
+                    return (
+                      <div key={d} className="flex flex-col items-center gap-1">
+                        <span
+                          className="grid h-7 w-full place-items-center rounded-md text-[10px] font-bold"
+                          style={{ background: m ? `color-mix(in oklab, var(--cyan) ${Math.min(80, 15 + m / 6)}%, transparent)` : "#ffffff08" }}
+                        >
+                          {m ? fmtHours(m) : ""}
+                        </span>
+                        <span className="text-[9px] uppercase text-muted">{new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { weekday: "narrow", timeZone: "UTC" })}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wider text-muted">
@@ -78,18 +120,20 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
         </div>
       </section>
 
-      <section className="card p-5">
+      <section className="card p-4 md:p-5">
         <h2 className="pixel mb-3 text-sm">Entries this week</h2>
         <ul className="divide-y divide-line">
           {weekLogs.map((l) => {
             const r = who(l.resident_id);
             return (
               <li key={l.id} className="flex items-center gap-3 py-2.5 text-sm">
-                {r && <Avatar r={r} size={24} />}
-                <span className="w-24 shrink-0 truncate font-semibold">{r?.name.split(" ")[0]}</span>
-                <span className="flex-1 truncate text-muted">{l.note ?? "Work"}</span>
+                {r && <Avatar r={r} size={28} />}
+                <span className="min-w-0 flex-1 md:flex md:items-center md:gap-3">
+                  <span className="block truncate font-semibold md:w-24 md:shrink-0">{r?.name.split(" ")[0]}</span>
+                  <span className="block truncate text-xs text-muted md:flex-1 md:text-sm">{l.note ?? "Work"} <span className="md:hidden">· {l.work_date.slice(5)}</span></span>
+                </span>
                 {l.verified_by && <span title={`Verified by ${who(l.verified_by)?.name}`} className="text-cyan"><BadgeCheck size={14} /></span>}
-                <span className="w-20 text-right text-xs text-muted">{l.work_date.slice(5)}</span>
+                <span className="hidden w-20 text-right text-xs text-muted md:inline">{l.work_date.slice(5)}</span>
                 <span className="w-12 text-right font-bold">{fmtHours(l.minutes)}</span>
                 <LogRowActions id={l.id} canVerify={canManage(me)} canDelete={l.resident_id === me.id || canManage(me)} verified={!!l.verified_by} />
               </li>

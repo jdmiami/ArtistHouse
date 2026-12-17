@@ -5,6 +5,7 @@ import { fmtHours, relDue } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
 import { XPBar } from "@/components/Bars";
 import { ProjectButton } from "@/components/ProjectForm";
+import { BoardSwitch } from "@/components/Nav";
 
 const STATUS = { idea: "💭 Idea", active: "🔥 Active", paused: "⏸ Paused", done: "✅ Done" } as const;
 
@@ -14,10 +15,11 @@ export default async function ProjectsPage() {
   const order = { active: 0, idea: 1, paused: 2, done: 3 } as const;
   const projects = [...h.projects].sort((a, b) => order[a.status] - order[b.status] || a.title.localeCompare(b.title));
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold">Projects</h1>
+    <div className="space-y-4 md:space-y-5">
+      <BoardSwitch />
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold md:text-3xl">Projects</h1>
           <p className="text-sm text-muted">Bigger missions made of quests. Murals, rebuilds, shows, gardens.</p>
         </div>
         <ProjectButton residents={h.active} />

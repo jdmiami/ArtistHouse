@@ -39,12 +39,24 @@ export function Oracle() {
         setOpen(true);
       } else if (e.key === "Escape") setOpen(false);
     };
+    const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("open-oracle", onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("open-oracle", onOpen);
+    };
   }, [open]);
 
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 30);
+    // Keyboards cover half a phone: only auto-focus where there's a real pointer.
+    if (open && window.matchMedia("(pointer: fine)").matches) setTimeout(() => inputRef.current?.focus(), 30);
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
   }, [open]);
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -95,16 +107,23 @@ export function Oracle() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="btn btn-pink fixed bottom-20 right-4 z-40 rounded-full px-4 py-3 shadow-[0_0_30px_-4px_var(--pink)] md:bottom-6 md:right-6"
+        className="btn btn-pink fixed bottom-6 right-6 z-40 hidden rounded-full px-4 py-3 shadow-[0_0_30px_-4px_var(--pink)] md:inline-flex"
+        data-oracle-fab
         aria-label="Open the House Oracle"
       >
-        <Sparkles size={18} /> <span className="hidden sm:inline">Oracle</span>
-        <kbd className="hidden rounded bg-black/20 px-1.5 text-[10px] md:inline">⌘K</kbd>
+        <Sparkles size={18} /> <span>Oracle</span>
+        <kbd className="rounded bg-black/20 px-1.5 text-[10px]">⌘K</kbd>
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-start sm:p-4 sm:pt-[12vh]" onClick={() => setOpen(false)}>
-          <div className="card flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-b-none bg-panel sm:rounded-b-[18px] animate-pop" onClick={(e) => e.stopPropagation()}>
+        <div className="animate-fade fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm md:items-start md:p-4 md:pt-[12vh]" onClick={() => setOpen(false)}>
+          <div
+            role="dialog"
+            aria-label="House Oracle"
+            className="card animate-sheet flex h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-b-none bg-panel md:h-auto md:max-h-[85dvh] md:rounded-b-[18px]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-white/20 md:hidden" aria-hidden />
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <Sparkles className="text-pink" size={20} />
               <div className="flex-1">
@@ -119,10 +138,14 @@ export function Oracle() {
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
               {log.length === 0 && (
                 <div className="space-y-2">
-                  <p className="text-sm text-muted">Try one of these:</p>
-                  <div className="flex flex-wrap gap-2">
+                  <p className="text-sm text-muted">Tap one, type, or hold the mic and talk:</p>
+                  <div className="grid gap-2 md:flex md:flex-wrap">
                     {EXAMPLES.map((e) => (
-                      <button key={e} className="chip hover:border-pink hover:text-pink" onClick={() => send(e)}>
+                      <button
+                        key={e}
+                        className="rounded-xl border border-line bg-white/5 px-3 py-3 text-left text-sm active:bg-pink/15 md:rounded-full md:px-3 md:py-1 md:text-xs md:hover:border-pink md:hover:text-pink"
+                        onClick={() => send(e)}
+                      >
                         {e}
                       </button>
                     ))}
@@ -150,7 +173,7 @@ export function Oracle() {
             </div>
 
             <form
-              className="flex items-center gap-2 border-t border-line p-3"
+              className="flex items-center gap-2 border-t border-line p-3 pb-[max(.75rem,env(safe-area-inset-bottom))]"
               onSubmit={(e) => {
                 e.preventDefault();
                 void send(text);
@@ -162,6 +185,8 @@ export function Oracle() {
                 onChange={(e) => setText(e.target.value)}
                 className="input flex-1"
                 placeholder="add clean the gallery for @sam due friday…"
+                enterKeyHint="send"
+                autoComplete="off"
                 disabled={busy}
               />
               <button type="button" onClick={listen} className={`btn ${listening ? "btn-pink animate-pulse" : ""}`} aria-label="Voice command">

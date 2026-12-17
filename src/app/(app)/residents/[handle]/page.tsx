@@ -30,21 +30,21 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
       <Link href="/residents" className="btn btn-ghost btn-sm"><ArrowLeft size={14} /> Residents</Link>
 
       {/* Character sheet */}
-      <section className="card relative overflow-hidden p-6">
+      <section className="card relative overflow-hidden p-5 sm:p-6">
         <div className="pointer-events-none absolute inset-x-0 -top-20 h-56 opacity-30 blur-3xl" style={{ background: `radial-gradient(circle at 20% 50%, #${r.avatar_bg}, transparent 60%)` }} />
-        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
-          <Avatar r={r} size={148} className="animate-float shadow-[0_20px_60px_-20px_#000]" />
-          <div className="flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-3xl font-bold sm:text-4xl">{r.name}</h1>
+        <div className="relative flex flex-col items-center gap-5 text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left">
+          <Avatar r={r} size={148} className="animate-float shadow-[0_20px_60px_-20px_#000] max-sm:h-28! max-sm:w-28!" />
+          <div className="w-full flex-1">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <h1 className="text-2xl font-bold sm:text-4xl">{r.name}</h1>
               {r.role !== "resident" && <span className="chip text-pink">{r.role}</span>}
               {!r.active && <span className="chip text-muted">moved out</span>}
             </div>
             <p className="text-muted">@{r.handle}{r.practice ? ` · ${r.practice}` : ""}{r.room ? ` · ${r.room}` : ""}</p>
             <p className="pixel mt-3 text-sm text-lime glow-lime">LEVEL {level.level} · {level.title.toUpperCase()}</p>
-            <div className="mt-2 max-w-md"><XPBar progress={level.progress} /></div>
+            <div className="mx-auto mt-2 max-w-md sm:mx-0"><XPBar progress={level.progress} /></div>
             <p className="mt-1 text-xs text-muted">{stats.xp} XP · {level.toNext} to next level</p>
-            {r.bio && <p className="mt-3 max-w-xl whitespace-pre-wrap text-sm">{r.bio}</p>}
+            {r.bio && <p className="mt-3 max-w-xl whitespace-pre-wrap text-sm max-sm:mx-auto">{r.bio}</p>}
             {isMe && <div className="mt-4"><EditProfileButton me={me} /></div>}
           </div>
           <div className="flex gap-4 sm:flex-col">

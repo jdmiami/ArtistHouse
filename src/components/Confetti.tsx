@@ -1,6 +1,7 @@
 "use client";
 // Tiny dependency-free confetti burst.
 export function burst(n = 70) {
+  if (typeof navigator !== "undefined") navigator.vibrate?.([18, 40, 30]); // a little thunk on phones that allow it
   if (typeof document === "undefined" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const colors = ["#c6ff3d", "#ff4fd8", "#3df2ff", "#ffb13d", "#9b7bff"];
   const root = document.createElement("div");

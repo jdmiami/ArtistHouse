@@ -1,0 +1,25 @@
+"use client";
+import Link from "next/link";
+import { Clock, Plus, Sparkles } from "lucide-react";
+import { NewQuestButton } from "./NewQuest";
+import { openOracle } from "./Nav";
+import type { Project, Resident } from "@/lib/game";
+
+const TILE = "flex flex-col items-center justify-center gap-1.5 rounded-2xl border py-3.5 text-xs font-bold transition active:scale-95";
+
+/** Three big thumb targets for the things people actually do from a phone. */
+export function QuickActions({ residents, projects, suggestion }: { residents: Resident[]; projects: Project[]; suggestion: { name: string; reason: string } | null }) {
+  return (
+    <div className="grid grid-cols-3 gap-2 md:hidden">
+      <Link href="/exchange#log" className={`${TILE} border-cyan/30 bg-cyan/10 text-cyan`}>
+        <Clock size={22} /> Log hours
+      </Link>
+      <NewQuestButton residents={residents} projects={projects} suggestion={suggestion} className={`${TILE} border-lime/30 bg-lime/10 text-lime`}>
+        <Plus size={22} /> New quest
+      </NewQuestButton>
+      <button onClick={openOracle} className={`${TILE} border-pink/30 bg-pink/10 text-pink`}>
+        <Sparkles size={22} /> Ask Oracle
+      </button>
+    </div>
+  );
+}

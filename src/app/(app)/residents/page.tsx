@@ -10,12 +10,12 @@ export default async function ResidentsPage() {
   const h = await getHouse();
   const people = [...h.active].sort((a, b) => a.name.localeCompare(b.name));
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 md:space-y-5">
       <div>
-        <h1 className="text-3xl font-bold">Residents</h1>
-        <p className="text-sm text-muted">Everyone in the house, A→Z. Levels show experience, not worth.</p>
+        <h1 className="text-2xl font-bold md:text-3xl">Residents</h1>
+        <p className="text-xs text-muted md:text-sm">Everyone in the house, A→Z. Levels show experience, not worth.</p>
       </div>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
         {people.map((r) => {
           const { level, stats, badges } = profileOf(h, r);
           const earned = badges.filter((b) => b.earned);

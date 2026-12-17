@@ -95,14 +95,26 @@ export function QuestForm({ residents, projects, suggestion, quest, defaults, on
 
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
   useEffect(() => {
+    if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [onClose]);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", k);
+    };
+  }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
-      <div className="card max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-b-none bg-panel p-5 sm:rounded-b-[18px] animate-pop" onClick={(e) => e.stopPropagation()}>
+    <div className="animate-fade fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm md:items-center md:p-4" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-label={title}
+        className="card animate-sheet max-h-[92dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-b-none bg-panel px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:rounded-b-[18px] md:pt-5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-white/20 md:hidden" aria-hidden />
         <div className="mb-4 flex items-center justify-between">
           <h2 className="pixel text-sm">{title}</h2>
           <button onClick={onClose} className="btn btn-ghost btn-sm" aria-label="Close"><X size={16} /></button>
@@ -113,12 +125,16 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   );
 }
 
-export function NewQuestButton(props: Omit<Props, "quest" | "onDone"> & { label?: string }) {
+export function NewQuestButton({ className, children, ...props }: Omit<Props, "quest" | "onDone"> & { label?: string; className?: string; children?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button className="btn btn-primary btn-sm" onClick={() => setOpen(true)}>
-        <Plus size={14} /> {props.label ?? "New quest"}
+      <button className={className ?? "btn btn-primary btn-sm"} onClick={() => setOpen(true)}>
+        {children ?? (
+          <>
+            <Plus size={14} /> {props.label ?? "New quest"}
+          </>
+        )}
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="New quest">
         <QuestForm {...props} onDone={() => setOpen(false)} />

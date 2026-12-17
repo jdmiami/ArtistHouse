@@ -6,7 +6,7 @@ import { Avatar } from "./Avatar";
 export function HouseMap({ quests, residents }: { quests: Quest[]; residents: Resident[] }) {
   const open = quests.filter((q) => q.status !== "done");
   return (
-    <div className="grid aspect-[6/4.4] grid-cols-6 grid-rows-4 gap-1.5 sm:gap-2">
+    <div className="grid aspect-[6/5.4] grid-cols-6 grid-rows-4 gap-1.5 sm:aspect-[6/4.4] sm:gap-2">
       {ZONES.map((z) => {
         const qs = open.filter((q) => q.zone === z.id);
         const urgent = qs.some((q) => q.priority === "urgent");
@@ -20,7 +20,8 @@ export function HouseMap({ quests, residents }: { quests: Quest[]; residents: Re
           <Link
             key={z.id}
             href={`/quests?zone=${z.id}`}
-            className="group relative flex flex-col justify-between overflow-hidden rounded-xl border p-1.5 transition hover:-translate-y-0.5 sm:rounded-2xl sm:p-2.5"
+            aria-label={`${z.name}: ${qs.length ? `${qs.length} open` : "all clear"}`}
+            className="group relative flex flex-col justify-between overflow-hidden rounded-xl border p-1.5 transition hover:-translate-y-0.5 active:scale-95 sm:rounded-2xl sm:p-2.5"
             style={{
               gridColumn: `${z.x + 1} / span ${z.w}`,
               gridRow: `${z.y + 1} / span ${z.h}`,
@@ -40,10 +41,13 @@ export function HouseMap({ quests, residents }: { quests: Quest[]; residents: Re
             <div className="min-w-0">
               <div className="mb-0.5 flex -space-x-2">
                 {workers.slice(0, 3).map((r) => (
-                  <Avatar key={r.id} r={r} size={20} className="animate-float" />
+                  <Avatar key={r.id} r={r} size={18} className="animate-float" />
                 ))}
               </div>
-              <p className="truncate text-[9px] font-bold uppercase tracking-wide sm:text-[11px]">{z.name}</p>
+              <p className="truncate text-[9px] font-bold uppercase tracking-wide sm:text-[11px]">
+                <span className="sm:hidden">{z.short}</span>
+                <span className="hidden sm:inline">{z.name}</span>
+              </p>
               <p className="hidden truncate text-[10px] text-muted sm:block">{qs.length ? `${qs.length} open${late ? " · overdue!" : ""}` : "all clear ✓"}</p>
             </div>
           </Link>

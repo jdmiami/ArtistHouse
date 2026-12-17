@@ -9,6 +9,7 @@ import { ActivityFeed } from "@/components/ActivityFeed";
 import { Ring, XPBar } from "@/components/Bars";
 import { Avatar } from "@/components/Avatar";
 import { NewQuestButton } from "@/components/NewQuest";
+import { QuickActions } from "@/components/QuickActions";
 
 export default async function Hub() {
   const me = await requireMe();
@@ -30,134 +31,151 @@ export default async function Hub() {
   const houseTarget = h.active.reduce((s, r) => s + r.weekly_commitment_hours * 60, 0);
   const next = suggestAssignee(h);
 
+  const suggestion = next ? { name: next.r.name, reason: next.reason } : null;
+
+  // Phones read top-down, so the order is "what's on me" first; desktop keeps the dashboard grid.
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:items-start lg:gap-6">
       {/* Hero */}
-      <section className="card relative overflow-hidden p-5 sm:p-6">
+      <section className="card relative order-1 overflow-hidden p-4 sm:p-6 lg:order-none lg:col-span-3">
         <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-pink/20 blur-3xl" />
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="flex-1">
-            <p className="text-muted">{greet},</p>
-            <h1 className="text-3xl font-bold sm:text-4xl">
+        <div className="flex items-center gap-4 sm:gap-5">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-muted sm:text-base">{greet},</p>
+            <h1 className="truncate text-2xl font-bold sm:text-4xl">
               {me.name.split(" ")[0]} <span className="inline-block animate-float">✦</span>
             </h1>
-            <p className="pixel mt-2 text-xs text-lime glow-lime">LEVEL {level.level} · {level.title.toUpperCase()}</p>
+            <p className="pixel mt-1.5 text-[10px] text-lime glow-lime sm:mt-2 sm:text-xs">LV {level.level} · {level.title.toUpperCase()}</p>
             <div className="mt-2 max-w-sm"><XPBar progress={level.progress} /></div>
-            <p className="mt-1 text-xs text-muted">{stats.xp} XP · {level.toNext} XP to level {level.level + 1}</p>
+            <p className="mt-1 text-[11px] text-muted sm:text-xs">{stats.xp} XP · {level.toNext} to LV {level.level + 1}</p>
           </div>
-          <div className="flex gap-4">
-            <Ring value={weekTarget ? stats.minutesThisWeek / weekTarget : 1} color="var(--cyan)">
-              <span className="text-lg font-bold">{fmtHours(stats.minutesThisWeek)}</span>
-              <span className="text-[10px] text-muted">of {me.weekly_commitment_hours}h</span>
-            </Ring>
-            <div className="grid grid-cols-1 gap-2 text-sm">
-              <span className="chip"><Trophy size={12} className="text-amber" /> {stats.questsDone} quests</span>
-              <span className="chip"><Flame size={12} className="text-pink" /> {stats.streakWeeks} wk streak</span>
-              <span className="chip"><Swords size={12} className="text-cyan" /> {mine.length} active</span>
-            </div>
+          <Ring value={weekTarget ? stats.minutesThisWeek / weekTarget : 1} color="var(--cyan)" size={76} stroke={8}>
+            <span className="text-base font-bold">{fmtHours(stats.minutesThisWeek)}</span>
+            <span className="text-[9px] text-muted">of {me.weekly_commitment_hours}h</span>
+          </Ring>
+          <div className="hidden gap-2 text-sm sm:grid">
+            <span className="chip"><Trophy size={12} className="text-amber" /> {stats.questsDone} quests</span>
+            <span className="chip"><Flame size={12} className="text-pink" /> {stats.streakWeeks} wk streak</span>
+            <span className="chip"><Swords size={12} className="text-cyan" /> {mine.length} active</span>
           </div>
+        </div>
+        <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto sm:hidden">
+          <span className="chip"><Trophy size={12} className="text-amber" /> {stats.questsDone} done</span>
+          <span className="chip"><Flame size={12} className="text-pink" /> {stats.streakWeeks} wk streak</span>
+          <span className="chip"><Swords size={12} className="text-cyan" /> {mine.length} active</span>
+          <span className="chip">👾 {bossHp} HP</span>
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        {/* Game field */}
-        <section className="card p-4 sm:p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="pixel text-sm">The House</h2>
-            <span className="text-xs text-muted">tap a room to see its quests</span>
-          </div>
-          <HouseMap quests={h.quests} residents={h.residents} />
-        </section>
+      <div className="order-2 lg:hidden">
+        <QuickActions residents={h.active} projects={h.projects} suggestion={suggestion} />
+      </div>
 
-        {/* Boss */}
-        <section className="card flex flex-col p-4 sm:p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="pixel text-sm text-red">Entropy Beast</h2>
-            <span className="pixel text-xs">{bossHp} HP</span>
-          </div>
-          <p className="mt-1 text-xs text-muted">Its HP is every urgent or overdue quest. Clear them together to defeat it.</p>
-          <div className="mt-3 flex items-center gap-3">
-            <span className={`text-4xl ${bossHp ? "animate-float" : "grayscale"}`}>{bossHp ? "👾" : "💀"}</span>
-            <div className="flex-1">
-              <div className="h-4 overflow-hidden rounded-md border border-red/40 bg-black/40">
-                <div className="h-full bg-gradient-to-r from-red to-pink transition-all" style={{ width: `${Math.min(100, bossHp)}%` }} />
-              </div>
-              <p className="mt-1 text-xs text-muted">House health {health.health}% · {health.open} open · {health.overdue} overdue</p>
+      {/* Game field */}
+      <section className="card order-5 p-3 sm:p-5 lg:order-none lg:col-span-2">
+        <div className="mb-3 flex items-center justify-between px-1">
+          <h2 className="pixel text-sm">The House</h2>
+          <span className="text-xs text-muted">tap a room</span>
+        </div>
+        <HouseMap quests={h.quests} residents={h.residents} />
+      </section>
+
+      {/* Boss */}
+      <section className="card order-4 flex flex-col p-4 sm:p-5 lg:order-none">
+        <div className="flex items-center justify-between">
+          <h2 className="pixel text-sm text-red">Entropy Beast</h2>
+          <span className="pixel text-xs">{bossHp} HP</span>
+        </div>
+        <p className="mt-1 text-xs text-muted">Its HP is every urgent or overdue quest. Clear them together to defeat it.</p>
+        <div className="mt-3 flex items-center gap-3">
+          <span className={`text-4xl ${bossHp ? "animate-float" : "grayscale"}`}>{bossHp ? "👾" : "💀"}</span>
+          <div className="flex-1">
+            <div className="h-4 overflow-hidden rounded-md border border-red/40 bg-black/40">
+              <div className="h-full bg-gradient-to-r from-red to-pink transition-all" style={{ width: `${Math.min(100, bossHp)}%` }} />
             </div>
+            <p className="mt-1 text-xs text-muted">House health {health.health}% · {health.open} open · {health.overdue} overdue</p>
           </div>
-          <div className="mt-4 space-y-2">
-            {bossTargets.slice(0, 3).map((q) => (
-              <QuestCard key={q.id} q={q} assignee={byId(q.assignee_id)} project={proj(q.project_id)} meId={me.id} />
+        </div>
+        <div className="mt-4 space-y-2">
+          {bossTargets.slice(0, 3).map((q) => (
+            <QuestCard key={q.id} q={q} assignee={byId(q.assignee_id)} project={proj(q.project_id)} meId={me.id} />
+          ))}
+          {!bossTargets.length && <p className="rounded-xl border border-lime/30 bg-lime/10 p-3 text-sm">Beast defeated. Nothing urgent or overdue. 🎉</p>}
+        </div>
+      </section>
+
+      {/* Your quests */}
+      <section className="order-3 space-y-3 lg:order-none lg:col-span-2">
+        <div className="flex items-center justify-between">
+          <h2 className="pixel text-sm">Your quests {mine.length > 0 && <span className="text-muted">· {mine.length}</span>}</h2>
+          <div className="hidden md:block">
+            <NewQuestButton residents={h.active} projects={h.projects} suggestion={suggestion} />
+          </div>
+        </div>
+        {mine.length ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {mine.map((q) => (
+              <QuestCard key={q.id} q={q} assignee={me} project={proj(q.project_id)} meId={me.id} />
             ))}
-            {!bossTargets.length && <p className="rounded-xl border border-lime/30 bg-lime/10 p-3 text-sm">Beast defeated. Nothing urgent or overdue. 🎉</p>}
           </div>
-        </section>
-      </div>
+        ) : (
+          <p className="card p-4 text-sm text-muted">No quests on you. Grab one from “Up for grabs”.</p>
+        )}
+      </section>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <section className="space-y-3 lg:col-span-2">
-          <div className="flex items-center justify-between">
-            <h2 className="pixel text-sm">Your quests</h2>
-            <NewQuestButton residents={h.active} projects={h.projects} suggestion={next ? { name: next.r.name, reason: next.reason } : null} />
+      {/* House effort */}
+      <section className="card order-7 p-4 lg:order-none">
+        <h2 className="pixel mb-1 text-sm">House effort this week</h2>
+        <p className="mb-3 text-xs text-muted">Together: {fmtHours(houseWeek)} of {fmtHours(houseTarget)}. Alphabetical — this is not a race.</p>
+        <XPBar progress={houseTarget ? houseWeek / houseTarget : 0} color="var(--cyan)" />
+        <ul className="mt-4 space-y-1">
+          {[...h.active].sort((a, b) => a.name.localeCompare(b.name)).map((r) => {
+            const s = h.stats.get(r.id)!;
+            return (
+              <li key={r.id}>
+                <Link href={`/residents/${r.handle}`} className="-mx-2 flex items-center gap-2.5 rounded-xl px-2 py-1.5 active:bg-white/5">
+                  <Avatar r={r} size={30} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="truncate font-semibold">{r.name}</span>
+                      <span className="text-muted">{fmtHours(s.minutesThisWeek)}/{r.weekly_commitment_hours}h</span>
+                    </div>
+                    <XPBar progress={r.weekly_commitment_hours ? s.minutesThisWeek / (r.weekly_commitment_hours * 60) : 1} height={5} color={s.minutesThisWeek >= r.weekly_commitment_hours * 60 ? "var(--lime)" : "var(--violet)"} />
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Up for grabs */}
+      <section className="order-6 space-y-3 lg:order-none lg:col-span-2">
+        <div className="flex items-center justify-between">
+          <h2 className="pixel text-sm text-amber">Up for grabs {grabs.length > 0 && <span className="text-muted">· {grabs.length}</span>}</h2>
+          {grabs.length > 4 && <Link href="/quests?who=open" className="text-xs font-semibold text-cyan">See all →</Link>}
+        </div>
+        {grabs.length ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {grabs.slice(0, 8).map((q, i) => (
+              <div key={q.id} className={i >= 4 ? "hidden sm:block" : ""}>
+                <QuestCard q={q} project={proj(q.project_id)} meId={me.id} />
+              </div>
+            ))}
           </div>
-          {mine.length ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {mine.map((q) => (
-                <QuestCard key={q.id} q={q} assignee={me} project={proj(q.project_id)} meId={me.id} />
-              ))}
-            </div>
-          ) : (
-            <p className="card p-4 text-sm text-muted">No quests on you. Grab one below ↓</p>
-          )}
+        ) : (
+          <p className="card p-4 text-sm text-muted">Everything is claimed. Legendary.</p>
+        )}
+      </section>
 
-          <h2 className="pixel pt-3 text-sm text-amber">Up for grabs</h2>
-          {grabs.length ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {grabs.slice(0, 8).map((q) => (
-                <QuestCard key={q.id} q={q} project={proj(q.project_id)} meId={me.id} />
-              ))}
-            </div>
-          ) : (
-            <p className="card p-4 text-sm text-muted">Everything is claimed. Legendary.</p>
-          )}
-          {grabs.length > 8 && <Link href="/quests" className="btn btn-sm">See all {grabs.length} →</Link>}
-        </section>
-
-        <aside className="space-y-6">
-          <section className="card p-4">
-            <h2 className="pixel mb-1 text-sm">House effort this week</h2>
-            <p className="mb-3 text-xs text-muted">Together: {fmtHours(houseWeek)} of {fmtHours(houseTarget)}. Alphabetical — this is not a race.</p>
-            <XPBar progress={houseTarget ? houseWeek / houseTarget : 0} color="var(--cyan)" />
-            <ul className="mt-4 space-y-2.5">
-              {[...h.active].sort((a, b) => a.name.localeCompare(b.name)).map((r) => {
-                const s = h.stats.get(r.id)!;
-                return (
-                  <li key={r.id}>
-                    <Link href={`/residents/${r.handle}`} className="flex items-center gap-2.5">
-                      <Avatar r={r} size={28} />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex justify-between text-xs">
-                          <span className="truncate font-semibold">{r.name}</span>
-                          <span className="text-muted">{fmtHours(s.minutesThisWeek)}/{r.weekly_commitment_hours}h</span>
-                        </div>
-                        <XPBar progress={r.weekly_commitment_hours ? s.minutesThisWeek / (r.weekly_commitment_hours * 60) : 1} height={5} color={s.minutesThisWeek >= r.weekly_commitment_hours * 60 ? "var(--lime)" : "var(--violet)"} />
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <section className="card p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="pixel text-sm">House log</h2>
-              <span className="chip"><Sparkles size={11} /> chronological</span>
-            </div>
-            <ActivityFeed items={activity} residents={h.residents} />
-          </section>
-        </aside>
-      </div>
+      {/* House log */}
+      <section className="card order-8 p-4 lg:order-none">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="pixel text-sm">House log</h2>
+          <span className="chip"><Sparkles size={11} /> chronological</span>
+        </div>
+        <ActivityFeed items={activity} residents={h.residents} />
+      </section>
     </div>
   );
 }

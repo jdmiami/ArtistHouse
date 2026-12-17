@@ -81,17 +81,17 @@ export type Activity = {
 
 // The house map. x/y/w/h are grid cells on a 6x4 board — the "game field".
 export const ZONES = [
-  { id: "kitchen", name: "Kitchen", emoji: "🍳", x: 0, y: 0, w: 2, h: 1 },
-  { id: "common", name: "Living Room", emoji: "🛋️", x: 2, y: 0, w: 2, h: 2 },
-  { id: "studio", name: "Studios", emoji: "🎨", x: 4, y: 0, w: 2, h: 2 },
-  { id: "bathrooms", name: "Bathrooms", emoji: "🛁", x: 0, y: 1, w: 1, h: 1 },
-  { id: "laundry", name: "Laundry", emoji: "🧺", x: 1, y: 1, w: 1, h: 1 },
-  { id: "workshop", name: "Workshop", emoji: "🔧", x: 0, y: 2, w: 2, h: 1 },
-  { id: "bedrooms", name: "Bedrooms", emoji: "🛏️", x: 2, y: 2, w: 2, h: 1 },
-  { id: "gallery", name: "Gallery", emoji: "🖼️", x: 4, y: 2, w: 2, h: 1 },
-  { id: "garden", name: "Garden", emoji: "🌿", x: 0, y: 3, w: 3, h: 1 },
-  { id: "exterior", name: "Exterior & Roof", emoji: "🏠", x: 3, y: 3, w: 2, h: 1 },
-  { id: "admin", name: "Office", emoji: "📋", x: 5, y: 3, w: 1, h: 1 },
+  { id: "kitchen", name: "Kitchen", short: "Kitchen", emoji: "🍳", x: 0, y: 0, w: 2, h: 1 },
+  { id: "common", name: "Living Room", short: "Living", emoji: "🛋️", x: 2, y: 0, w: 2, h: 2 },
+  { id: "studio", name: "Studios", short: "Studios", emoji: "🎨", x: 4, y: 0, w: 2, h: 2 },
+  { id: "bathrooms", name: "Bathrooms", short: "Bath", emoji: "🛁", x: 0, y: 1, w: 1, h: 1 },
+  { id: "laundry", name: "Laundry", short: "Wash", emoji: "🧺", x: 1, y: 1, w: 1, h: 1 },
+  { id: "workshop", name: "Workshop", short: "Workshop", emoji: "🔧", x: 0, y: 2, w: 2, h: 1 },
+  { id: "bedrooms", name: "Bedrooms", short: "Rooms", emoji: "🛏️", x: 2, y: 2, w: 2, h: 1 },
+  { id: "gallery", name: "Gallery", short: "Gallery", emoji: "🖼️", x: 4, y: 2, w: 2, h: 1 },
+  { id: "garden", name: "Garden", short: "Garden", emoji: "🌿", x: 0, y: 3, w: 3, h: 1 },
+  { id: "exterior", name: "Exterior & Roof", short: "Roof", emoji: "🏠", x: 3, y: 3, w: 2, h: 1 },
+  { id: "admin", name: "Office", short: "Office", emoji: "📋", x: 5, y: 3, w: 1, h: 1 },
 ] as const;
 export type ZoneId = (typeof ZONES)[number]["id"];
 export const zoneById = (id: string) => ZONES.find((z) => z.id === id) ?? ZONES[1];

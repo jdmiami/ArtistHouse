@@ -26,12 +26,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   return (
     <div className="space-y-5">
       <Link href="/projects" className="btn btn-ghost btn-sm"><ArrowLeft size={14} /> Projects</Link>
-      <section className="card relative overflow-hidden p-6" style={{ borderTop: `3px solid ${p.color}` }}>
+      <section className="card relative overflow-hidden p-5 sm:p-6" style={{ borderTop: `3px solid ${p.color}` }}>
         <div className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full blur-3xl" style={{ background: `${p.color}2a` }} />
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <span className="text-6xl animate-float">{p.emoji}</span>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+          <span className="text-5xl animate-float sm:text-6xl">{p.emoji}</span>
           <div className="flex-1">
-            <h1 className="text-3xl font-bold">{p.title}</h1>
+            <h1 className="text-2xl font-bold sm:text-3xl">{p.title}</h1>
             {p.description && <p className="mt-2 whitespace-pre-wrap text-muted">{p.description}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
               {lead && <Link href={`/residents/${lead.handle}`} className="chip"><Avatar r={lead} size={18} /> Led by {lead.name}</Link>}
@@ -40,7 +40,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               <ProjectButton project={p} residents={h.active} />
             </div>
           </div>
-          <Ring value={qs.length ? done.length / qs.length : 0} size={104} color={p.color}>
+          <Ring value={qs.length ? done.length / qs.length : 0} size={96} color={p.color}>
             <span className="text-xl font-bold">{qs.length ? Math.round((done.length / qs.length) * 100) : 0}%</span>
             <span className="text-[10px] text-muted">{done.length}/{qs.length}</span>
           </Ring>

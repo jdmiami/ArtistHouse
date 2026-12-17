@@ -33,7 +33,12 @@ export function QuestCardClient({ q, assignee, project, onMove }: { q: Quest; as
         )}
         <div className="flex gap-1">
           <button className="btn btn-sm px-1.5" disabled={i === 0} onClick={() => onMove(STATUSES[i - 1].id)} aria-label="Move back"><ChevronLeft size={14} /></button>
-          <button className="btn btn-sm px-1.5" disabled={i === STATUSES.length - 1} onClick={() => onMove(STATUSES[i + 1].id)} aria-label="Move forward"><ChevronRight size={14} /></button>
+          {i < STATUSES.length - 1 && (
+            <button className={`btn btn-sm px-1.5 ${STATUSES[i + 1].id === "done" ? "max-md:border-transparent max-md:bg-lime max-md:text-ink" : ""}`} onClick={() => onMove(STATUSES[i + 1].id)} aria-label="Move forward">
+              <span className="pl-1 text-xs md:hidden">{STATUSES[i + 1].emoji} {STATUSES[i + 1].label}</span>
+              <ChevronRight size={14} />
+            </button>
+          )}
         </div>
       </div>
     </div>
