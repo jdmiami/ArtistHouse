@@ -37,8 +37,8 @@ export function LogRowActions({ id, canVerify, canDelete, verified }: { id: stri
   const [pending, start] = useTransition();
   return (
     <span className="flex gap-1">
-      {canVerify && !verified && <button className="btn btn-sm px-1.5 text-cyan" title="Verify" disabled={pending} onClick={() => start(() => verifyLog(id))}><BadgeCheck size={13} /></button>}
-      {canDelete && <button className="btn btn-sm px-1.5 text-red" title="Delete" disabled={pending} onClick={() => confirm("Delete this entry?") && start(() => deleteLog(id))}><Trash2 size={13} /></button>}
+      {canVerify && !verified && <button className="btn btn-sm h-10 w-10 justify-center px-0 text-cyan" title="Verify" aria-label="Verify hours" disabled={pending} onClick={() => start(() => verifyLog(id))}><BadgeCheck size={16} /></button>}
+      {canDelete && <button className="btn btn-sm h-10 w-10 justify-center px-0 text-red" title="Delete" aria-label="Delete entry" disabled={pending} onClick={() => confirm("Delete this entry?") && start(() => deleteLog(id))}><Trash2 size={16} /></button>}
     </span>
   );
 }

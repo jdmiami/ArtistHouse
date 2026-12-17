@@ -103,8 +103,10 @@ body::before {
   /* Thumbs, not cursors: 44px targets on touch screens. */
   @media (pointer: coarse) {
     .btn { min-height: 44px; padding: .65rem 1rem; }
-    .btn-sm { min-height: 38px; padding: .45rem .75rem; font-size: .85rem; }
+    .btn-sm { min-height: 40px; padding: .45rem .75rem; font-size: .85rem; }
     .chip { padding: .3rem .65rem; font-size: .78rem; }
+    a.chip, button.chip { min-height: 40px; padding: .45rem .8rem; }
+    summary { padding-block: .6rem; }
   }
   @media (min-width: 768px) { .input { font-size: .95rem; padding: .6rem .8rem; } }
   .no-scrollbar { scrollbar-width: none; }

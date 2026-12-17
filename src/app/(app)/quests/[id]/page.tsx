@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, CalendarClock, Clock, Repeat } from "lucide-react";
-import { canManage, requireMe } from "@/lib/session";
+import { can, requireMe } from "@/lib/session";
+import { canRunProject } from "@/lib/roles";
+import { projectTree } from "@/lib/perks";
+import { QuestPhotos } from "@/components/QuestPhotos";
 import { getHouse } from "@/lib/data";
 import { db } from "@/lib/db";
 import { categoryById, fmtHours, isOverdue, priorityById, questXp, RECURRENCES, relDue, STATUSES, timeAgo, zoneById } from "@/lib/game";
@@ -23,6 +26,10 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
   const pr = priorityById(q.priority);
   const z = zoneById(q.zone);
   const status = STATUSES.find((s) => s.id === q.status)!;
+  const runs = can(me, "quests") || (!!project && canRunProject(me, project, h.projects, h.members));
+  const canEdit = runs || q.created_by === me.id || q.assignee_id === me.id;
+  const upgrade = h.projects.filter((p) => p.kind === "upgrade").some((u) => !!q.project_id && projectTree(u.id, h.projects).has(q.project_id));
+  const photos = h.photos.filter((p) => p.quest_id === q.id);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -33,6 +40,7 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
           <span className="chip" style={{ color: pr.color }}>{pr.label}</span>
           <span className="chip">{categoryById(q.category).emoji} {categoryById(q.category).label}</span>
           <Link href={`/quests?zone=${z.id}`} className="chip">{z.emoji} {z.name}</Link>
+          {upgrade && <span className="chip border-amber/40 text-amber" title="House upgrade: hours here are free work, not counted toward work-exchange">🏗️ Free work</span>}
           {q.verified_by && <span className="chip text-cyan"><BadgeCheck size={12} /> verified by {who(q.verified_by)?.name}</span>}
         </div>
         <h1 className={`mt-3 text-2xl font-bold sm:text-3xl ${q.status === "done" ? "line-through opacity-70" : ""}`}>{q.title}</h1>
@@ -54,9 +62,9 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
           </div>
           <div className="flex flex-wrap gap-2">
             <QuestActions id={q.id} mine={q.assignee_id === me.id} assigned={!!q.assignee_id} status={q.status} estMinutes={q.est_minutes} />
-            <EditQuestButton quest={q} residents={h.active} projects={h.projects} />
-            {canManage(me) && q.status === "done" && !q.verified_by && <VerifyQuestButton id={q.id} />}
-            {(canManage(me) || q.created_by === me.id) && <DeleteQuestButton id={q.id} />}
+            {canEdit && <EditQuestButton quest={q} residents={h.active} projects={h.projects} />}
+            {runs && q.status === "done" && !q.verified_by && <VerifyQuestButton id={q.id} />}
+            {(runs || q.created_by === me.id) && <DeleteQuestButton id={q.id} />}
           </div>
         </div>
         <p className="mt-3 text-xs text-muted">
@@ -65,12 +73,14 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
         </p>
       </article>
 
+      <QuestPhotos questId={q.id} photos={photos} meId={me.id} canModerate={runs} authorName={Object.fromEntries(h.residents.map((r) => [r.id, r.name]))} />
+
       {logs.length > 0 && (
         <section className="card p-5">
           <h2 className="pixel mb-3 text-sm">Time logged · {fmtHours(logs.reduce((s, l) => s + l.minutes, 0))}</h2>
           <ul className="space-y-2 text-sm">
             {logs.map((l) => (
-              <li key={l.id} className="flex items-center gap-2">{who(l.resident_id) && <Avatar r={who(l.resident_id)!} size={22} />} {who(l.resident_id)?.name} · {fmtHours(l.minutes)} · <span className="text-muted">{l.work_date}</span></li>
+              <li key={l.id} className="flex items-center gap-2">{who(l.resident_id) && <Avatar r={who(l.resident_id)!} size={22} />} {who(l.resident_id)?.name} · {fmtHours(l.minutes)}{l.kind === "free" && <span className="text-amber"> free</span>} · <span className="text-muted">{l.work_date}</span></li>
             ))}
           </ul>
         </section>

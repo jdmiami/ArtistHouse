@@ -37,6 +37,10 @@
 	</array>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleLightContent</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a before or after photo as proof on a house quest.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pick a before or after photo to add as proof on a house quest.</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

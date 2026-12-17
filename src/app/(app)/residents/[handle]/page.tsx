@@ -9,6 +9,8 @@ import { Ring, XPBar } from "@/components/Bars";
 import { QuestCard } from "@/components/QuestCard";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { AdminResidentForm, EditProfileButton, HouseSettingsForm, KudosForm } from "@/components/ProfileForms";
+import { RoleChips } from "@/components/RoleChips";
+import { PROJECT_ROLES, can, capsOf, projectRoleOf } from "@/lib/roles";
 
 export default async function ResidentPage({ params }: { params: Promise<{ handle: string }> }) {
   const me = await requireMe();
@@ -22,7 +24,14 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
   const done = h.quests.filter((q) => q.completed_by === r.id && q.status === "done").sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
   const kudos = h.kudos.filter((k) => k.to_id === r.id);
   const logs = h.logs.filter((l) => l.resident_id === r.id).slice(0, 12);
-  const settings = isMe && me.role === "admin" ? await getSettings() : null;
+  const myCaps = capsOf(me);
+  const settings = isMe && myCaps.has("people") ? await getSettings() : null;
+  const top = me.role === "admin" || me.titles.includes("owner");
+  const projectRoles = h.projects
+    .filter((p) => p.status !== "done")
+    .map((p) => ({ p, role: projectRoleOf(r.id, p, h.members) }))
+    .filter((x) => x.role)
+    .sort((a, b) => ["lead", "maintainer", "crew"].indexOf(a.role!) - ["lead", "maintainer", "crew"].indexOf(b.role!));
   const maxCat = Math.max(1, ...Object.values(stats.byCategory));
   const target = r.weekly_commitment_hours * 60;
 
@@ -38,7 +47,7 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
           <div className="w-full flex-1">
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <h1 className="text-2xl font-bold sm:text-4xl">{r.name}</h1>
-              {r.role !== "resident" && <span className="chip text-pink">{r.role}</span>}
+              <RoleChips r={r} />
               {!r.active && <span className="chip text-muted">moved out</span>}
             </div>
             <p className="text-muted">@{r.handle}{r.practice ? ` · ${r.practice}` : ""}{r.room ? ` · ${r.room}` : ""}</p>
@@ -46,7 +55,7 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
             <div className="mx-auto mt-2 max-w-md sm:mx-0"><XPBar progress={level.progress} /></div>
             <p className="mt-1 text-xs text-muted">{stats.xp} XP · {level.toNext} to next level</p>
             {r.bio && <p className="mt-3 max-w-xl whitespace-pre-wrap text-sm max-sm:mx-auto">{r.bio}</p>}
-            {isMe && <div className="mt-4"><EditProfileButton me={me} /></div>}
+            {isMe && <div className="mt-4"><EditProfileButton me={me} canSetHours={can(me, "hours")} /></div>}
           </div>
           <div className="flex gap-4 sm:flex-col">
             <Ring value={target ? stats.minutesThisWeek / target : 1} color="var(--cyan)" size={96}>
@@ -55,10 +64,11 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
             </Ring>
           </div>
         </div>
-        <div className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {[
             ["Quests done", stats.questsDone, "🏆"],
-            ["Hours given", fmtHours(stats.minutesTotal), "⏳"],
+            ["Exchange hours", fmtHours(stats.minutesTotal), "⏳"],
+            ["Free work", fmtHours(stats.freeMinutesTotal), "🏗️"],
             ["Kudos", stats.kudosReceived, "💖"],
             ["Streak", `${stats.streakWeeks} wk`, "🔥"],
           ].map(([l, v, e]) => (
@@ -69,6 +79,22 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
           ))}
         </div>
       </section>
+
+      {projectRoles.length > 0 && (
+        <section className="card p-5">
+          <h2 className="pixel mb-3 text-sm">Projects</h2>
+          <div className="flex flex-wrap gap-2">
+            {projectRoles.map(({ p, role }) => {
+              const pr = PROJECT_ROLES.find((x) => x.id === role)!;
+              return (
+                <Link key={p.id} href={`/projects/${p.id}`} className="chip min-h-9 gap-1.5 px-3 hover:border-lime/50">
+                  <span>{p.emoji}</span> <span className="font-semibold">{p.title}</span> <span className="text-muted">· {pr.emoji} {pr.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="card p-5">
@@ -135,17 +161,17 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
           <h2 className="pixel pt-2 text-sm">Recent hours</h2>
           <div className="card divide-y divide-line">
             {logs.map((l) => (
-              <div key={l.id} className="flex justify-between gap-2 p-3 text-sm"><span className="truncate">{l.note ?? "Work"}</span><span className="shrink-0 text-muted">{fmtHours(l.minutes)} · {l.work_date}</span></div>
+              <div key={l.id} className="flex justify-between gap-2 p-3 text-sm"><span className="truncate">{l.kind === "free" && "🏗️ "}{l.note ?? "Work"}</span><span className="shrink-0 text-muted">{fmtHours(l.minutes)}{l.kind === "free" ? " free" : ""} · {l.work_date}</span></div>
             ))}
             {!logs.length && <p className="p-4 text-sm text-muted">No hours logged yet.</p>}
           </div>
         </section>
       </div>
 
-      {me.role === "admin" && (
+      {(myCaps.has("people") || myCaps.has("hours")) && (
         <section className="card border-pink/30 p-5">
-          <h2 className="pixel mb-3 text-sm text-pink">Admin · {r.name}</h2>
-          <AdminResidentForm r={r} />
+          <h2 className="pixel mb-3 text-sm text-pink">{myCaps.has("people") ? "Roles & access" : "Work exchange"} · {r.name}</h2>
+          <AdminResidentForm r={r} caps={[...myCaps]} top={top} />
           {settings && (
             <div className="mt-5 border-t border-line pt-4">
               <h3 className="label">House settings</h3>
@@ -154,7 +180,7 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
           )}
         </section>
       )}
-      {isMe && <DeleteAccount isAdmin={me.role === "admin"} alone={!h.residents.some((x) => x.active && x.id !== me.id)} />}
+      {isMe && <DeleteAccount isAdmin={myCaps.has("people")} alone={!h.residents.some((x) => x.active && x.id !== me.id)} />}
     </div>
   );
 }

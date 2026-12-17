@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "./db";
-import { getHouse, logActivity, suggestAssignee, type House } from "./data";
+import { getHouse, logActivity, suggestAssignee, workKindForQuest, type House } from "./data";
 import { addDaysISO, CATEGORIES, PRIORITIES, RECURRENCES, todayISO, ZONES, type Resident } from "./game";
 
 // Every way the Oracle (AI or offline parser) can change the house. One executor, one set of rules.
@@ -224,7 +224,7 @@ export async function executeCommands(cmds: Command[], me: Resident): Promise<Co
         case "log_hours": {
           const q = c.quest ? findQuest(h, c.quest, true) : null;
           const minutes = Math.round(Math.min(c.minutes, 16 * 60));
-          await sb.from("work_logs").insert({ resident_id: me.id, quest_id: q?.id ?? null, minutes, note: c.note ?? q?.title ?? null, work_date: validDate(c.date) ?? todayISO() });
+          await sb.from("work_logs").insert({ resident_id: me.id, quest_id: q?.id ?? null, minutes, note: c.note ?? q?.title ?? null, work_date: validDate(c.date) ?? todayISO(), kind: await workKindForQuest(q?.id) });
           await logActivity(me.id, "logged", `${me.name} logged ${(minutes / 60).toFixed(1).replace(/\.0$/, "")}h${c.note ? ` — ${c.note}` : ""}`, "/exchange");
           results.push({ ok: true, text: `⏳ Logged ${(minutes / 60).toFixed(1).replace(/\.0$/, "")}h${q ? ` on “${q.title}”` : ""}`, link: "/exchange" });
           break;

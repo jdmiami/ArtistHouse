@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ChevronRight, ShieldCheck, LifeBuoy, Trash2 } from "lucide-react";
+import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ChevronRight, ShieldCheck, LifeBuoy, Trash2, Gift, Map } from "lucide-react";
 import { isNativeApp } from "@/lib/native";
 import { SignOut } from "./SignOut";
 import { Modal } from "./NewQuest";
 import { openOracle } from "./Nav";
+import { openTour } from "./Tour";
 
 /** Everything that doesn't fit in the dock, one tap from the header. */
 export function MobileMenu({ handle }: { handle: string }) {
@@ -14,6 +15,7 @@ export function MobileMenu({ handle }: { handle: string }) {
   const row = "flex items-center gap-3 rounded-2xl px-3 py-3.5 text-[15px] font-semibold active:bg-white/5";
   const items = [
     { href: `/residents/${handle}`, label: "My character", icon: UserRound },
+    { href: "/perks", label: "Perks & house upgrades", icon: Gift },
     { href: "/projects", label: "Projects", icon: FolderKanban },
     { href: "/how", label: "House rules & manifesto", icon: ScrollText },
     { href: "/support", label: "Help & support", icon: LifeBuoy },
@@ -33,6 +35,9 @@ export function MobileMenu({ handle }: { handle: string }) {
           ))}
           <button onClick={() => { close(); openOracle(); }} className={`${row} w-full text-pink`}>
             <Sparkles size={20} /> <span className="flex-1 text-left">Ask the Oracle</span>
+          </button>
+          <button onClick={() => { close(); openTour(); }} className={`${row} w-full`}>
+            <Map size={20} className="text-muted" /> <span className="flex-1 text-left">Show the tour</span>
           </button>
           <a href="/api/export" className={row}>
             <Download size={20} className="text-muted" /> <span className="flex-1">Export all hours (CSV)</span>

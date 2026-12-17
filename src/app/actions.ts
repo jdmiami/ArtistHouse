@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { broadcastChange, db } from "@/lib/db";
-import { getHouse, getSettings, logActivity, suggestAssignee } from "@/lib/data";
+import { getHouse, getSettings, logActivity, suggestAssignee, workKindForQuest } from "@/lib/data";
 import { hashPin, validPin, verifyPin } from "@/lib/pin";
-import { canManage, createSession, destroySession, requireMe } from "@/lib/session";
+import { createSession, destroySession, requireMe } from "@/lib/session";
+import { can, canRunProject, capsOf, TITLES } from "@/lib/roles";
 import { completeQuestById } from "@/lib/commands";
 import {
   addDaysISO,
@@ -44,6 +45,18 @@ async function uniqueHandle(base: string) {
   const taken = new Set((data ?? []).map((r) => r.handle));
   if (!taken.has(base)) return base;
   for (let i = 2; ; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
+}
+
+/** Lead/maintainer of the quest's project (or a project above it), or anyone with the matching house capability. */
+async function canRunQuest(me: Awaited<ReturnType<typeof requireMe>>, questId: string, cap: "quests") {
+  if (can(me, cap)) return true;
+  const { data: q } = await db().from("quests").select("project_id").eq("id", questId).maybeSingle();
+  return !!q?.project_id && (await canRunProjectId(me, q.project_id));
+}
+async function canRunProjectId(me: Awaited<ReturnType<typeof requireMe>>, projectId: string) {
+  const h = await getHouse();
+  const p = h.projects.find((x) => x.id === projectId);
+  return !!p && canRunProject(me, p, h.projects, h.members);
 }
 
 // ---------------- Onboarding ----------------
@@ -164,17 +177,18 @@ export async function deleteMyAccount(_: FormState, f: FormData): Promise<FormSt
   const { data: row } = await db().from("residents").select("pin_hash").eq("id", me.id).single();
   if (!row || !(await verifyPin(str(f, "pin", 8), row.pin_hash))) return { error: "That PIN doesn't match." };
 
-  const { data: others } = await db().from("residents").select("id,role,active,created_at").neq("id", me.id).order("created_at");
+  const { data: others } = await db().from("residents").select("id,role,titles,active,created_at").neq("id", me.id).order("created_at");
   const remaining = (others ?? []).filter((r) => r.active);
 
   if (!remaining.length) {
     // Last one out: the house itself goes.
-    for (const t of ["activity", "kudos", "work_logs", "quest_comments", "quests", "projects"]) await db().from(t).delete().not("id", "is", null);
+    for (const t of ["activity", "kudos", "work_logs", "quest_photos", "quest_comments", "quests", "perks", "projects"]) await db().from(t).delete().not("id", "is", null);
     await db().from("residents").delete().not("id", "is", null);
     await db().from("house_settings").delete().not("id", "is", null);
   } else {
-    if (me.role === "admin" && !remaining.some((r) => r.role === "admin")) {
-      const heir = remaining.find((r) => r.role === "steward") ?? remaining[0];
+    // Never leave the house without someone who can manage people.
+    if (can(me, "people") && !remaining.some((r) => capsOf(r).has("people"))) {
+      const heir = remaining.find((r) => r.role === "steward" || (r.titles ?? []).length) ?? remaining[0];
       await db().from("residents").update({ role: "admin" }).eq("id", heir.id);
     }
     await db().from("quest_comments").delete().eq("author_id", me.id);
@@ -231,6 +245,10 @@ export async function updateQuest(_: FormState, f: FormData): Promise<FormState>
   const id = str(f, "id");
   const fields = questFields(f);
   if (!fields.title) return { error: "Title required." };
+  const { data: cur } = await db().from("quests").select("created_by,assignee_id").eq("id", id).maybeSingle();
+  if (!cur) return { error: "Quest not found." };
+  if (cur.created_by !== me.id && cur.assignee_id !== me.id && !(await canRunQuest(me, id, "quests")))
+    return { error: "Only the quest's creator, its assignee, the project's leads or the property manager can edit it." };
   const assignee_id = str(f, "assignee_id") || null;
   const { error } = await db().from("quests").update({ ...fields, assignee_id: assignee_id === "me" ? me.id : assignee_id }).eq("id", id);
   if (error) return { error: error.message };
@@ -270,14 +288,14 @@ export async function completeQuest(id: string, logMinutes?: number) {
   await completeQuestById(id, me);
   if (logMinutes && logMinutes > 0) {
     const { data: q } = await db().from("quests").select("title").eq("id", id).maybeSingle();
-    await db().from("work_logs").insert({ resident_id: me.id, quest_id: id, minutes: Math.round(Math.min(logMinutes, 960)), note: q?.title ?? null, work_date: todayISO() });
+    await db().from("work_logs").insert({ resident_id: me.id, quest_id: id, minutes: Math.round(Math.min(logMinutes, 960)), note: q?.title ?? null, work_date: todayISO(), kind: await workKindForQuest(id) });
   }
   await changed();
 }
 
 export async function verifyQuest(id: string) {
   const me = await requireMe();
-  if (!canManage(me)) return;
+  if (!(await canRunQuest(me, id, "quests"))) return;
   await db().from("quests").update({ verified_by: me.id }).eq("id", id);
   await changed();
 }
@@ -285,7 +303,7 @@ export async function verifyQuest(id: string) {
 export async function deleteQuest(id: string) {
   const me = await requireMe();
   const { data: q } = await db().from("quests").select("title,created_by").eq("id", id).maybeSingle();
-  if (!q || (!canManage(me) && q.created_by !== me.id)) return;
+  if (!q || (q.created_by !== me.id && !(await canRunQuest(me, id, "quests")))) return;
   await db().from("quests").delete().eq("id", id);
   await logActivity(me.id, "deleted", `${me.name} removed quest “${q.title}”`);
   await changed();
@@ -308,6 +326,8 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
   const me = await requireMe();
   const title = str(f, "title", 100);
   if (!title) return { error: "Project needs a title." };
+  const parent_id = str(f, "parent_id") || null;
+  if (parent_id && !(await canRunProjectId(me, parent_id))) return { error: "Only the parent project's lead or maintainers can add a sub-project." };
   const { data, error } = await db()
     .from("projects")
     .insert({
@@ -319,11 +339,12 @@ export async function createProject(_: FormState, f: FormData): Promise<FormStat
       due_date: dateOrNull(str(f, "due_date")),
       status: oneOf(str(f, "status"), ["idea", "active", "paused", "done"] as const, "active"),
       created_by: me.id,
+      parent_id,
     })
     .select("id")
     .single();
   if (error) return { error: error.message };
-  await logActivity(me.id, "created", `${me.name} started project “${title}”`, `/projects/${data.id}`);
+  await logActivity(me.id, "created", `${me.name} started ${parent_id ? "sub-project" : "project"} “${title}”`, `/projects/${data.id}`);
   await changed();
   redirect(`/projects/${data.id}`);
 }
@@ -333,6 +354,7 @@ export async function updateProject(_: FormState, f: FormData): Promise<FormStat
   const id = str(f, "id");
   const title = str(f, "title", 100);
   if (!title) return { error: "Title required." };
+  if (!(await canRunProjectId(me, id))) return { error: "Only the project's lead, its maintainers or the property manager can edit it." };
   const { error } = await db()
     .from("projects")
     .update({
@@ -368,6 +390,7 @@ export async function logHours(_: FormState, f: FormData): Promise<FormState> {
     quest_id: str(f, "quest_id") || null,
     work_date: dateOrNull(str(f, "work_date")) ?? todayISO(),
     client_id: clientId ? `${me.id}:${clientId}` : null,
+    kind: (str(f, "kind") === "free" ? "free" : await workKindForQuest(str(f, "quest_id") || null)) as "free" | "exchange",
   };
   if (clientId) {
     const { data } = await db().from("work_logs").upsert(row, { onConflict: "client_id", ignoreDuplicates: true }).select("id");
@@ -375,14 +398,15 @@ export async function logHours(_: FormState, f: FormData): Promise<FormState> {
   } else {
     await db().from("work_logs").insert(row);
   }
-  await logActivity(me.id, "logged", `${me.name} logged ${hours}h${note ? ` — ${note}` : ""}`, "/exchange");
+  const free = row.kind === "free";
+  await logActivity(me.id, "logged", `${me.name} ${free ? "gave" : "logged"} ${hours}h${free ? " of free work 🏗️" : ""}${note ? ` — ${note}` : ""}`, "/exchange");
   await changed();
-  return { ok: `Logged ${hours}h ✔` };
+  return { ok: free ? `Logged ${hours}h of free work 🏗️ — thank you!` : `Logged ${hours}h ✔` };
 }
 
 export async function verifyLog(id: string) {
   const me = await requireMe();
-  if (!canManage(me)) return;
+  if (!can(me, "hours")) return;
   await db().from("work_logs").update({ verified_by: me.id }).eq("id", id);
   await changed();
 }
@@ -390,7 +414,7 @@ export async function verifyLog(id: string) {
 export async function deleteLog(id: string) {
   const me = await requireMe();
   const { data: l } = await db().from("work_logs").select("resident_id").eq("id", id).maybeSingle();
-  if (!l || (l.resident_id !== me.id && !canManage(me))) return;
+  if (!l || (l.resident_id !== me.id && !can(me, "hours"))) return;
   await db().from("work_logs").delete().eq("id", id);
   await changed();
 }
@@ -422,8 +446,9 @@ export async function updateProfile(_: FormState, f: FormData): Promise<FormStat
     avatar_style: oneOf(str(f, "avatar_style"), AVATAR_STYLES, me.avatar_style as (typeof AVATAR_STYLES)[number]),
     avatar_seed: str(f, "avatar_seed", 64) || me.avatar_seed,
     avatar_bg: oneOf(str(f, "avatar_bg"), AVATAR_BGS, me.avatar_bg),
-    weekly_commitment_hours: Math.max(0, Math.min(60, num(f, "hours", me.weekly_commitment_hours))),
   };
+  // Commitments are part of the work-exchange agreement: only the work-exchange manager (or admins) set them.
+  if (can(me, "hours")) patch.weekly_commitment_hours = Math.max(0, Math.min(60, num(f, "hours", me.weekly_commitment_hours)));
   const newPin = str(f, "new_pin", 8);
   if (newPin) {
     if (!validPin(newPin)) return { error: "New PIN must be 4–8 digits." };
@@ -437,21 +462,33 @@ export async function updateProfile(_: FormState, f: FormData): Promise<FormStat
 
 export async function adminUpdateResident(_: FormState, f: FormData): Promise<FormState> {
   const me = await requireMe();
-  if (me.role !== "admin") return { error: "Admins only." };
+  const caps = capsOf(me);
+  if (!caps.has("people") && !caps.has("hours")) return { error: "Only people with the right house role can change this." };
   const id = str(f, "id");
-  const role = oneOf(str(f, "role"), ["admin", "steward", "resident"] as const, "resident");
-  if (id === me.id && role !== "admin") return { error: "You can't demote yourself." };
-  const patch: Record<string, unknown> = {
-    role,
-    weekly_commitment_hours: Math.max(0, Math.min(60, num(f, "hours", 8))),
-    active: f.get("active") === "on",
-  };
-  const resetPin = str(f, "reset_pin", 8);
-  if (resetPin) {
-    if (!validPin(resetPin)) return { error: "PIN must be 4–8 digits." };
-    patch.pin_hash = await hashPin(resetPin);
-    patch.failed_pins = 0;
-    patch.locked_until = null;
+  const { data: target } = await db().from("residents").select("name,role,titles").eq("id", id).maybeSingle();
+  if (!target) return { error: "Unknown resident." };
+  const patch: Record<string, unknown> = {};
+  // Work-exchange manager (and admins): weekly commitment.
+  if (caps.has("hours")) patch.weekly_commitment_hours = Math.max(0, Math.min(60, num(f, "hours", 8)));
+  if (caps.has("people")) {
+    const role = oneOf(str(f, "role"), ["admin", "steward", "resident"] as const, target.role as "admin" | "steward" | "resident");
+    const titles = TITLES.map((t) => t.id).filter((t) => f.get(`title_${t}`) === "on");
+    // Only an admin or the owner can hand out admin access or the owner role.
+    const top = me.role === "admin" || (me.titles ?? []).includes("owner");
+    if (!top) {
+      if (role !== target.role && (role === "admin" || target.role === "admin")) return { error: "Only an admin or the owner can change admin access." };
+      if (titles.includes("owner") !== (target.titles ?? []).includes("owner")) return { error: "Only an admin or the owner can change who the owner is." };
+    }
+    if (id === me.id && !capsOf({ role, titles }).has("people")) return { error: "You can't remove your own power to manage people." };
+    Object.assign(patch, { role, titles, active: f.get("active") === "on" });
+    const resetPin = str(f, "reset_pin", 8);
+    if (resetPin) {
+      if (!validPin(resetPin)) return { error: "PIN must be 4–8 digits." };
+      Object.assign(patch, { pin_hash: await hashPin(resetPin), failed_pins: 0, locked_until: null });
+    }
+    const added = titles.filter((t) => !(target.titles ?? []).includes(t));
+    if (added.length)
+      await logActivity(me.id, "roles", `${target.name} is now ${added.map((t) => TITLES.find((x) => x.id === t)!.label).join(" & ")} ${TITLES.find((x) => x.id === added[0])!.emoji}`);
   }
   const { error } = await db().from("residents").update(patch).eq("id", id);
   if (error) return { error: error.message };
@@ -461,10 +498,171 @@ export async function adminUpdateResident(_: FormState, f: FormData): Promise<Fo
 
 export async function updateSettings(_: FormState, f: FormData): Promise<FormState> {
   const me = await requireMe();
-  if (me.role !== "admin") return { error: "Admins only." };
+  if (!can(me, "people")) return { error: "Only admins, the owner or the community leader can change the invite code." };
   const invite = str(f, "invite_code", 40);
   if (invite.length < 4) return { error: "Invite code needs 4+ characters." };
   await db().from("house_settings").update({ house_name: str(f, "house_name", 80) || "Artist House", invite_code: invite }).eq("id", 1);
   await changed();
   return { ok: "House settings saved." };
+}
+
+/** House page: name, welcome notice on the hub, house rules on /how. Page manager's job. */
+export async function updateHousePage(_: FormState, f: FormData): Promise<FormState> {
+  const me = await requireMe();
+  if (!can(me, "pages")) return { error: "Only the page manager (or an admin) can edit the house page." };
+  await db()
+    .from("house_settings")
+    .update({ house_name: str(f, "house_name", 80) || "Artist House", welcome: str(f, "welcome", 600) || null, rules: str(f, "rules", 6000) || null })
+    .eq("id", 1);
+  await logActivity(me.id, "page", `${me.name} updated the house page 📝`, "/how");
+  await changed();
+  return { ok: "House page saved." };
+}
+
+// ---------------- Project crew ----------------
+
+/** Lead / maintainers add people or change their role; anyone can join a project as crew or leave it. */
+export async function setProjectMember(projectId: string, residentId: string, role: "maintainer" | "crew" | "lead" | "remove") {
+  const me = await requireMe();
+  const h = await getHouse();
+  const p = h.projects.find((x) => x.id === projectId);
+  const who = h.residents.find((r) => r.id === residentId);
+  if (!p || !who) return { error: "Not found." };
+  const runs = canRunProject(me, p, h.projects, h.members);
+  const self = residentId === me.id && (role === "crew" || role === "remove");
+  if (!runs && !self) return { error: "Only the project's lead or maintainers can do that." };
+  if (role === "lead") {
+    if (p.lead_id) await db().from("project_members").upsert({ project_id: p.id, resident_id: p.lead_id, role: "maintainer" });
+    await db().from("projects").update({ lead_id: residentId }).eq("id", p.id);
+    await db().from("project_members").delete().eq("project_id", p.id).eq("resident_id", residentId);
+    await logActivity(me.id, "project", `${who.name} now leads “${p.title}” 🧭`, `/projects/${p.id}`);
+  } else if (role === "remove") {
+    if (p.lead_id === residentId) await db().from("projects").update({ lead_id: null }).eq("id", p.id);
+    await db().from("project_members").delete().eq("project_id", p.id).eq("resident_id", residentId);
+  } else {
+    if (p.lead_id === residentId) await db().from("projects").update({ lead_id: null }).eq("id", p.id);
+    await db().from("project_members").upsert({ project_id: p.id, resident_id: residentId, role });
+    await logActivity(me.id, "project", `${who.name} joined “${p.title}” as ${role === "maintainer" ? "maintainer 🛠️" : "crew 🔨"}`, `/projects/${p.id}`);
+  }
+  await changed();
+  return { ok: "Saved." };
+}
+
+// ---------------- Perks & amenities ----------------
+
+export async function proposePerk(_: FormState, f: FormData): Promise<FormState> {
+  const me = await requireMe();
+  const title = str(f, "title", 100);
+  if (!title) return { error: "What's the perk?" };
+  const cost = num(f, "est_cost", -1);
+  const { error } = await db().from("perks").insert({
+    title,
+    description: str(f, "description", 1000) || null,
+    emoji: str(f, "emoji", 8) || "✨",
+    est_cost: cost >= 0 ? Math.min(cost, 1_000_000) : null,
+    created_by: me.id,
+  });
+  if (error) return { error: error.message };
+  await logActivity(me.id, "perk", `${me.name} ${can(me, "perks") ? "offered" : "suggested"} a perk: “${title}” — vote now ✨`, "/perks");
+  await changed();
+  return { ok: "Up for a vote ✨" };
+}
+
+export async function votePerk(perkId: string) {
+  const me = await requireMe();
+  const { data: p } = await db().from("perks").select("status").eq("id", perkId).maybeSingle();
+  if (!p || p.status !== "voting") return;
+  const { data: mine } = await db().from("perk_votes").select("perk_id").eq("perk_id", perkId).eq("resident_id", me.id).maybeSingle();
+  if (mine) await db().from("perk_votes").delete().eq("perk_id", perkId).eq("resident_id", me.id);
+  else await db().from("perk_votes").insert({ perk_id: perkId, resident_id: me.id });
+  await changed();
+}
+
+/**
+ * The owner decides. "Bought" turns the perk into an upgrade project: installing it is free work —
+ * every active resident is asked for `free_hours_each` hours that don't count toward their exchange.
+ */
+export async function decidePerk(_: FormState, f: FormData): Promise<FormState> {
+  const me = await requireMe();
+  if (!can(me, "perks")) return { error: "Only the owner or the community leader can decide perks." };
+  const id = str(f, "id");
+  const decision = oneOf(str(f, "decision"), ["bought", "installed", "declined", "voting"] as const, "voting");
+  const { data: p } = await db().from("perks").select("*").eq("id", id).maybeSingle();
+  if (!p) return { error: "Perk not found." };
+  const patch: Record<string, unknown> = { status: decision, decided_at: new Date().toISOString() };
+  if (decision === "bought") {
+    const freeEach = Math.max(0, Math.min(100, num(f, "free_hours_each", 2)));
+    patch.free_hours_each = freeEach;
+    if (!p.project_id) {
+      const { data: proj, error } = await db()
+        .from("projects")
+        .insert({
+          title: `Install: ${p.title}`,
+          description: `${p.description ?? ""}\n\nThe owner bought this for the house. Setting it up is free work${freeEach ? ` — ${freeEach}h from each resident` : ""}: those hours are thanked and earn XP, but don't count toward work-exchange.`.trim(),
+          emoji: p.emoji,
+          color: "#ffb13d",
+          kind: "upgrade",
+          status: "active",
+          lead_id: str(f, "lead_id") || me.id,
+          created_by: me.id,
+        })
+        .select("id")
+        .single();
+      if (error) return { error: error.message };
+      patch.project_id = proj.id;
+    }
+  }
+  if (decision === "installed" && p.project_id) await db().from("projects").update({ status: "done" }).eq("id", p.project_id);
+  await db().from("perks").update(patch).eq("id", id);
+  const verb = { bought: "bought 🎉", installed: "is installed — enjoy! 🥳", declined: "was declined", voting: "is back up for a vote" }[decision];
+  await logActivity(me.id, "perk", `Perk “${p.title}” ${verb}`, decision === "bought" && patch.project_id ? `/projects/${patch.project_id}` : "/perks");
+  await changed();
+  return { ok: "Saved." };
+}
+
+export async function deletePerk(perkId: string) {
+  const me = await requireMe();
+  const { data: p } = await db().from("perks").select("created_by,status").eq("id", perkId).maybeSingle();
+  if (!p || !(can(me, "perks") || (p.created_by === me.id && p.status === "voting"))) return;
+  await db().from("perks").delete().eq("id", perkId);
+  await changed();
+}
+
+// ---------------- Photo proof ----------------
+
+const PHOTO_TYPES = ["image/jpeg", "image/webp", "image/png"] as const;
+
+export async function addQuestPhoto(f: FormData): Promise<FormState> {
+  const me = await requireMe();
+  const quest_id = str(f, "quest_id");
+  const file = f.get("photo");
+  if (!(file instanceof File) || !file.size) return { error: "No photo." };
+  if (!PHOTO_TYPES.includes(file.type as (typeof PHOTO_TYPES)[number])) return { error: "Use a JPEG, WebP or PNG photo." };
+  if (file.size > 1_100_000) return { error: "That photo is too big — try again (we shrink it on your phone first)." };
+  const { data: q } = await db().from("quests").select("title").eq("id", quest_id).maybeSingle();
+  if (!q) return { error: "Quest not found." };
+  const { count } = await db().from("quest_photos").select("id", { count: "exact", head: true }).eq("quest_id", quest_id);
+  if ((count ?? 0) >= 6) return { error: "6 photos per quest max — remove one first." };
+  const kind = str(f, "kind") === "before" ? "before" : "after";
+  const { error } = await db().from("quest_photos").insert({
+    quest_id,
+    author_id: me.id,
+    kind,
+    mime: file.type,
+    data: Buffer.from(await file.arrayBuffer()).toString("base64"),
+    width: Math.round(num(f, "width", 0)) || null,
+    height: Math.round(num(f, "height", 0)) || null,
+  });
+  if (error) return { error: "Couldn't save the photo. Try again." };
+  await logActivity(me.id, "photo", `${me.name} added ${kind === "before" ? "a before" : "an after"} photo to “${q.title}” 📷`, `/quests/${quest_id}`);
+  await changed();
+  return { ok: "Photo added 📷" };
+}
+
+export async function deleteQuestPhoto(photoId: string) {
+  const me = await requireMe();
+  const { data: ph } = await db().from("quest_photos").select("author_id,quest_id").eq("id", photoId).maybeSingle();
+  if (!ph || (ph.author_id !== me.id && !(await canRunQuest(me, ph.quest_id, "quests")))) return;
+  await db().from("quest_photos").delete().eq("id", photoId);
+  await changed();
 }

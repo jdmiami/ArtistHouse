@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Flame, Swords, Trophy, Sparkles } from "lucide-react";
 import { requireMe } from "@/lib/session";
-import { getActivity, getHouse, houseHealth, profileOf, suggestAssignee } from "@/lib/data";
+import { getActivity, getHouse, getSettings, houseHealth, profileOf, suggestAssignee } from "@/lib/data";
+import { rankPerks, upgradeDues } from "@/lib/perks";
 import { fmtHours, isOverdue, questXp } from "@/lib/game";
 import { HouseMap } from "@/components/HouseMap";
 import { QuestCard } from "@/components/QuestCard";
@@ -13,7 +14,7 @@ import { QuickActions } from "@/components/QuickActions";
 
 export default async function Hub() {
   const me = await requireMe();
-  const [h, activity] = await Promise.all([getHouse(), getActivity(25)]);
+  const [h, activity, settings] = await Promise.all([getHouse(), getActivity(25), getSettings()]);
   const { stats, level } = profileOf(h, me);
   const health = houseHealth(h);
   const hour = new Date().getUTCHours();
@@ -32,6 +33,14 @@ export default async function Hub() {
   const next = suggestAssignee(h);
 
   const suggestion = next ? { name: next.r.name, reason: next.reason } : null;
+  const voting = rankPerks(h.perks.filter((p) => p.status === "voting"), h.votes);
+  const topPerk = voting[0];
+  const myVotes = new Set(h.votes.filter((v) => v.resident_id === me.id).map((v) => v.perk_id));
+  const unvoted = voting.filter((p) => !myVotes.has(p.id)).length;
+  const myDues = h.perks
+    .filter((p) => p.status === "bought" && p.free_hours_each > 0)
+    .map((p) => ({ p, d: upgradeDues(p, h).find((x) => x.r.id === me.id) }))
+    .filter((x) => x.d && !x.d.done);
 
   // Phones read top-down, so the order is "what's on me" first; desktop keeps the dashboard grid.
   return (
@@ -70,6 +79,33 @@ export default async function Hub() {
       <div className="order-2 lg:hidden">
         <QuickActions residents={h.active} projects={h.projects} suggestion={suggestion} />
       </div>
+
+      {settings?.welcome && (
+        <section className="card order-2 border-amber/30 bg-amber/5 p-4 lg:order-none lg:col-span-3">
+          <h2 className="pixel mb-1.5 text-xs text-amber">📌 House notice</h2>
+          <p className="line-clamp-4 whitespace-pre-line text-sm">{settings.welcome}</p>
+          <Link href="/how#house-rules" className="-mb-2 mt-1 inline-block py-2.5 text-xs font-semibold text-cyan">House rules →</Link>
+        </section>
+      )}
+
+      {(topPerk || myDues.length > 0) && (
+        <Link href="/perks" className="card card-hover order-3 block p-4 lg:order-none">
+          <div className="flex items-center justify-between">
+            <h2 className="pixel text-sm text-amber">Perks</h2>
+            {unvoted > 0 && <span className="chip border-pink/40 text-pink">{unvoted} to vote on</span>}
+          </div>
+          {myDues.map(({ p, d }) => (
+            <p key={p.id} className="mt-2 rounded-xl border border-amber/30 bg-amber/10 p-2.5 text-sm">
+              🏗️ {p.emoji} <b>{p.title}</b>: you&apos;ve given {fmtHours(d!.given)} of {p.free_hours_each}h free work
+            </p>
+          ))}
+          {topPerk && (
+            <p className="mt-2 text-sm text-muted">
+              Top vote: <span className="text-text">{topPerk.emoji} {topPerk.title}</span> · {h.votes.filter((v) => v.perk_id === topPerk.id).length} votes
+            </p>
+          )}
+        </Link>
+      )}
 
       {/* Game field */}
       <section className="card order-5 p-3 sm:p-5 lg:order-none lg:col-span-2">
@@ -153,7 +189,7 @@ export default async function Hub() {
       <section className="order-6 space-y-3 lg:order-none lg:col-span-2">
         <div className="flex items-center justify-between">
           <h2 className="pixel text-sm text-amber">Up for grabs {grabs.length > 0 && <span className="text-muted">· {grabs.length}</span>}</h2>
-          {grabs.length > 4 && <Link href="/quests?who=open" className="text-xs font-semibold text-cyan">See all →</Link>}
+          {grabs.length > 4 && <Link href="/quests?who=open" className="-my-2 py-3 text-xs font-semibold text-cyan">See all →</Link>}
         </div>
         {grabs.length ? (
           <div className="grid gap-3 sm:grid-cols-2">

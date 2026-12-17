@@ -89,7 +89,8 @@ Testing → **Closed testing** → Create track → **Create new release** →
   - **Personal info → User IDs** (handle) (account management)
   - **App activity → Other user-generated content** (quests, comments, kudos, hours) (app functionality)
   - **App activity → App interactions** (activity feed) (app functionality)
-- Not collected: location, contacts, photos, email, phone, financial, health, device IDs, crash logs, analytics.
+  - **Photos and videos → Photos** (optional before/after proof on quests; collected, not shared, optional) (app functionality)
+- Not collected: location, contacts, email, phone, financial, health, device IDs, crash logs, analytics.
 
 ### 5. Store listing (Grow → Store presence → Main store listing)
 Copy from `listing.md`. Assets:
@@ -155,7 +156,7 @@ testers and try it on real iPhones.
 | Export compliance | Already answered in the app (`ITSAppUsesNonExemptEncryption = NO`: standard HTTPS only) |
 
 **App Privacy (nutrition label):** Data Linked to You →
-**Name**, **User ID**, **Other User Content**, **Product Interaction**. All "App Functionality" only.
+**Name**, **User ID**, **Photos** (optional quest proof), **Other User Content**, **Product Interaction**. All "App Functionality" only.
 **No tracking.** Nothing else collected.
 
 **Notes for the reviewer (paste):**

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BadgeCheck, Download } from "lucide-react";
-import { canManage, requireMe } from "@/lib/session";
+import { can, requireMe } from "@/lib/session";
 import { getHouse } from "@/lib/data";
 import { addDaysISO, fmtHours, weekStartISO } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
@@ -14,12 +14,21 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
   const h = await getHouse();
   const ws = /^\d{4}-\d{2}-\d{2}$/.test(sp.week ?? "") ? weekStartISO(new Date(sp.week + "T00:00:00Z")) : weekStartISO();
   const we = addDaysISO(ws, 6);
-  const weekLogs = h.logs.filter((l) => l.work_date >= ws && l.work_date <= we);
+  const weekAll = h.logs.filter((l) => l.work_date >= ws && l.work_date <= we);
+  // Credited exchange hours drive the commitment; free work (house upgrades) is shown beside it, never mixed in.
+  const weekLogs = weekAll.filter((l) => l.kind !== "free");
+  const freeMins = (id?: string) => weekAll.filter((l) => l.kind === "free" && (!id || l.resident_id === id)).reduce((s, l) => s + l.minutes, 0);
+  const upgradeIds = new Set(h.projects.filter((p) => p.kind === "upgrade" && p.status !== "done").map((p) => p.id));
+  const openDues = h.perks.filter((p) => p.status === "bought" && p.free_hours_each > 0);
+  const canHours = can(me, "hours");
   const days = Array.from({ length: 7 }, (_, i) => addDaysISO(ws, i));
   const people = [...h.active].sort((a, b) => a.name.localeCompare(b.name));
   const total = weekLogs.reduce((s, l) => s + l.minutes, 0);
   const target = people.reduce((s, r) => s + r.weekly_commitment_hours * 60, 0);
-  const myQuests = h.quests.filter((q) => q.status !== "done" || q.completed_by === me.id).slice(0, 60);
+  const myQuests = h.quests
+    .filter((q) => q.status !== "done" || q.completed_by === me.id)
+    .slice(0, 60)
+    .map((q) => ({ id: q.id, title: q.title, free: !!q.project_id && upgradeIds.has(q.project_id) }));
   const who = (id: string) => h.residents.find((r) => r.id === id);
 
   return (
@@ -31,6 +40,17 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
         </div>
         <a href={`/api/export?week=${ws}`} className="btn btn-sm shrink-0" aria-label="Export CSV"><Download size={14} /> <span className="max-sm:hidden">Export CSV</span><span className="sm:hidden">CSV</span></a>
       </div>
+
+      {openDues.length > 0 && (
+        <Link href="/perks#upgrades" className="card flex items-center gap-3 border-amber/40 p-4 active:scale-[.99]">
+          <span className="text-2xl">🏗️</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold">Free work for house upgrades</span>
+            <span className="block truncate text-xs text-muted">{openDues.map((p) => `${p.emoji} ${p.title}: ${p.free_hours_each}h each`).join(" · ")}</span>
+          </span>
+          <span className="text-muted">→</span>
+        </Link>
+      )}
 
       <section id="log" className="card scroll-mt-4 p-4 md:p-5">
         <h2 className="pixel mb-3 text-sm">Log hours</h2>
@@ -44,7 +64,10 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
             <span className="pixel text-xs">Week of {new Date(ws + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</span>
             <Link href={`/exchange?week=${addDaysISO(ws, 7)}`} className="btn btn-sm" aria-label="Next week">→</Link>
           </div>
-          <div className="sm:w-56"><XPBar progress={target ? total / target : 0} color="var(--cyan)" /><p className="mt-1 text-right text-xs text-muted">House: {fmtHours(total)} / {fmtHours(target)}</p></div>
+          <div className="sm:w-56">
+            <XPBar progress={target ? total / target : 0} color="var(--cyan)" />
+            <p className="mt-1 text-right text-xs text-muted">House: {fmtHours(total)} / {fmtHours(target)}{freeMins() > 0 && <span className="text-amber"> · 🏗️ {fmtHours(freeMins())} free</span>}</p>
+          </div>
         </div>
         {/* Phones: one card per person, the week as seven dots. */}
         <ul className="divide-y divide-line md:hidden">
@@ -59,7 +82,7 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
                     <Avatar r={r} size={34} />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-bold">{r.name}</span>
-                      <span className="block text-[11px] text-muted">{sum >= goal ? "commitment met ✓" : `${fmtHours(goal - sum)} to go`}</span>
+                      <span className="block text-[11px] text-muted">{sum >= goal ? "commitment met ✓" : `${fmtHours(goal - sum)} to go`}{freeMins(r.id) > 0 && <span className="text-amber"> · 🏗️ {fmtHours(freeMins(r.id))} free</span>}</span>
                     </span>
                   </Link>
                   <span className="text-right">
@@ -110,7 +133,7 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
                       const m = mine.filter((l) => l.work_date === d).reduce((s, l) => s + l.minutes, 0);
                       return <td key={d} className="p-3 text-center">{m ? <span className="rounded-md px-1.5 py-0.5" style={{ background: `color-mix(in oklab, var(--cyan) ${Math.min(80, 15 + m / 6)}%, transparent)` }}>{fmtHours(m)}</span> : <span className="text-white/15">·</span>}</td>;
                     })}
-                    <td className="p-3 text-right font-bold">{fmtHours(sum)}</td>
+                    <td className="p-3 text-right font-bold">{fmtHours(sum)}{freeMins(r.id) > 0 && <span className="block text-[10px] font-normal text-amber">+{fmtHours(freeMins(r.id))} free</span>}</td>
                     <td className="p-3"><XPBar progress={goal ? sum / goal : 1} height={6} color={sum >= goal ? "var(--lime)" : "var(--violet)"} /><p className="mt-1 text-[10px] text-muted">{sum >= goal ? "met ✓" : `${fmtHours(goal - sum)} to go`}</p></td>
                   </tr>
                 );
@@ -123,23 +146,23 @@ export default async function ExchangePage({ searchParams }: { searchParams: Pro
       <section className="card p-4 md:p-5">
         <h2 className="pixel mb-3 text-sm">Entries this week</h2>
         <ul className="divide-y divide-line">
-          {weekLogs.map((l) => {
+          {weekAll.map((l) => {
             const r = who(l.resident_id);
             return (
               <li key={l.id} className="flex items-center gap-3 py-2.5 text-sm">
                 {r && <Avatar r={r} size={28} />}
                 <span className="min-w-0 flex-1 md:flex md:items-center md:gap-3">
                   <span className="block truncate font-semibold md:w-24 md:shrink-0">{r?.name.split(" ")[0]}</span>
-                  <span className="block truncate text-xs text-muted md:flex-1 md:text-sm">{l.note ?? "Work"} <span className="md:hidden">· {l.work_date.slice(5)}</span></span>
+                  <span className="block truncate text-xs text-muted md:flex-1 md:text-sm">{l.kind === "free" && <span className="text-amber">🏗️ free · </span>}{l.note ?? "Work"} <span className="md:hidden">· {l.work_date.slice(5)}</span></span>
                 </span>
                 {l.verified_by && <span title={`Verified by ${who(l.verified_by)?.name}`} className="text-cyan"><BadgeCheck size={14} /></span>}
                 <span className="hidden w-20 text-right text-xs text-muted md:inline">{l.work_date.slice(5)}</span>
                 <span className="w-12 text-right font-bold">{fmtHours(l.minutes)}</span>
-                <LogRowActions id={l.id} canVerify={canManage(me)} canDelete={l.resident_id === me.id || canManage(me)} verified={!!l.verified_by} />
+                <LogRowActions id={l.id} canVerify={canHours} canDelete={l.resident_id === me.id || canHours} verified={!!l.verified_by} />
               </li>
             );
           })}
-          {!weekLogs.length && <li className="py-3 text-sm text-muted">No entries this week yet.</li>}
+          {!weekAll.length && <li className="py-3 text-sm text-muted">No entries this week yet.</li>}
         </ul>
       </section>
     </div>

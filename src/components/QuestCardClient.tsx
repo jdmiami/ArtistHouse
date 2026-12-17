@@ -114,9 +114,9 @@ export function QuestCardClient({ q, assignee, project, onMove }: { q: Quest; as
             <span className="text-[11px] text-amber">Up for grabs</span>
           )}
           <div className="flex gap-1">
-            <button className="btn btn-sm px-1.5" disabled={!prev} onClick={() => prev && onMove(prev.id)} aria-label="Move back"><ChevronLeft size={14} /></button>
+            <button className="btn btn-sm h-10 min-w-10 justify-center px-2" disabled={!prev} onClick={() => prev && onMove(prev.id)} aria-label="Move back"><ChevronLeft size={14} /></button>
             {next && (
-              <button className={`btn btn-sm px-1.5 ${next.id === "done" ? "max-md:border-transparent max-md:bg-lime max-md:text-ink" : ""}`} onClick={() => onMove(next.id)} aria-label="Move forward">
+              <button className={`btn btn-sm h-10 min-w-10 justify-center px-2 ${next.id === "done" ? "max-md:border-transparent max-md:bg-lime max-md:text-ink" : ""}`} onClick={() => onMove(next.id)} aria-label="Move forward">
                 <span className="pl-1 text-xs md:hidden">{next.emoji} {next.label}</span>
                 <ChevronRight size={14} />
               </button>

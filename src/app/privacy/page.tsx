@@ -16,14 +16,15 @@ export default function Privacy() {
         <ul>
           <li>Your profile: the name you choose, a handle, your role, avatar settings, and optional bio, practice and room.</li>
           <li>Your PIN, stored only as a salted one-way hash (scrypt). Nobody can read it back.</li>
-          <li>What you do in the house: quests you create, take or finish, comments, kudos, work hours, projects and the house activity feed.</li>
+          <li>What you do in the house: quests you create, take or finish, comments, kudos, work hours, projects, perk ideas and votes, and the house activity feed.</li>
+          <li>Photos you choose to add to a quest as before/after proof. They are shrunk on your phone first, only people in your house can see them, and the author or a quest manager can delete them at any time.</li>
           <li>One sign-in cookie that keeps you logged in for up to 60 days.</li>
         </ul>
       </section>
       <section>
         <h2>What we don&apos;t collect</h2>
         <ul>
-          <li>No email, phone number, contacts, location, photos, microphone or camera.</li>
+          <li>No email, phone number, contacts, location or microphone. The camera and photo library are used only when you tap to add a quest photo, and only the photo you pick is uploaded.</li>
           <li>No advertising identifiers, no third-party analytics or crash trackers, no cross-app tracking.</li>
           <li>Avatars are drawn on our own server from a random seed; no avatar service ever sees your name.</li>
         </ul>

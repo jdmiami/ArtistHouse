@@ -1,6 +1,6 @@
 "use client";
 import { haptic } from "@/lib/native";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useKeepForm } from "@/components/useKeepForm";
 import { logHours } from "@/app/actions";
 import { todayISO, type Quest } from "@/lib/game";
@@ -9,7 +9,9 @@ import { FormMessage, SubmitButton } from "./SubmitButton";
 
 const SAVED = "Saved on your phone ✔ — it syncs as soon as you're back online.";
 
-export function LogHoursForm({ quests, handle }: { quests: Pick<Quest, "id" | "title">[]; handle: string }) {
+export function LogHoursForm({ quests, handle }: { quests: (Pick<Quest, "id" | "title"> & { free?: boolean })[]; handle: string }) {
+  const [free, setFree] = useState(false);
+  const [questFree, setQuestFree] = useState(false);
   const { state, onSubmit, pending, resetKey } = useKeepForm(async (prev, f) => {
     // Basement, garden, roof: no signal shouldn't mean lost hours.
     if (!navigator.onLine) {
@@ -50,17 +52,31 @@ export function LogHoursForm({ quests, handle }: { quests: Pick<Quest, "id" | "t
       </div>
       <div>
         <label className="label">Quest (optional)</label>
-        <select name="quest_id" className="input" defaultValue="">
+        <select name="quest_id" className="input" defaultValue="" onChange={(e) => setQuestFree(!!quests.find((q) => q.id === e.target.value)?.free)}>
           <option value="">—</option>
-          {quests.map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}
+          {quests.some((q) => q.free) && (
+            <optgroup label="🏗️ House upgrades (free work)">
+              {quests.filter((q) => q.free).map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}
+            </optgroup>
+          )}
+          <optgroup label="Quests">
+            {quests.filter((q) => !q.free).map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}
+          </optgroup>
         </select>
       </div>
       <div>
         <label className="label">Date</label>
         <input name="work_date" type="date" className="input" defaultValue={todayISO()} />
       </div>
-      <SubmitButton pending={pending} className="btn btn-primary max-sm:w-full max-sm:py-3">Log ⏳</SubmitButton>
-      <div className="sm:col-span-5"><FormMessage state={state} /></div>
+      <SubmitButton pending={pending} className="btn btn-primary max-sm:w-full max-sm:py-3">{free || questFree ? "Give 🏗️" : "Log ⏳"}</SubmitButton>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-5">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+          <input type="checkbox" name="kind" value="free" checked={free || questFree} disabled={questFree} onChange={(e) => setFree(e.target.checked)} className="h-4 w-4 accent-[var(--amber)]" />
+          {questFree && <input type="hidden" name="kind" value="free" />}
+          <span>🏗️ Free work <span className="text-muted">— a house upgrade, not counted toward my exchange</span></span>
+        </label>
+        <FormMessage state={state} />
+      </div>
     </form>
   );
 }

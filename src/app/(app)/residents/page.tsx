@@ -1,3 +1,4 @@
+import { RoleChips } from "@/components/RoleChips";
 import Link from "next/link";
 import { requireMe } from "@/lib/session";
 import { getHouse, profileOf } from "@/lib/data";
@@ -29,7 +30,7 @@ export default async function ResidentsPage() {
               <div className="mt-1.5"><XPBar progress={level.progress} height={5} /></div>
               <div className="mt-3 flex justify-center gap-1 text-base">{earned.slice(0, 5).map((b) => <span key={b.id} title={b.name}>{b.emoji}</span>)}</div>
               <p className="mt-2 text-[11px] text-muted">{stats.questsDone} quests · {fmtHours(stats.minutesTotal)} total</p>
-              {r.role !== "resident" && <span className="chip absolute right-2 top-2 bg-black/40 text-[10px] text-pink">{r.role}</span>}
+              <RoleChips r={r} compact className="absolute right-2 top-2 max-w-[60%] justify-end" />
             </Link>
           );
         })}

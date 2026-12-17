@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { db } from "./db";
+import type { Member } from "./roles";
 import {
   addDaysISO,
   badgesFor,
@@ -12,7 +13,10 @@ import {
   XP_PER_KUDOS,
   type Activity,
   type Kudos,
+  type Perk,
+  type PerkVote,
   type Project,
+  type QuestPhoto,
   type Quest,
   type Resident,
   type Stats,
@@ -20,37 +24,47 @@ import {
 } from "./game";
 
 const RESIDENT_COLS =
-  "id,name,handle,role,avatar_style,avatar_seed,avatar_bg,bio,practice,room,weekly_commitment_hours,active,created_at";
+  "id,name,handle,role,avatar_style,avatar_seed,avatar_bg,bio,practice,room,weekly_commitment_hours,active,created_at,titles";
 
+export type Settings = { house_name: string; invite_code: string; welcome: string | null; rules: string | null };
 export const getSettings = cache(async () => {
   const { data } = await db().from("house_settings").select("*").eq("id", 1).maybeSingle();
-  return data as { house_name: string; invite_code: string } | null;
+  return data as Settings | null;
 });
 
 export const getResidents = cache(async (): Promise<Resident[]> => {
   const { data, error } = await db().from("residents").select(RESIDENT_COLS).order("created_at");
   if (error) throw error;
-  return (data ?? []).map((r) => ({ ...r, weekly_commitment_hours: Number(r.weekly_commitment_hours) })) as Resident[];
+  return (data ?? []).map((r) => ({ ...r, titles: r.titles ?? [], weekly_commitment_hours: Number(r.weekly_commitment_hours) })) as Resident[];
 });
 
 /** One snapshot of the whole house. Small houses → simple, consistent, cheap. */
 export const getHouse = cache(async () => {
   const sb = db();
-  const [residents, quests, projects, logs, kudos] = await Promise.all([
+  const [residents, quests, projects, logs, kudos, members, perks, votes, photos] = await Promise.all([
     getResidents(),
     sb.from("quests").select("*").order("created_at", { ascending: false }),
     sb.from("projects").select("*").order("created_at", { ascending: false }),
     sb.from("work_logs").select("*").order("work_date", { ascending: false }),
     sb.from("kudos").select("*").order("created_at", { ascending: false }),
+    sb.from("project_members").select("project_id,resident_id,role"),
+    sb.from("perks").select("*").order("created_at", { ascending: false }),
+    sb.from("perk_votes").select("perk_id,resident_id,created_at"),
+    // Photo metadata only — the image bytes are served by /api/photo/[id].
+    sb.from("quest_photos").select("id,quest_id,author_id,kind,width,height,created_at").order("created_at"),
   ]);
-  for (const r of [quests, projects, logs, kudos]) if (r.error) throw r.error;
+  for (const r of [quests, projects, logs, kudos, members, perks, votes, photos]) if (r.error) throw r.error;
   const house = {
     residents,
     active: residents.filter((r) => r.active),
     quests: (quests.data ?? []) as Quest[],
     projects: (projects.data ?? []) as Project[],
-    logs: (logs.data ?? []) as WorkLog[],
+    logs: ((logs.data ?? []) as WorkLog[]).map((l) => ({ ...l, kind: l.kind ?? "exchange" })),
     kudos: (kudos.data ?? []) as Kudos[],
+    members: (members.data ?? []) as Member[],
+    perks: ((perks.data ?? []) as Perk[]).map((p) => ({ ...p, est_cost: p.est_cost == null ? null : Number(p.est_cost), free_hours_each: Number(p.free_hours_each) })),
+    votes: (votes.data ?? []) as PerkVote[],
+    photos: (photos.data ?? []) as QuestPhoto[],
   };
   return { ...house, stats: computeStats(house) };
 });
@@ -71,6 +85,8 @@ function computeStats(h: { residents: Resident[]; quests: Quest[]; logs: WorkLog
       byCategory: {},
       openAssigned: 0,
       streakWeeks: 0,
+      freeMinutesTotal: 0,
+      freeMinutesThisWeek: 0,
     });
 
   for (const q of h.quests) {
@@ -91,9 +107,15 @@ function computeStats(h: { residents: Resident[]; quests: Quest[]; logs: WorkLog
   for (const l of h.logs) {
     const s = map.get(l.resident_id);
     if (!s) continue;
-    s.minutesTotal += l.minutes;
     s.xp += Math.round((l.minutes / 60) * XP_PER_HOUR);
     const w = weekStartISO(new Date(l.work_date + "T00:00:00Z"));
+    if (l.kind === "free") {
+      // Free work (house upgrades) earns XP but never counts toward the work-exchange commitment.
+      s.freeMinutesTotal += l.minutes;
+      if (w === ws) s.freeMinutesThisWeek += l.minutes;
+      continue;
+    }
+    s.minutesTotal += l.minutes;
     if (w === ws) s.minutesThisWeek += l.minutes;
     const m = weekly.get(l.resident_id) ?? new Map<string, number>();
     m.set(w, (m.get(w) ?? 0) + l.minutes);
@@ -163,4 +185,19 @@ export async function getActivity(limit = 30) {
 
 export async function logActivity(actorId: string | null, verb: string, summary: string, link?: string) {
   await db().from("activity").insert({ actor_id: actorId, verb, summary, link: link ?? null });
+}
+
+/** Hours on a quest inside an upgrade project (or any project under one) are free work, not credited exchange hours. */
+export async function workKindForQuest(questId: string | null | undefined): Promise<"exchange" | "free"> {
+  if (!questId) return "exchange";
+  const sb = db();
+  const { data: q } = await sb.from("quests").select("project_id").eq("id", questId).maybeSingle();
+  let pid: string | null = q?.project_id ?? null;
+  for (let i = 0; pid && i < 8; i++) {
+    const { data: p } = await sb.from("projects").select("kind,parent_id").eq("id", pid).maybeSingle();
+    if (!p) break;
+    if (p.kind === "upgrade") return "free";
+    pid = p.parent_id;
+  }
+  return "exchange";
 }

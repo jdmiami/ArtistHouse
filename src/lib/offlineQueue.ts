@@ -1,5 +1,5 @@
 // Hours logged with no signal wait here (on this device only) until the house is reachable again.
-export type QueuedHours = { id: string; handle: string; hours: string; note: string; quest_id: string; work_date: string; at: number };
+export type QueuedHours = { id: string; handle: string; hours: string; note: string; quest_id: string; work_date: string; kind?: string; at: number };
 
 const KEY = "ah-offline-hours-v1";
 export const QUEUE_EVENT = "ah-queue-changed";
@@ -19,7 +19,7 @@ export function writeQueue(q: QueuedHours[]) {
 
 export function queueHours(handle: string, f: FormData) {
   const get = (k: string) => String(f.get(k) ?? "");
-  writeQueue([...readQueue(), { id: crypto.randomUUID(), handle, hours: get("hours"), note: get("note"), quest_id: get("quest_id"), work_date: get("work_date"), at: Date.now() }]);
+  writeQueue([...readQueue(), { id: crypto.randomUUID(), handle, hours: get("hours"), note: get("note"), quest_id: get("quest_id"), work_date: get("work_date"), kind: get("kind"), at: Date.now() }]);
 }
 
 export function toFormData(e: QueuedHours) {
@@ -28,6 +28,7 @@ export function toFormData(e: QueuedHours) {
   f.set("note", e.note);
   f.set("quest_id", e.quest_id);
   f.set("work_date", e.work_date);
+  if (e.kind) f.set("kind", e.kind);
   f.set("client_id", e.id ?? `${e.handle}-${e.at}`);
   return f;
 }

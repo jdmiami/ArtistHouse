@@ -1,6 +1,6 @@
 // Artist House service worker: keeps the pages you've opened available offline.
 // Static assets: cache-first. Pages: network-first, falling back to the last copy. API (except avatars): network only.
-const V = "ah-v2";
+const V = "ah-v3";
 const STATIC = `${V}-static`;
 const PAGES = `${V}-pages`;
 const IMG = `${V}-img`;

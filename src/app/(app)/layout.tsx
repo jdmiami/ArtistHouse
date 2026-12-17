@@ -11,6 +11,7 @@ import { SignOut } from "@/components/SignOut";
 import { Offline } from "@/components/Offline";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { LevelUp } from "@/components/LevelUp";
+import { Tour } from "@/components/Tour";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireMe();
@@ -63,6 +64,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Realtime />
       <PullToRefresh />
       <Offline handle={me.handle} profile={`/residents/${me.handle}`} />
+      <Tour handle={me.handle} houseName={settings?.house_name} welcome={settings?.welcome} />
       <LevelUp
         handle={me.handle}
         level={level.level}

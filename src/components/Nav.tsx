@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Swords, FolderKanban, Users, Clock, ScrollText, Sparkles } from "lucide-react";
+import { Home, Swords, FolderKanban, Users, Clock, ScrollText, Sparkles, Gift } from "lucide-react";
 
 const LINKS = [
   { href: "/", label: "Hub", icon: Home },
   { href: "/quests", label: "Quests", icon: Swords },
   { href: "/projects", label: "Projects", icon: FolderKanban },
   { href: "/exchange", label: "Exchange", icon: Clock },
+  { href: "/perks", label: "Perks", icon: Gift },
   { href: "/residents", label: "Residents", icon: Users },
   { href: "/how", label: "Rules", icon: ScrollText },
 ];

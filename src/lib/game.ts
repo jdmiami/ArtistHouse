@@ -20,6 +20,7 @@ export type Resident = {
   weekly_commitment_hours: number;
   active: boolean;
   created_at: string;
+  titles: string[];
 };
 
 export type Quest = {
@@ -55,6 +56,8 @@ export type Project = {
   due_date: string | null;
   created_by: string | null;
   created_at: string;
+  parent_id: string | null;
+  kind: "project" | "upgrade";
 };
 
 export type WorkLog = {
@@ -66,7 +69,24 @@ export type WorkLog = {
   work_date: string;
   verified_by: string | null;
   created_at: string;
+  kind: "exchange" | "free";
 };
+
+export type Perk = {
+  id: string;
+  title: string;
+  description: string | null;
+  emoji: string;
+  est_cost: number | null;
+  status: "voting" | "bought" | "installed" | "declined";
+  free_hours_each: number;
+  project_id: string | null;
+  created_by: string | null;
+  created_at: string;
+  decided_at: string | null;
+};
+export type PerkVote = { perk_id: string; resident_id: string; created_at: string };
+export type QuestPhoto = { id: string; quest_id: string; author_id: string | null; kind: "before" | "after"; width: number | null; height: number | null; created_at: string };
 
 export type Kudos = { id: string; from_id: string | null; to_id: string; note: string | null; created_at: string };
 
@@ -189,6 +209,9 @@ export type Stats = {
   byCategory: Record<string, number>;
   openAssigned: number;
   streakWeeks: number;
+  /** Free work for house upgrades — tracked, rewarded with XP, never counted toward the commitment. */
+  freeMinutesTotal: number;
+  freeMinutesThisWeek: number;
 };
 
 export type Badge = { id: string; name: string; emoji: string; desc: string; earned: boolean };
@@ -207,6 +230,7 @@ export function badgesFor(s: Stats, commitmentHours: number): Badge[] {
     b("hours100", "Centurion", "💯", "Log 100 hours", s.minutesTotal >= 100 * 60),
     b("week", "Week Met", "📆", "Hit your weekly commitment", s.minutesThisWeek >= commitmentHours * 60 && commitmentHours > 0),
     b("streak", "On a Roll", "🔥", "3-week commitment streak", s.streakWeeks >= 3),
+    b("giver", "House Builder", "🏗️", "Give 5 free hours to house upgrades", s.freeMinutesTotal >= 5 * 60),
     b("thanks", "Thank-You Giver", "💌", "Give 5 kudos", s.kudosGiven >= 5),
     b("loved", "House Favorite", "💖", "Receive 10 kudos", s.kudosReceived >= 10),
   ];
