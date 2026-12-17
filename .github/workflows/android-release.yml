@@ -1,0 +1,33 @@
+# Builds the signed Android App Bundle (.aab) for Google Play. Run it from the Actions tab.
+# Secrets: AH_KEYSTORE_BASE64 (base64 of artist-house-upload.jks), AH_KEYSTORE_PASSWORD, AH_KEY_PASSWORD
+name: Android → AAB
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "versionCode (must go up each upload; blank = run number + 1)"
+        required: false
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npx cap sync android
+      - name: Build signed bundle
+        env:
+          AH_KEYSTORE_PASSWORD: ${{ secrets.AH_KEYSTORE_PASSWORD }}
+          AH_KEY_PASSWORD: ${{ secrets.AH_KEY_PASSWORD }}
+          AH_KEY_ALIAS: upload
+        run: |
+          echo "${{ secrets.AH_KEYSTORE_BASE64 }}" | base64 --decode > $RUNNER_TEMP/upload.jks
+          export AH_KEYSTORE=$RUNNER_TEMP/upload.jks
+          VC=${{ github.event.inputs.version_code || '' }}; VC=${VC:-$(( ${{ github.run_number }} + 1 ))}
+          sed -i "s/versionCode [0-9]*/versionCode $VC/" android/app/build.gradle
+          cd android && ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@v4
+        with: { name: artist-house-aab, path: mobile/android/app/build/outputs/bundle/release/app-release.aab }

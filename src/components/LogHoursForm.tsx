@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/native";
 import { useRef } from "react";
 import { useKeepForm } from "@/components/useKeepForm";
 import { logHours } from "@/app/actions";
@@ -26,7 +27,7 @@ export function LogHoursForm({ quests, handle }: { quests: Pick<Quest, "id" | "t
   const hours = useRef<HTMLInputElement>(null);
   const quick = (v: number) => {
     if (hours.current) hours.current.value = String(v);
-    navigator.vibrate?.(8);
+    haptic("medium");
   };
   return (
     <form onSubmit={onSubmit} key={resetKey} className="grid gap-3 sm:grid-cols-[110px_1fr_1fr_150px_auto] sm:items-end">

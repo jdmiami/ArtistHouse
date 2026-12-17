@@ -37,6 +37,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Nav />
         <div className="mt-auto">
           <SignOut />
+          <p className="mt-3 flex gap-3 px-3 text-[11px] text-muted">
+            <Link href="/support" className="hover:text-text">Support</Link>
+            <Link href="/privacy" className="hover:text-text">Privacy</Link>
+          </p>
         </div>
       </aside>
 

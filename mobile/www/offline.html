@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Artist House — offline</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #0b0a12; color: #f4f1ff;
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom); text-align: center; }
+  .house { font-size: 64px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  h1 { margin: 12px 0 4px; font-size: 24px; }
+  p { margin: 0 auto 24px; max-width: 300px; color: #a39fbd; }
+  button { min-height: 48px; padding: 0 28px; border: 0; border-radius: 14px; background: #c6ff3d; color: #0b0a12; font-weight: 700; font-size: 16px; }
+  button:active { transform: scale(.97); }
+  small { display: block; margin-top: 18px; color: #6f6a8c; }
+</style>
+</head>
+<body>
+  <main>
+    <div class="house">🏠</div>
+    <h1>The house is out of reach</h1>
+    <p>No connection right now. Pages you've opened before work offline, and hours you log are saved on your phone until you're back.</p>
+    <button id="retry">Try again</button>
+    <small id="status"></small>
+  </main>
+<script>
+  var LIVE = "https://artist-house-work-exchange.vercel.app/";
+  function go() { document.getElementById("status").textContent = "Reconnecting…"; location.replace(LIVE); }
+  document.getElementById("retry").onclick = go;
+  window.addEventListener("online", go);
+</script>
+</body>
+</html>

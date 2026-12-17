@@ -152,6 +152,45 @@ export async function logout() {
   redirect("/login");
 }
 
+/**
+ * Delete my account for real (App Store 5.1.1(v), Google Play account deletion): the resident row, their hours,
+ * kudos received, comments and log lines go; quests and projects they touched stay, unassigned.
+ * If they were the last admin, the longest-standing remaining resident becomes admin.
+ * If they were the last resident, the whole house is wiped and the app goes back to setup.
+ */
+export async function deleteMyAccount(_: FormState, f: FormData): Promise<FormState> {
+  const me = await requireMe();
+  if (str(f, "confirm", 20).toUpperCase() !== "DELETE") return { error: "Type DELETE to confirm." };
+  const { data: row } = await db().from("residents").select("pin_hash").eq("id", me.id).single();
+  if (!row || !(await verifyPin(str(f, "pin", 8), row.pin_hash))) return { error: "That PIN doesn't match." };
+
+  const { data: others } = await db().from("residents").select("id,role,active,created_at").neq("id", me.id).order("created_at");
+  const remaining = (others ?? []).filter((r) => r.active);
+
+  if (!remaining.length) {
+    // Last one out: the house itself goes.
+    for (const t of ["activity", "kudos", "work_logs", "quest_comments", "quests", "projects"]) await db().from(t).delete().not("id", "is", null);
+    await db().from("residents").delete().not("id", "is", null);
+    await db().from("house_settings").delete().not("id", "is", null);
+  } else {
+    if (me.role === "admin" && !remaining.some((r) => r.role === "admin")) {
+      const heir = remaining.find((r) => r.role === "steward") ?? remaining[0];
+      await db().from("residents").update({ role: "admin" }).eq("id", heir.id);
+    }
+    await db().from("quest_comments").delete().eq("author_id", me.id);
+    await db().from("kudos").delete().eq("from_id", me.id);
+    await db().from("activity").delete().eq("actor_id", me.id);
+    // Other people's log lines can still name them ("… sent kudos to Sam"): scrub the name.
+    const { data: mentions } = await db().from("activity").select("id,summary").ilike("summary", `%${me.name}%`);
+    for (const m of mentions ?? []) await db().from("activity").update({ summary: m.summary.split(me.name).join("a former resident") }).eq("id", m.id);
+    const { error } = await db().from("residents").delete().eq("id", me.id); // work_logs + kudos received cascade
+    if (error) return { error: "Couldn't delete the account. Try again." };
+  }
+  await destroySession();
+  await changed();
+  redirect(remaining.length ? "/login?deleted=1" : "/setup");
+}
+
 // ---------------- Quests ----------------
 
 function questFields(f: FormData) {

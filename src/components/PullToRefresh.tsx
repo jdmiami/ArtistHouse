@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/native";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
@@ -29,7 +30,7 @@ export function PullToRefresh() {
         else return;
       }
       const v = Math.min(120, Math.max(0, dy * 0.5));
-      if (v >= TRIGGER && !st.armed) navigator.vibrate?.(10);
+      if (v >= TRIGGER && !st.armed) haptic("medium");
       st.armed = v >= TRIGGER;
       setPull(v);
     };

@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/native";
 import { useState } from "react";
 import Link from "next/link";
 import { isOverdue, questXp, ZONES, type Project, type Quest, type Resident } from "@/lib/game";
@@ -52,7 +53,7 @@ export function HouseMap({
               key={z.id}
               type="button"
               onClick={() => {
-                navigator.vibrate?.(6);
+                haptic();
                 setRoom(z);
               }}
               aria-label={`${z.name}: ${qs.length ? `${qs.length} open` : "all clear"}`}

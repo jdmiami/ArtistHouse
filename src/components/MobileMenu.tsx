@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ChevronRight } from "lucide-react";
+import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ChevronRight, ShieldCheck, LifeBuoy, Trash2 } from "lucide-react";
+import { isNativeApp } from "@/lib/native";
 import { SignOut } from "./SignOut";
 import { Modal } from "./NewQuest";
 import { openOracle } from "./Nav";
@@ -15,6 +16,8 @@ export function MobileMenu({ handle }: { handle: string }) {
     { href: `/residents/${handle}`, label: "My character", icon: UserRound },
     { href: "/projects", label: "Projects", icon: FolderKanban },
     { href: "/how", label: "House rules & manifesto", icon: ScrollText },
+    { href: "/support", label: "Help & support", icon: LifeBuoy },
+    { href: "/privacy", label: "Privacy policy", icon: ShieldCheck },
   ];
   return (
     <>
@@ -35,8 +38,11 @@ export function MobileMenu({ handle }: { handle: string }) {
             <Download size={20} className="text-muted" /> <span className="flex-1">Export all hours (CSV)</span>
           </a>
           <SignOut className={`${row} w-full text-red`} size={20} />
+          <Link href={`/residents/${handle}#delete`} onClick={close} className={`${row} text-[13px] font-medium text-muted`}>
+            <Trash2 size={16} /> <span className="flex-1">Delete my account</span>
+          </Link>
         </nav>
-        <p className="mt-4 text-center text-[11px] text-muted">Tip: add this app to your home screen from the browser&apos;s share menu.</p>
+        {!isNativeApp() && <p className="mt-4 text-center text-[11px] text-muted">Tip: add this app to your home screen from the browser&apos;s share menu.</p>}
       </Modal>
     </>
   );

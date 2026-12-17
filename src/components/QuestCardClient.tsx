@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/native";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarClock, Repeat, ChevronLeft, ChevronRight } from "lucide-react";
@@ -37,7 +38,7 @@ export function QuestCardClient({ q, assignee, project, onMove }: { q: Quest; as
     const blocked = (mx > 0 && !next) || (mx < 0 && !prev);
     const v = blocked ? mx / 5 : mx;
     const armed = !blocked && Math.abs(v) >= THRESHOLD;
-    if (armed && !s.armed) navigator.vibrate?.(8);
+    if (armed && !s.armed) haptic("medium");
     s.armed = armed;
     setDx(v);
   };

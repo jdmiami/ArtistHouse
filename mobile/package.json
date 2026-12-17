@@ -1,0 +1,26 @@
+{
+  "name": "artist-house-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "iOS + Android shell for Make Artist House Great Again",
+  "type": "module",
+  "scripts": {
+    "sync": "cap sync",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#0b0a12' --iconBackgroundColorDark '#0b0a12' --splashBackgroundColor '#0b0a12' --splashBackgroundColorDark '#0b0a12'",
+    "android:debug": "cd android && ./gradlew assembleDebug",
+    "android:release": "cd android && ./gradlew bundleRelease assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/splash-screen": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0",
+    "typescript": "^7.0.2"
+  }
+}

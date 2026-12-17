@@ -7,6 +7,7 @@ import { CATEGORIES, fmtHours, questXp, timeAgo } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
 import { Ring, XPBar } from "@/components/Bars";
 import { QuestCard } from "@/components/QuestCard";
+import { DeleteAccount } from "@/components/DeleteAccount";
 import { AdminResidentForm, EditProfileButton, HouseSettingsForm, KudosForm } from "@/components/ProfileForms";
 
 export default async function ResidentPage({ params }: { params: Promise<{ handle: string }> }) {
@@ -153,6 +154,7 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
           )}
         </section>
       )}
+      {isMe && <DeleteAccount isAdmin={me.role === "admin"} alone={!h.residents.some((x) => x.active && x.id !== me.id)} />}
     </div>
   );
 }
