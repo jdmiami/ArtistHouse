@@ -7,10 +7,6 @@ export function SetupForm() {
   const { state, onSubmit, pending } = useKeepForm(setupHouse);
   return (
     <form onSubmit={onSubmit} className="card space-y-4 p-6">
-      <div>
-        <label className="label" htmlFor="house_name">House name</label>
-        <input id="house_name" name="house_name" className="input" defaultValue="Artist House" placeholder="Artist House" required />
-      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="name">Your name</label>

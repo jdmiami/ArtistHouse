@@ -1,4 +1,5 @@
 "use server";
+import { HOUSE_NAME } from "@/lib/brand";
 
 import { createHash, randomBytes } from "node:crypto";
 
@@ -82,7 +83,7 @@ const STARTER_QUESTS = [
 
 export async function setupHouse(_: FormState, f: FormData): Promise<FormState> {
   if (await getSettings()) return { error: "This house is already set up. Sign in instead." };
-  const houseName = str(f, "house_name", 80) || "Artist House";
+  const houseName = HOUSE_NAME;
   // Joining is by host approval now; the old shared code is kept only as an unguessable placeholder.
   const invite = randomBytes(9).toString("base64url");
   const name = str(f, "name", 60);
@@ -482,7 +483,7 @@ export async function updateHousePage(_: FormState, f: FormData): Promise<FormSt
   await db()
     .from("house_settings")
     .update({
-      house_name: str(f, "house_name", 80) || "Artist House",
+      house_name: HOUSE_NAME,
       welcome: str(f, "welcome", 600) || null,
       rules: str(f, "rules", 6000) || null,
       ...(isTimeZone(str(f, "timezone", 64)) ? { timezone: str(f, "timezone", 64) } : {}),

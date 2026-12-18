@@ -97,7 +97,6 @@ export function HousePageForm({ name, welcome, rules, timezone, zones }: { name:
   const { state, onSubmit, pending } = useKeepForm(updateHousePage);
   return (
     <form onSubmit={onSubmit} className="space-y-3">
-      <div><label className="label" htmlFor="hp-name">House name</label><input id="hp-name" name="house_name" className="input" defaultValue={name} maxLength={80} /></div>
       <div>
         <label className="label" htmlFor="hp-tz">House time zone <span className="normal-case tracking-normal text-muted">— when &ldquo;today&rdquo;, &ldquo;late&rdquo; and the week start</span></label>
         <select id="hp-tz" name="timezone" className="input" defaultValue={timezone}>

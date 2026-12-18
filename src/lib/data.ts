@@ -4,6 +4,7 @@ import { db } from "./db";
 import type { Member } from "./roles";
 import type { Application, Unit } from "./housing";
 import type { Entry } from "./rent";
+import { HOUSE_NAME } from "./brand";
 import {
   addDaysISO,
   badgesFor,
@@ -53,7 +54,8 @@ export type Settings = {
 export const getSettings = cache(async () => {
   const { data } = await db().from("house_settings").select("*").eq("id", 1).maybeSingle();
   setHouseTimeZone(data?.timezone);
-  return data ? ({ ...data, late_fee: Number(data.late_fee ?? 0) } as Settings) : null;
+  // The house is always "The Artist House" — one name everywhere, not editable.
+  return data ? ({ ...data, house_name: HOUSE_NAME, late_fee: Number(data.late_fee ?? 0) } as Settings) : null;
 });
 
 export const getResidents = cache(async (): Promise<Resident[]> => {

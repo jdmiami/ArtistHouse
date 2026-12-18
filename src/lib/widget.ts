@@ -59,7 +59,7 @@ export async function widgetSnapshot(me: Pick<Resident, "id" | "name" | "weekly_
   const n = mine[0] ?? grabs[0] ?? null;
   return {
     v: 1,
-    house: settings?.house_name ?? "Artist House",
+    house: settings?.house_name ?? "The Artist House",
     name: me.name.split(" ")[0],
     minutes: h.stats.get(me.id)?.minutesThisWeek ?? 0,
     target: me.weekly_commitment_hours * 60,

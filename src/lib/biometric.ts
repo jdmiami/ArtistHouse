@@ -45,7 +45,7 @@ export async function saveUnlock(handle: string, token: string) {
 /** Shows the system Face ID / fingerprint prompt. Returns null if cancelled; "gone" if the key was invalidated. */
 export async function readUnlock(houseName: string): Promise<{ handle: string; token: string } | null | "gone"> {
   try {
-    const c = await bio()!.getSecureCredentials({ server: SERVER, reason: `Sign in to ${houseName}`, title: "Artist House", subtitle: `Sign in to ${houseName}` });
+    const c = await bio()!.getSecureCredentials({ server: SERVER, reason: `Sign in to ${houseName}`, title: "The Artist House", subtitle: `Sign in to ${houseName}` });
     return { handle: c.username, token: c.password };
   } catch (e) {
     const code = String((e as { code?: string | number }).code ?? "");
