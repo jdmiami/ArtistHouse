@@ -1,7 +1,7 @@
 # Artist House: App Store & Google Play launch guide
 
 The apps are a native shell (Capacitor 9) around the live site
-`https://artist-house-work-exchange.vercel.app`. **Every web deploy reaches
+`https://theartisthouse.vercel.app`. **Every web deploy reaches
 phones instantly.** Only native changes (icon, splash, plugins) need a new store build.
 
 | | iPhone (App Store) | Android (Google Play) |
@@ -71,7 +71,7 @@ Testing → **Closed testing** → Create track → **Create new release** →
 ### 4. App content (Policy → App content)
 | Form | Answer |
 |---|---|
-| Privacy policy | `https://artist-house-work-exchange.vercel.app/privacy` |
+| Privacy policy | `https://theartisthouse.vercel.app/privacy` |
 | App access | "Restricted": give the **App Review / 2468** login, or the invite code + instructions |
 | Ads | No ads |
 | Content rating | Questionnaire → Utility/Productivity. Users interact: **Yes** (comments, kudos inside a private group). No violence, etc. → expect **Everyone / PEGI 3** |
@@ -79,7 +79,7 @@ Testing → **Closed testing** → Create track → **Create new release** →
 | News app | No |
 | Data safety | See the table below |
 | Government / financial / health | No |
-| Account deletion URL | `https://artist-house-work-exchange.vercel.app/support` (explains Menu → Delete my account) |
+| Account deletion URL | `https://theartisthouse.vercel.app/support` (explains Menu → Delete my account) |
 
 **Data safety answers**
 - Data collected: **Yes**. Shared with third parties: **No** (hosting and AI processors count as "service providers", not sharing).
@@ -158,8 +158,8 @@ testers and try it on real iPhones.
 ### 6. App Store listing
 | Field | Value |
 |---|---|
-| Privacy Policy URL | `https://artist-house-work-exchange.vercel.app/privacy` |
-| Support URL | `https://artist-house-work-exchange.vercel.app/support` |
+| Privacy Policy URL | `https://theartisthouse.vercel.app/privacy` |
+| Support URL | `https://theartisthouse.vercel.app/support` |
 | Category | Productivity (secondary: Lifestyle) |
 | Age rating | Questionnaire: all "None". Messaging/user-generated content: yes, private group → **4+** or 9+ |
 | Price | Free |

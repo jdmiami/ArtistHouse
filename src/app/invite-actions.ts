@@ -9,7 +9,7 @@ import { makeInviteToken } from "@/lib/invite";
 
 async function origin() {
   const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "artist-house-work-exchange.vercel.app";
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "theartisthouse.vercel.app";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   return `${proto}://${host}`;
 }

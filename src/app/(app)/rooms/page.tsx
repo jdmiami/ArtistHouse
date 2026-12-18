@@ -14,7 +14,7 @@ export default async function RoomTagsPage() {
   await requireMe();
   const h = await getHouse();
   const hd = await headers();
-  const host = hd.get("x-forwarded-host") ?? hd.get("host") ?? "artist-house-work-exchange.vercel.app";
+  const host = hd.get("x-forwarded-host") ?? hd.get("host") ?? "theartisthouse.vercel.app";
   const proto = host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https";
   const tags = await Promise.all(
     ZONES.map(async (z) => {

@@ -32,7 +32,7 @@ export function isPushEndpoint(u: string) {
 const vapid = () => {
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, priv = process.env.VAPID_PRIVATE_KEY;
   if (!pub || !priv) return null;
-  return { subject: process.env.VAPID_SUBJECT || "https://artist-house-work-exchange.vercel.app/support", publicKey: pub, privateKey: priv };
+  return { subject: process.env.VAPID_SUBJECT || "https://theartisthouse.vercel.app/support", publicKey: pub, privateKey: priv };
 };
 
 /** Native app pushes go through Firebase Cloud Messaging, which also reaches iPhones once an APNs key is added in Firebase. */

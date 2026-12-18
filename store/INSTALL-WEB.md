@@ -1,6 +1,6 @@
 # Install Artist House from the web (no app store)
 
-Open **https://artist-house-work-exchange.vercel.app** on the phone.
+Open **https://theartisthouse.vercel.app** on the phone.
 
 ## iPhone / iPad (Safari)
 1. Tap **Share** (square with arrow).
