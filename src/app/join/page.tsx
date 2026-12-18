@@ -105,6 +105,9 @@ function Spots({ kinds, compact }: { kinds: ReturnType<typeof kindsOnOffer>; com
         <li key={k.kind} className="flex items-center gap-2 rounded-xl border border-line px-3 py-2">
           <span>{k.emoji}</span>
           <span className="min-w-0 flex-1 truncate">{k.total > 1 ? `${k.total} × ` : ""}{k.label}</span>
+          <span className={`shrink-0 text-xs ${k.open ? "text-lime" : "text-muted"}`}>
+            {k.open ? `${k.open} open` : k.soon ? `from ${new Date(k.soon + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}` : "waitlist"}
+          </span>
           <span className="font-bold">{priceRange(k.prices)}</span>
           <span className="text-muted">/mo</span>
         </li>
