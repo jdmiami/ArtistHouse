@@ -27,7 +27,7 @@ struct Snapshot: Codable {
     let at: Double
     var token: String?
 
-    static let sample = Snapshot(house: "Casa Arte", name: "Sam", minutes: 270, target: 360,
+    static let sample = Snapshot(house: "Artist House", name: "Sam", minutes: 270, target: 360,
                                  next: .init(id: "x", title: "Fix the dripping kitchen tap", due: nil, mine: true, late: false),
                                  beastHp: 45, health: 82, open: 6, at: 0, token: nil)
 }

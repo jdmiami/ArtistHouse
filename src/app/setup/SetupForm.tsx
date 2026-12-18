@@ -9,7 +9,7 @@ export function SetupForm() {
     <form onSubmit={onSubmit} className="card space-y-4 p-6">
       <div>
         <label className="label" htmlFor="house_name">House name</label>
-        <input id="house_name" name="house_name" className="input" placeholder="The Artist House" required />
+        <input id="house_name" name="house_name" className="input" defaultValue="Artist House" placeholder="Artist House" required />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
