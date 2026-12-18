@@ -41,10 +41,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${grotesk.variable} ${pixel.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
-      </head>
+      {/* No <head> element in the React tree: React restores its place in <body> after hydrating <head>, and when that
+          is interrupted it ends up matching <body> against <head> and throws the page away (React #418). The theme
+          script runs first thing in <body> instead, still before anything paints. */}
       <body className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <ThemeSync />
         <Keyboard />
         {children}
