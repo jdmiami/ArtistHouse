@@ -12,10 +12,30 @@ import { Ring, XPBar } from "@/components/Bars";
 import { Avatar } from "@/components/Avatar";
 import { NewQuestButton } from "@/components/NewQuest";
 import { QuickActions } from "@/components/QuickActions";
+import { can } from "@/lib/session";
+import { getApplicants, getUnits } from "@/lib/data";
+import { getGuests, getParking, getResidency } from "@/lib/life";
+import { DOW, fmtClock, spotLabel } from "@/lib/commandments";
+import { todayISO } from "@/lib/game";
 
 export default async function Hub() {
   const me = await requireMe();
-  const [h, activity, settings] = await Promise.all([getHouse(), getActivity(25), getSettings()]);
+  const host = can(me, "people");
+  const [h, activity, settings, residency, guests, parking, applicants, units] = await Promise.all([
+    getHouse(), getActivity(25), getSettings(), getResidency(), getGuests(), getParking(),
+    host ? getApplicants() : Promise.resolve([]), host ? getUnits() : Promise.resolve([]),
+  ]);
+  const today = todayISO();
+  const guestsNow = guests.filter((g) => g.arrives <= today);
+  const myCar = parking.find((p) => p.resident_id === me.id);
+  const myGoal = residency.goals.find((g) => g.resident_id === me.id && g.week === residency.night.week);
+  const nightDay = new Date(residency.night.week + "T12:00:00Z");
+  const nightLabel = residency.night.week === today ? `Tonight ${fmtClock((settings?.residency_start ?? "20:00").slice(0, 5))}` : `${DOW[nightDay.getUTCDay()]} ${fmtClock((settings?.residency_start ?? "20:00").slice(0, 5))}`;
+  const joining = applicants.filter((a) => a.application?.type !== "applicant");
+  const applying = applicants.filter((a) => a.application?.type === "applicant");
+  const noSpot = h.active.filter((r) => !r.unit_id).length;
+  const notAgreed = h.active.filter((r) => (r.rules_version ?? 0) < (settings?.commandments_version ?? 1)).length;
+  const setupLeft = host && (joining.length > 0 || applying.length > 0 || (units.length > 0 && noSpot > 0) || !settings?.applications_open);
   const { stats, level } = profileOf(h, me);
   const health = houseHealth(h);
   const hour = houseHour();
@@ -81,6 +101,37 @@ export default async function Hub() {
       <div className="order-2 lg:hidden">
         <QuickActions residents={h.active} projects={h.projects} suggestion={suggestion} />
       </div>
+
+      {/* House life: the commandments, made easy */}
+      <section className="order-2 grid grid-cols-3 gap-2 lg:order-none lg:col-span-3 lg:gap-4">
+        <Link href="/residency" className="card card-hover p-3 sm:p-4">
+          <p className="text-xl" aria-hidden>🎨</p>
+          <p className="mt-1 text-xs font-semibold sm:text-sm">{residency.night.live ? "Residency is live" : nightLabel}</p>
+          <p className={`text-[11px] sm:text-xs ${myGoal ? "text-muted" : "text-pink"}`}>{myGoal ? (myGoal.outcome ? "Shown ✓" : "Goal set") : "Set your goal"}</p>
+        </Link>
+        <Link href="/guests" className="card card-hover p-3 sm:p-4">
+          <p className="text-xl" aria-hidden>🚪</p>
+          <p className="mt-1 text-xs font-semibold sm:text-sm">{guestsNow.length ? `${guestsNow.length} guest${guestsNow.length > 1 ? "s" : ""}` : "No guests"}</p>
+          <p className="text-[11px] text-muted sm:text-xs">{guests.length > guestsNow.length ? `${guests.length - guestsNow.length} coming` : "Guest book"}</p>
+        </Link>
+        <Link href="/parking" className="card card-hover p-3 sm:p-4">
+          <p className="text-xl" aria-hidden>🚗</p>
+          <p className="mt-1 truncate text-xs font-semibold sm:text-sm">{myCar ? spotLabel(myCar.spot) : "Not parked"}</p>
+          <p className="text-[11px] text-muted sm:text-xs">{parking.filter((p) => p.spot.startsWith("d")).length}/{settings?.driveway_spots ?? 6} driveway</p>
+        </Link>
+      </section>
+
+      {setupLeft && (
+        <section className="card order-2 border-pink/40 p-4 lg:order-none lg:col-span-3">
+          <h2 className="pixel text-xs text-pink">Hosts · setting up the house</h2>
+          <ul className="mt-2 space-y-1.5 text-sm">
+            <li>{joining.length ? "⏳" : "✓"} <Link className="tap-link" href="/residents">{joining.length ? `${joining.length} resident${joining.length > 1 ? "s" : ""} waiting for your OK` : "Everyone who asked is in"}</Link></li>
+            {units.length > 0 && <li>{noSpot ? "⏳" : "✓"} <Link className="tap-link" href="/housing">{noSpot ? `${noSpot} without a spot on the housing board` : "Everyone has a spot"}</Link></li>}
+            <li>{notAgreed ? "⏳" : "✓"} <Link className="tap-link" href="/how">{notAgreed ? `${notAgreed} still to agree to the commandments` : "Everyone agreed to the commandments"}</Link></li>
+            <li>{settings?.applications_open ? "✓" : "○"} <Link className="tap-link" href="/housing">{settings?.applications_open ? (applying.length ? `${applying.length} application${applying.length > 1 ? "s" : ""} to review` : "Applications are open") : "Then open residency applications"}</Link></li>
+          </ul>
+        </section>
+      )}
 
       {settings?.welcome && (
         <section className="card order-2 border-amber/30 bg-amber/5 p-4 lg:order-none lg:col-span-3">

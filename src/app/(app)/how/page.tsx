@@ -1,44 +1,114 @@
+import Link from "next/link";
 import { requireMe } from "@/lib/session";
-import { getSettings } from "@/lib/data";
+import { getHouse, getSettings } from "@/lib/data";
+import { getMediations, getMyAlarms } from "@/lib/life";
+import { DEFAULT_COMMANDMENTS, NVC_STEPS, parseCommandments, residencyLabel } from "@/lib/commandments";
+import { CommandmentCard, CommandmentsEditor, MediationTools, NvcBuilder, TraceTools } from "@/components/Commandments";
 import { CAP_LABEL, PROJECT_ROLES, TITLES, can } from "@/lib/roles";
 import { HousePageForm } from "@/components/ProfileForms";
-import { LEVEL_TITLES, PRIORITIES, XP_PER_HOUR, XP_PER_KUDOS, badgesFor } from "@/lib/game";
+import { LEVEL_TITLES, PRIORITIES, XP_PER_HOUR, XP_PER_KUDOS, ZONES, badgesFor } from "@/lib/game";
 import { HELP_TEXT } from "@/lib/parse";
 
 const PRINCIPLES = [
   ["🕰️", "Chronological, always", "The house log shows what happened, newest first. Nothing is boosted, hidden, or re-ordered for engagement."],
   ["⚖️", "Fair rotation you can read", "When you pick “Fair rotation”, the app suggests whoever has the fewest open quests, then whoever is furthest from this week's hours. That's the whole formula."],
   ["🔤", "Alphabetical, not ranked", "Residents and the weekly effort board are sorted A→Z. There is no leaderboard. Levels show experience, never worth."],
-  ["🔕", "No pings, no streak guilt", "No push notifications, no dark patterns, no infinite scroll. Open it when you want to."],
+  ["🔕", "Quiet by design", "Notifications only for things that need you (a quest for you, your car, residency night) and you pick which. No streak guilt, no dark patterns, no infinite scroll."],
   ["📤", "Your data is yours", "Export the hours ledger as CSV any time. Nothing is sold, tracked, or sent to ad networks. Avatars are generated on our own server."],
   ["🤝", "Humans verify humans", "The property manager and project leads verify finished quests; the work-exchange manager verifies hours. Kudos are peer thanks, not ratings."],
   ["🏗️", "Free work is thanked, never hidden", "When the owner buys an amenity for everyone, setting it up is free work: it earns XP and the House Builder badge, and is shown separately — it never counts toward (or against) your work-exchange hours."],
 ];
 
+const olderThanDays = (iso: string, days: number) => Date.now() - Date.parse(iso) > days * 86_400_000;
+
 export default async function HowPage() {
   const me = await requireMe();
-  const settings = await getSettings();
+  const host = can(me, "people");
+  const [settings, h, alarms, meds] = await Promise.all([getSettings(), getHouse(), getMyAlarms(me.id), getMediations(me.id, can(me, "people"))]);
+  const { list, closing } = parseCommandments(settings?.commandments);
+  const version = settings?.commandments_version ?? 1;
+  const agreed = (me.rules_version ?? 0) >= version;
   const rules = (settings?.rules ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
   const sampleBadges = badgesFor({ xp: 0, questsDone: 0, minutesTotal: 0, minutesThisWeek: 0, kudosReceived: 0, kudosGiven: 0, byCategory: {}, openAssigned: 0, streakWeeks: 0, freeMinutesTotal: 0, freeMinutesThisWeek: 0 }, 8);
+  const stale = h.quests.filter((q) => q.assignee_id === me.id && q.status === "doing" && q.started_at && olderThanDays(q.started_at, 2));
+  const founder = /mediated conversation with (?:community founder )?([A-Z][\w'-]+)/i.exec(list.map((c) => c.points.map((p) => p.text).join(" ")).join(" "))?.[1] ?? "the hosts";
+  const people = h.active.map((r) => ({ id: r.id, name: r.name, handle: r.handle, avatar_style: r.avatar_style, avatar_seed: r.avatar_seed, avatar_bg: r.avatar_bg }));
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="card relative overflow-hidden p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full bg-lime/20 blur-3xl" />
-        <p className="pixel text-xs text-pink">The rules of the house</p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">No algorithm. Just the house.</h1>
-        <p className="mt-3 max-w-2xl text-muted">
-          This app is a shared to-do list for the place we live and make art in, with a game layer to make care-work visible and a little more fun.
-          Every rule is on this page. If it isn&apos;t written here, the app doesn&apos;t do it.
+        <div className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full bg-pink/20 blur-3xl" />
+        <p className="pixel text-xs text-pink">{settings?.house_name ?? "The Artist House"}</p>
+        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">The {list.length} Commandments</h1>
+        <p className="mt-3 max-w-2xl text-muted">How we live and make art together. Each one has a tool in the app to make it easy.</p>
+        <p className={`mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm ${agreed ? "bg-lime/15 text-lime" : "bg-amber/15 text-amber"}`}>
+          {agreed ? "✓ You agreed to these" : "You haven't agreed to the latest version yet"}
         </p>
+        <p className="mt-2 text-sm text-muted">🎨 Residency night: {residencyLabel(settings ?? {})}</p>
       </header>
+
+      <section className="grid gap-3 sm:grid-cols-2" aria-label="Commandments">
+        {list.map((c) => <CommandmentCard key={c.n} c={c} />)}
+      </section>
+      {closing && <p className="py-2 text-center text-xl font-bold text-pink">{closing}</p>}
+
+      {can(me, "pages") && settings && (
+        <details className="card p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-lime">📝 Edit the commandments, residency night &amp; driveway</summary>
+          <div className="mt-4">
+            <CommandmentsEditor text={settings.commandments ?? DEFAULT_COMMANDMENTS} dow={settings.residency_dow ?? 3} start={(settings.residency_start ?? "20:00").slice(0, 5)} end={(settings.residency_end ?? "24:00").slice(0, 5)} driveway={settings.driveway_spots ?? 6} />
+          </div>
+        </details>
+      )}
+
+      <section id="trace" className="card scroll-mt-20 p-5 sm:p-6">
+        <h2 className="pixel mb-1 text-sm text-lime">🍃 Leave no trace</h2>
+        <p className="mb-4 text-sm text-muted">Reset each space before you move on. It&apos;s ok to clean even if it&apos;s not your trace.</p>
+        <TraceTools zones={ZONES.map((z) => ({ id: z.id, name: z.name, emoji: z.emoji }))} alarms={alarms} />
+        {stale.length > 0 && (
+          <div className="mt-4 rounded-2xl border border-amber/40 p-4">
+            <h3 className="font-bold">Started, not finished</h3>
+            <ul className="mt-2 space-y-1 text-sm">
+              {stale.map((q) => <li key={q.id}><Link className="tap-link text-cyan" href={`/quests/${q.id}`}>{q.title}</Link></li>)}
+            </ul>
+          </div>
+        )}
+      </section>
+
+      <section id="cool" className="card scroll-mt-20 p-5 sm:p-6">
+        <h2 className="pixel mb-1 text-sm text-cyan">😎 Be cool — NVC in 4 steps</h2>
+        <p className="mb-4 text-sm text-muted">No raising voices, accusing, cursing or anger. Say what happened, how it lands, what you need, and ask.</p>
+        <ol className="mb-4 grid gap-2 sm:grid-cols-4">
+          {NVC_STEPS.map((s, i) => (
+            <li key={s.k} className="rounded-xl border border-line p-3">
+              <p className="font-semibold">{i + 1}. {s.e} {s.k}</p>
+              <p className="text-xs text-muted">{s.hint}</p>
+              <p className="mt-1 text-xs italic">{s.ex}</p>
+            </li>
+          ))}
+        </ol>
+        <NvcBuilder />
+        <a className="btn btn-sm mt-3" href="https://www.youtube.com/results?search_query=nonviolent+communication+marshall+rosenberg" target="_blank" rel="noopener noreferrer">Watch NVC on YouTube ↗</a>
+      </section>
+
+      <section id="conflict" className="card scroll-mt-20 p-5 sm:p-6">
+        <h2 className="pixel mb-1 text-sm text-violet">🕊️ Conflict resolution</h2>
+        <p className="mb-1 text-sm text-muted">Can&apos;t sort it out directly? Pause, turn around and walk away. Then ask for a mediated conversation.</p>
+        <p className="mb-4 text-xs text-muted">If someone is hurt or in immediate danger, call 911.</p>
+        <MediationTools people={people} meId={me.id} host={host} list={meds} founder={founder} />
+      </section>
+
+      <div id="app" className="scroll-mt-20 pt-4">
+        <h2 className="text-2xl font-bold">How the app works</h2>
+        <p className="mt-1 text-muted">No algorithm. Just the house. If it isn&apos;t written here, the app doesn&apos;t do it.</p>
+      </div>
 
       {(rules.length > 0 || can(me, "pages")) && (
         <section id="house-rules" className="card p-5 sm:p-6">
-          <h2 className="pixel mb-3 text-sm text-lime">{settings?.house_name ?? "Our"} house rules</h2>
+          <h2 className="pixel mb-3 text-sm text-lime">House notes</h2>
           {rules.length ? (
             <ol className="list-decimal space-y-1.5 pl-5 text-[15px]">{rules.map((r, i) => <li key={i}>{r}</li>)}</ol>
           ) : (
-            <p className="text-sm text-muted">No house rules written yet.</p>
+            <p className="text-sm text-muted">No extra notes yet (wifi, bins day, quiet hours…).</p>
           )}
           {can(me, "pages") && settings && (
             <details className="mt-4 rounded-xl border border-line p-3">

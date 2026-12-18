@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ChevronRight, ShieldCheck, LifeBuoy, Trash2, Gift, Map, ScanLine, QrCode, Users, Smartphone } from "lucide-react";
+import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ChevronRight, ShieldCheck, LifeBuoy, Trash2, Gift, Map, ScanLine, QrCode, Users, Smartphone, Palette, BedDouble, DoorOpen, Car, Info } from "lucide-react";
 import { isNativeApp } from "@/lib/native";
 import { SignOut } from "./SignOut";
 import { Modal } from "./NewQuest";
@@ -18,11 +18,16 @@ export function MobileMenu({ handle }: { handle: string }) {
   const items = [
     { href: `/residents/${handle}`, label: "My character", icon: UserRound },
     { href: "/residents", label: "Residents (crew)", icon: Users },
+    { href: "/how", label: "The commandments", icon: ScrollText },
+    { href: "/residency", label: "Residency night & my art goal", icon: Palette },
+    { href: "/housing", label: "Housing & applications", icon: BedDouble },
+    { href: "/guests", label: "Guest book", icon: DoorOpen },
+    { href: "/parking", label: "Parking board", icon: Car },
     { href: "/perks", label: "Perks & house upgrades", icon: Gift },
     { href: "/projects", label: "Projects", icon: FolderKanban },
     { href: "/scan", label: "Scan a room tag", icon: ScanLine },
     { href: "/rooms", label: "Room tags (QR / NFC)", icon: QrCode },
-    { href: "/how", label: "House rules & manifesto", icon: ScrollText },
+    { href: "/how#app", label: "How the app works", icon: Info },
     { href: "/support", label: "Help & support", icon: LifeBuoy },
     { href: "/privacy", label: "Privacy policy", icon: ShieldCheck },
   ];

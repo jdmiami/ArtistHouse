@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { db } from "./db";
 import type { Member } from "./roles";
+import type { Application, Unit } from "./housing";
 import {
   addDaysISO,
   badgesFor,
@@ -25,9 +26,24 @@ import {
 } from "./game";
 
 const RESIDENT_COLS =
-  "id,name,handle,role,avatar_style,avatar_seed,avatar_bg,bio,practice,room,weekly_commitment_hours,active,created_at,titles";
+  "id,name,handle,role,avatar_style,avatar_seed,avatar_bg,bio,practice,room,weekly_commitment_hours,active,created_at,titles,unit_id,rules_version";
 
-export type Settings = { house_name: string; invite_code: string; welcome: string | null; rules: string | null; invite_version?: number; timezone?: string };
+export type Settings = {
+  house_name: string;
+  invite_code: string;
+  welcome: string | null;
+  rules: string | null;
+  invite_version?: number;
+  timezone?: string;
+  commandments: string | null;
+  commandments_version: number;
+  applications_open: boolean;
+  residency_dow: number;
+  residency_start: string;
+  residency_end: string;
+  driveway_spots: number;
+  last_residency_ping: string | null;
+};
 export const getSettings = cache(async () => {
   const { data } = await db().from("house_settings").select("*").eq("id", 1).maybeSingle();
   setHouseTimeZone(data?.timezone);
@@ -35,7 +51,8 @@ export const getSettings = cache(async () => {
 });
 
 export const getResidents = cache(async (): Promise<Resident[]> => {
-  const { data, error } = await db().from("residents").select(RESIDENT_COLS).order("created_at");
+  // Only people who live (or lived) here — not those still asking to move in.
+  const { data, error } = await db().from("residents").select(RESIDENT_COLS).eq("status", "member").order("created_at");
   if (error) throw error;
   return (data ?? []).map((r) => ({ ...r, titles: r.titles ?? [], weekly_commitment_hours: Number(r.weekly_commitment_hours) })) as Resident[];
 });
@@ -203,4 +220,36 @@ export async function workKindForQuest(questId: string | null | undefined): Prom
     pid = p.parent_id;
   }
   return "exchange";
+}
+
+export type { Application };
+
+export const getUnits = cache(async (): Promise<Unit[]> => {
+  const { data } = await db().from("units").select("*").order("sort").order("name");
+  return (data ?? []) as Unit[];
+});
+
+export type Applicant = {
+  id: string;
+  name: string;
+  handle: string;
+  practice: string | null;
+  avatar_style: string;
+  avatar_seed: string;
+  avatar_bg: string;
+  weekly_commitment_hours: number;
+  room: string | null;
+  unit_id: string | null;
+  application: Application | null;
+  applied_at: string | null;
+};
+
+/** People asking to move in, oldest first — for hosts. */
+export async function getApplicants(): Promise<Applicant[]> {
+  const { data } = await db()
+    .from("residents")
+    .select("id,name,handle,practice,avatar_style,avatar_seed,avatar_bg,weekly_commitment_hours,room,unit_id,application,applied_at")
+    .eq("status", "pending")
+    .order("applied_at");
+  return ((data ?? []) as Applicant[]).map((a) => ({ ...a, weekly_commitment_hours: Number(a.weekly_commitment_hours) }));
 }

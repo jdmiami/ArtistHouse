@@ -2,7 +2,7 @@
 import { useKeepForm } from "@/components/useKeepForm";
 import { useState } from "react";
 import { Settings, Heart, Shield } from "lucide-react";
-import { adminUpdateResident, giveKudos, updateHousePage, updateProfile, updateSettings } from "@/app/actions";
+import { adminUpdateResident, giveKudos, updateHousePage, updateProfile } from "@/app/actions";
 import { TITLES, type Cap } from "@/lib/roles";
 import type { Resident } from "@/lib/game";
 import { AvatarPicker } from "./AvatarPicker";
@@ -89,18 +89,6 @@ export function AdminResidentForm({ r, caps, top }: { r: Resident; caps: Cap[]; 
         {people && <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={r.active} className="accent-[var(--lime)]" /> Active resident</label>}
       </div>
       <div className="flex items-center gap-3"><SubmitButton pending={pending} className="btn btn-sm"><Shield size={13} /> Apply</SubmitButton><FormMessage state={state} /></div>
-    </form>
-  );
-}
-
-export function HouseSettingsForm({ name, invite }: { name: string; invite: string }) {
-  const { state, onSubmit, pending } = useKeepForm(updateSettings);
-  return (
-    <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-3 sm:items-end">
-      <div><label className="label">House name</label><input name="house_name" className="input" defaultValue={name} /></div>
-      <div><label className="label">Invite code</label><input name="invite_code" className="input" defaultValue={invite} minLength={4} /></div>
-      <SubmitButton pending={pending} className="btn">Save</SubmitButton>
-      <div className="sm:col-span-3"><FormMessage state={state} /></div>
     </form>
   );
 }

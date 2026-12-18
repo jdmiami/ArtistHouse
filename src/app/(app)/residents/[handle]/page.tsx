@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireMe } from "@/lib/session";
-import { getHouse, getSettings, profileOf } from "@/lib/data";
+import { getHouse, profileOf } from "@/lib/data";
 import { CATEGORIES, fmtHours, questXp, timeAgo } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
 import { Ring, XPBar } from "@/components/Bars";
@@ -12,7 +12,7 @@ import { PushSettings } from "@/components/PushSettings";
 import { BiometricDevices } from "@/components/Biometric";
 import { db } from "@/lib/db";
 import { apnsConfigured, fcmConfigured, TOPICS } from "@/lib/push";
-import { AdminResidentForm, EditProfileButton, HouseSettingsForm, KudosForm } from "@/components/ProfileForms";
+import { AdminResidentForm, EditProfileButton, KudosForm } from "@/components/ProfileForms";
 import { RoleChips } from "@/components/RoleChips";
 import { PROJECT_ROLES, can, capsOf, projectRoleOf } from "@/lib/roles";
 
@@ -29,7 +29,6 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
   const kudos = h.kudos.filter((k) => k.to_id === r.id);
   const logs = h.logs.filter((l) => l.resident_id === r.id).slice(0, 12);
   const myCaps = capsOf(me);
-  const settings = isMe && myCaps.has("people") ? await getSettings() : null;
   const top = me.role === "admin" || me.titles.includes("owner");
   const projectRoles = h.projects
     .filter((p) => p.status !== "done")
@@ -176,12 +175,6 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
         <section className="card border-pink/30 p-5">
           <h2 className="pixel mb-3 text-sm text-pink">{myCaps.has("people") ? "Roles & access" : "Work exchange"} · {r.name}</h2>
           <AdminResidentForm r={r} caps={[...myCaps]} top={top} />
-          {settings && (
-            <div className="mt-5 border-t border-line pt-4">
-              <h3 className="label">House settings</h3>
-              <HouseSettingsForm name={settings.house_name} invite={settings.invite_code} />
-            </div>
-          )}
         </section>
       )}
       {isMe && (
@@ -191,7 +184,7 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
         />
       )}
       {isMe && (
-        <PushSettings topics={TOPICS} on={me.notify ?? TOPICS.map((t) => t.id)} vapid={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} native={{ ios: apnsConfigured(), android: fcmConfigured() }} />
+        <PushSettings topics={TOPICS.filter((t) => t.id !== "join" || can(me, "people"))} on={me.notify ?? TOPICS.map((t) => t.id)} vapid={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} native={{ ios: apnsConfigured(), android: fcmConfigured() }} />
       )}
       {isMe && <DeleteAccount isAdmin={myCaps.has("people")} alone={!h.residents.some((x) => x.active && x.id !== me.id)} />}
     </div>

@@ -13,7 +13,6 @@ import { completeQuestById } from "@/lib/commands";
 import { isPushEndpoint, notifyLater, sendPush, TOPICS, type Topic } from "@/lib/push";
 import { fmtHours } from "@/lib/game";
 import { safeNext } from "@/lib/next";
-import { checkInvite } from "@/lib/invite";
 import {
   addDaysISO,
   AVATAR_BGS,
@@ -84,11 +83,11 @@ const STARTER_QUESTS = [
 export async function setupHouse(_: FormState, f: FormData): Promise<FormState> {
   if (await getSettings()) return { error: "This house is already set up. Sign in instead." };
   const houseName = str(f, "house_name", 80) || "Artist House";
-  const invite = str(f, "invite_code", 40);
+  // Joining is by host approval now; the old shared code is kept only as an unguessable placeholder.
+  const invite = randomBytes(9).toString("base64url");
   const name = str(f, "name", 60);
   const pin = str(f, "pin", 8);
   if (!name) return { error: "Your name is required." };
-  if (invite.length < 4) return { error: "Invite code needs at least 4 characters." };
   if (!validPin(pin)) return { error: "PIN must be 4–8 digits." };
   const sb = db();
   const { error: e1 } = await sb.from("house_settings").insert({ id: 1, house_name: houseName, invite_code: invite, timezone: isTimeZone(str(f, "timezone", 64)) ? str(f, "timezone", 64) : "UTC" });
@@ -100,6 +99,7 @@ export async function setupHouse(_: FormState, f: FormData): Promise<FormState> 
       handle: slugify(name),
       pin_hash: await hashPin(pin),
       role: "admin",
+      rules_version: 1,
       avatar_style: oneOf(str(f, "avatar_style"), AVATAR_STYLES, "adventurer"),
       avatar_seed: name + Math.random().toString(36).slice(2, 6),
       weekly_commitment_hours: num(f, "hours", 8),
@@ -117,45 +117,13 @@ export async function setupHouse(_: FormState, f: FormData): Promise<FormState> 
   redirect("/");
 }
 
-export async function joinHouse(_: FormState, f: FormData): Promise<FormState> {
-  const settings = await getSettings();
-  if (!settings) redirect("/setup");
-  const ticket = str(f, "invite_token", 1000);
-  if (ticket) {
-    const c = await checkInvite(ticket);
-    if (!c.ok) return { error: c.reason === "invalid" ? "That invite link isn't valid. Ask for a new one." : `That invite link ${c.reason === "expired" ? "expired" : "was cancelled"}. Ask for a new one, or use the house code.` };
-  } else if (str(f, "invite_code", 40).toLowerCase() !== settings.invite_code.toLowerCase()) return { error: "That invite code doesn't match. Ask a steward." };
-  const name = str(f, "name", 60);
-  const pin = str(f, "pin", 8);
-  if (!name) return { error: "Name is required." };
-  if (!validPin(pin)) return { error: "PIN must be 4–8 digits." };
-  const { data: me, error } = await db()
-    .from("residents")
-    .insert({
-      name,
-      handle: await uniqueHandle(slugify(name)),
-      pin_hash: await hashPin(pin),
-      practice: str(f, "practice", 80) || null,
-      avatar_style: oneOf(str(f, "avatar_style"), AVATAR_STYLES, "adventurer"),
-      avatar_seed: str(f, "avatar_seed", 64) || name,
-      avatar_bg: oneOf(str(f, "avatar_bg"), AVATAR_BGS, "c6ff3d"),
-      weekly_commitment_hours: Math.max(0, Math.min(60, num(f, "hours", 8))),
-    })
-    .select("id")
-    .single();
-  if (error) return { error: error.message };
-  await logActivity(me.id, "joined", `${name} moved in 👋`);
-  await createSession(me.id);
-  await changed();
-  redirect("/");
-}
-
 export async function login(_: FormState, f: FormData): Promise<FormState> {
   const handle = str(f, "handle", 40);
   const pin = str(f, "pin", 8);
   const sb = db();
-  const { data: r } = await sb.from("residents").select("id,pin_hash,failed_pins,locked_until,active").eq("handle", handle).maybeSingle();
-  if (!r || !r.active) return { error: "Unknown resident." };
+  const { data: r } = await sb.from("residents").select("id,pin_hash,failed_pins,locked_until,active,status").eq("handle", handle).maybeSingle();
+  const applicant = r && r.status !== "member";
+  if (!r || (!r.active && !applicant)) return { error: "Unknown resident." };
   if (r.locked_until && Date.parse(r.locked_until) > Date.now())
     return { error: `Too many tries. Locked for ${Math.ceil((Date.parse(r.locked_until) - Date.now()) / 60000)} min.` };
   if (!(await verifyPin(pin, r.pin_hash))) {
@@ -168,7 +136,7 @@ export async function login(_: FormState, f: FormData): Promise<FormState> {
   }
   await sb.from("residents").update({ failed_pins: 0, locked_until: null }).eq("id", r.id);
   await createSession(r.id);
-  redirect(safeNext(str(f, "next", 300)) ?? "/");
+  redirect(applicant ? "/welcome" : safeNext(str(f, "next", 300)) ?? "/");
 }
 
 export async function logout() {
@@ -507,16 +475,6 @@ export async function adminUpdateResident(_: FormState, f: FormData): Promise<Fo
   return { ok: "Updated." };
 }
 
-export async function updateSettings(_: FormState, f: FormData): Promise<FormState> {
-  const me = await requireMe();
-  if (!can(me, "people")) return { error: "Only admins, the owner or the community leader can change the invite code." };
-  const invite = str(f, "invite_code", 40);
-  if (invite.length < 4) return { error: "Invite code needs 4+ characters." };
-  await db().from("house_settings").update({ house_name: str(f, "house_name", 80) || "Artist House", invite_code: invite }).eq("id", 1);
-  await changed();
-  return { ok: "House settings saved." };
-}
-
 /** House page: name, welcome notice on the hub, house rules on /how. Page manager's job. */
 export async function updateHousePage(_: FormState, f: FormData): Promise<FormState> {
   const me = await requireMe();
@@ -752,6 +710,13 @@ export async function setNotifyPrefs(topics: string[]) {
   const me = await requireMe();
   const allowed = new Set<string>(TOPICS.map((t) => t.id));
   const list = [...new Set(topics.filter((t) => allowed.has(t)))] as Topic[];
+  // Non-hosts never see the hosts-only topic: keep whatever it was so becoming a host later works as expected.
+  if (!can(me, "people")) {
+    const had = (me.notify ?? TOPICS.map((t) => t.id)).includes("join");
+    const i = list.indexOf("join");
+    if (had && i < 0) list.push("join");
+    if (!had && i >= 0) list.splice(i, 1);
+  }
   await db().from("residents").update({ notify: list }).eq("id", me.id);
   revalidatePath(`/residents/${me.handle}`);
 }

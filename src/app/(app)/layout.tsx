@@ -24,10 +24,16 @@ import { getTimer } from "@/lib/timer";
 import { WorkTimer } from "@/components/WorkTimer";
 import { buildSearchIndex } from "@/lib/searchIndex";
 import { ThemePicker } from "@/components/Theme";
+import { AcceptSheet, AlarmPill } from "@/components/Commandments";
+import { parseCommandments } from "@/lib/commandments";
+import { getMyAlarms } from "@/lib/life";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireMe();
-  const [h, settings, chatUnread, timer] = await Promise.all([getHouse(), getSettings(), unreadHouseChat(me.id, me.chat_seen_at), getTimer(me.id)]);
+  const [h, settings, chatUnread, timer, alarms] = await Promise.all([getHouse(), getSettings(), unreadHouseChat(me.id, me.chat_seen_at), getTimer(me.id), getMyAlarms(me.id)]);
+  const rulesVersion = settings?.commandments_version ?? 1;
+  const mustAgree = (me.rules_version ?? 0) < rulesVersion;
+  const commandments = mustAgree ? parseCommandments(settings?.commandments) : null;
   const { level, stats, badges } = profileOf(h, me);
   const searchIndex = buildSearchIndex(h, me.handle);
   return (
@@ -73,10 +79,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <MobileMenu handle={me.handle} />
         </header>
         <WorkTimer timer={timer} />
+        <AlarmPill alarms={alarms} />
         <InstallSheet />
         {children}
       </div>
       <NavMobile chatUnread={chatUnread} />
+      {commandments && <AcceptSheet list={commandments.list} closing={commandments.closing} version={rulesVersion} first={(me.rules_version ?? 0) === 0} />}
       <Oracle index={searchIndex} />
       <Realtime />
       <PullToRefresh />

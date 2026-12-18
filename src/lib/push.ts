@@ -11,6 +11,8 @@ export const TOPICS = [
   { id: "hours", label: "My hours are approved", emoji: "✅" },
   { id: "kudos", label: "Someone thanks me", emoji: "💌" },
   { id: "chat", label: "Someone @mentions me or writes on my quest", emoji: "💬" },
+  { id: "house", label: "Residency night, and when someone asks me to move my car", emoji: "🎨" },
+  { id: "join", label: "Hosts: someone asks to move in or asks for mediation", emoji: "🚪" },
 ] as const;
 export type Topic = (typeof TOPICS)[number]["id"];
 export type PushMessage = { title: string; body: string; url: string; tag?: string };
@@ -148,12 +150,13 @@ async function sendOne(s: Sub, m: PushMessage): Promise<boolean> {
 }
 
 /** Send now, to the given people who want this topic. Never throws: a failed alert must not fail the action that caused it. */
-export async function sendPush(residentIds: string[], topic: Topic | "test", m: PushMessage) {
+export async function sendPush(residentIds: string[], topic: Topic | "test" | "alarm", m: PushMessage) {
   const ids = [...new Set(residentIds)].filter(Boolean);
   if (!ids.length) return { sent: 0 };
   try {
     let who = ids;
-    if (topic !== "test") {
+    // "test" and "alarm" were asked for by the person themselves: always sent.
+    if (topic !== "test" && topic !== "alarm") {
       const { data } = await db().from("residents").select("id,notify,active").in("id", ids);
       who = (data ?? []).filter((r) => r.active && (r.notify ?? []).includes(topic)).map((r) => r.id);
     }

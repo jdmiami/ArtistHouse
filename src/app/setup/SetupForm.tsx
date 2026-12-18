@@ -20,12 +20,7 @@ export function SetupForm() {
           <label className="label" htmlFor="pin">Your PIN (4–8 digits)</label>
           <input id="pin" name="pin" className="input" inputMode="numeric" pattern="\d{4,8}" type="password" required />
         </div>
-        <div>
-          <label className="label" htmlFor="invite_code">House invite code</label>
-          <input id="invite_code" name="invite_code" className="input" placeholder="paint-the-roof" required minLength={4} />
-          <p className="mt-1 text-xs text-muted">Residents use this to join. Change it anytime.</p>
-        </div>
-        <div>
+        <div className="sm:col-span-2">
           <label className="label" htmlFor="hours">Your weekly hours commitment</label>
           <input id="hours" name="hours" className="input" type="number" min={0} max={60} step={0.5} defaultValue={8} />
         </div>
@@ -36,6 +31,9 @@ export function SetupForm() {
       </label>
       {/* The house clock: "today", "late" and the week follow the founder's time zone. */}
       <input type="hidden" name="timezone" ref={(el) => { if (el) el.value = Intl.DateTimeFormat().resolvedOptions().timeZone; }} />
+      <p className="rounded-xl border border-line bg-well p-3 text-xs text-muted">
+        Next: everyone who already lives here joins from their phone (no email — you approve them), then you open residency applications.
+      </p>
       <FormMessage state={state} />
       <SubmitButton pending={pending} className="btn btn-primary w-full" pendingText="Building the house…">Found the house ✨</SubmitButton>
     </form>

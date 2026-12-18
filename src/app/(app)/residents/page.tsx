@@ -2,15 +2,20 @@ import { RoleChips } from "@/components/RoleChips";
 import Link from "next/link";
 import { requireMe, can } from "@/lib/session";
 import { InviteQR } from "@/components/InviteQR";
-import { getHouse, profileOf } from "@/lib/data";
+import { getApplicants, getHouse, getSettings, getUnits, profileOf } from "@/lib/data";
+import { Applications } from "@/components/Applications";
+import { occupancy } from "@/lib/housing";
+import { todayISO } from "@/lib/game";
 import { fmtHours } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
 import { XPBar } from "@/components/Bars";
 
 export default async function ResidentsPage() {
   const me = await requireMe();
-  const h = await getHouse();
+  const host = can(me, "people");
+  const [h, applicants, units, settings] = await Promise.all([getHouse(), host ? getApplicants() : Promise.resolve([]), getUnits(), getSettings()]);
   const people = [...h.active].sort((a, b) => a.name.localeCompare(b.name));
+  const spots = occupancy(units, h.residents, todayISO()).map(({ unit, free, living }) => ({ unit, free, living: living.map((l) => ({ id: l.id })) }));
   return (
     <div className="space-y-4 md:space-y-5">
       <div className="flex items-start justify-between gap-3">
@@ -18,8 +23,9 @@ export default async function ResidentsPage() {
           <h1 className="text-2xl font-bold md:text-3xl">Residents</h1>
           <p className="text-xs text-muted md:text-sm">Everyone in the house, A→Z. Levels show experience, not worth.</p>
         </div>
-        {can(me, "people") && <InviteQR />}
+        {host && <InviteQR />}
       </div>
+      {host && <Applications people={applicants} spots={spots} open={!!settings?.applications_open} />}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
         {people.map((r) => {
           const { level, stats, badges } = profileOf(h, r);

@@ -1,4 +1,5 @@
 "use client";
+import { needsCoolCheck } from "@/lib/commandments";
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { ArrowDown, Camera, Loader2, SendHorizontal, Trash2, X } from "lucide-react";
 import { deleteChat, markChatSeen, sendChat } from "@/app/chat-actions";
@@ -58,6 +59,7 @@ export function ChatThread({
   const handles = useMemo(() => new Set(people.map((p) => p.handle.toLowerCase())), [people]);
   const [local, setLocal] = useState<Local[]>([]);
   const [text, setText] = useState("");
+  const [cool, setCool] = useState<string | null>(null);
   const [photo, setPhoto] = useState<{ file: File; w: number; h: number; url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -152,6 +154,13 @@ export function ChatThread({
   const send = () => {
     const body = text.trim();
     if (!body && !photo) return;
+    // Be Cool Policy: a gentle pause before something that may land hard. Sending as-is stays one tap away.
+    if (needsCoolCheck(body) && cool !== body) {
+      setCool(body);
+      haptic("heavy");
+      return;
+    }
+    setCool(null);
     const fd = new FormData();
     if (questId) fd.set("quest_id", questId);
     fd.set("body", body);
@@ -301,6 +310,17 @@ export function ChatThread({
           </div>
         )}
         {error && <p role="alert" className="mb-1 px-2 text-xs text-red">{error}</p>}
+        {cool && cool === text.trim() && (
+          <div role="alert" className="card mb-2 border-amber/50 bg-panel p-3 text-sm">
+            <p className="font-semibold">😎 Be Cool check</p>
+            <p className="mt-0.5 text-muted">This might land hard. Try: what happened, how it felt, what you need, and a clear ask.</p>
+            <div className="mt-2 flex gap-2">
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => { setCool(null); box.current?.focus(); }}>Rewrite it</button>
+              <button type="button" className="btn btn-sm" onClick={send}>Send anyway</button>
+              <a className="btn btn-sm btn-ghost" href="/how#cool">NVC tips</a>
+            </div>
+          </div>
+        )}
         <div className="flex items-end gap-2 rounded-[22px] border border-line bg-dock p-1.5 shadow-[0_10px_30px_-10px_#000] backdrop-blur-xl">
           <button type="button" onClick={() => fileRef.current?.click()} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted active:scale-90" aria-label="Add a photo">
             {busyPhoto ? <Loader2 size={20} className="animate-spin" /> : <Camera size={20} />}

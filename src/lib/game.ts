@@ -21,10 +21,14 @@ export type Resident = {
   active: boolean;
   created_at: string;
   titles: string[];
+  /** The spot they live in (units table). */
+  unit_id?: string | null;
   /** Only loaded for the signed-in person. */
   notify?: string[];
   /** Only loaded for the signed-in person: when they last opened the house chat. */
   chat_seen_at?: string;
+  /** Only loaded for the signed-in person: the commandments version they last agreed to. */
+  rules_version?: number;
 };
 
 export type Quest = {
