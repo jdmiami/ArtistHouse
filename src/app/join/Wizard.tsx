@@ -453,15 +453,9 @@ export function Wizard(p: Props) {
               </select>
               <p className="mt-1 text-xs text-muted">A host checks this when they approve you.</p>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="label" htmlFor="move_in">Moved in</label>
-                <input id="move_in" name="move_in" type="date" className="input" />
-              </div>
-              <div>
-                <label className="label" htmlFor="hours">Weekly work-exchange hours</label>
-                <input id="hours" name="hours" className="input" type="number" min={0} max={60} step={0.5} defaultValue={8} inputMode="decimal" />
-              </div>
+            <div>
+              <label className="label" htmlFor="move_in">Moved in</label>
+              <input id="move_in" name="move_in" type="date" className="input" />
             </div>
             <div>
               <label className="label" htmlFor="car">Your car <span className="normal-case tracking-normal text-muted">— optional, for the parking board</span></label>
@@ -502,7 +496,6 @@ export function Wizard(p: Props) {
                   ]
                 : [
                     ["spot", "Spot", p.spots.find((s) => s.id === v("unit_id"))?.name ?? "Not chosen"],
-                    ["spot", "Hours / week", v("hours") ? `${v("hours")}h` : ""],
                   ]),
               ["rules", "Commandments", `${accepted.size} of ${p.commandments.length} agreed`],
               ["pin", "PIN", v("pin") ? "•".repeat(v("pin").length) : ""],

@@ -20,10 +20,6 @@ export function SetupForm() {
           <label className="label" htmlFor="pin">Your PIN (4–8 digits)</label>
           <input id="pin" name="pin" className="input" inputMode="numeric" pattern="\d{4,8}" type="password" required />
         </div>
-        <div className="sm:col-span-2">
-          <label className="label" htmlFor="hours">Your weekly hours commitment</label>
-          <input id="hours" name="hours" className="input" type="number" min={0} max={60} step={0.5} defaultValue={8} />
-        </div>
       </div>
       <label className="flex items-center gap-3 rounded-xl border border-line p-3 text-sm">
         <input type="checkbox" name="seed" defaultChecked className="h-4 w-4 accent-[var(--lime)]" />
