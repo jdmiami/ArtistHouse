@@ -1,15 +1,16 @@
 // Who can do what. Pure and shared by server and client — shown to residents on /how.
 import type { Project, Resident } from "./game";
 
-export type Title = "owner" | "leader" | "property" | "exchange" | "pages";
-export type Cap = "people" | "quests" | "hours" | "pages" | "perks" | "projects";
+export type Title = "owner" | "leader" | "property" | "exchange" | "pages" | "treasurer";
+export type Cap = "people" | "quests" | "hours" | "pages" | "perks" | "projects" | "money";
 
 export const TITLES: { id: Title; label: string; emoji: string; blurb: string; caps: Cap[] }[] = [
-  { id: "owner", label: "Owner", emoji: "👑", blurb: "Owns the house. Offers perks & amenities, can do everything.", caps: ["people", "quests", "hours", "pages", "perks", "projects"] },
-  { id: "leader", label: "Community leader", emoji: "🌟", blurb: "Runs the community day to day. Same powers as an admin.", caps: ["people", "quests", "hours", "pages", "perks", "projects"] },
+  { id: "owner", label: "Owner", emoji: "👑", blurb: "Owns the house. Offers perks & amenities, can do everything.", caps: ["people", "quests", "hours", "pages", "perks", "projects", "money"] },
+  { id: "leader", label: "Community leader", emoji: "🌟", blurb: "Runs the community day to day. Same powers as an admin.", caps: ["people", "quests", "hours", "pages", "perks", "projects", "money"] },
   { id: "property", label: "Property manager", emoji: "🏠", blurb: "Looks after the building: verifies, edits and removes any quest, runs every project.", caps: ["quests", "projects"] },
   { id: "exchange", label: "Work-exchange manager", emoji: "⏳", blurb: "Keeps the hours ledger honest: verifies or removes hours, sets weekly commitments.", caps: ["hours"] },
   { id: "pages", label: "Page manager", emoji: "📝", blurb: "Keeps the house page up to date: name, welcome notice and house rules.", caps: ["pages"] },
+  { id: "treasurer", label: "Rent keeper", emoji: "💰", blurb: "Tracks rent and deposits: records and confirms payments, posts charges and refunds.", caps: ["money"] },
 ];
 export const titleById = (id: string) => TITLES.find((t) => t.id === id);
 
@@ -20,6 +21,7 @@ export const CAP_LABEL: Record<Cap, string> = {
   pages: "edit the house page",
   perks: "offer & decide perks",
   projects: "run every project",
+  money: "track rent & deposits",
 };
 
 type Who = Pick<Resident, "role"> & { titles?: string[] | null };

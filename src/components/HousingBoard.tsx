@@ -179,6 +179,10 @@ function UnitForm({ unit, onDone, onDelete }: { unit: Unit | null; onDone: () =>
         </div>
         <div><label className="label" htmlFor="u-price">$ / month</label><input id="u-price" name="price_month" type="number" min={0} step={25} inputMode="numeric" className="input" defaultValue={unit?.price_month ?? 500} /></div>
       </div>
+      <div>
+        <label className="label" htmlFor="u-dep">Security deposit <span className="normal-case tracking-normal text-muted">— blank = one month</span></label>
+        <input id="u-dep" name="deposit" type="number" min={0} step={25} inputMode="numeric" className="input" defaultValue={unit?.deposit ?? ""} placeholder={String(unit?.price_month ?? 500)} />
+      </div>
       <div><label className="label" htmlFor="u-desc">Description</label><input id="u-desc" name="description" className="input" defaultValue={unit?.description ?? ""} maxLength={300} /></div>
       <div>
         <label className="label" htmlFor="u-av">Opens up on <span className="normal-case tracking-normal text-muted">— if someone&apos;s leaving</span></label>

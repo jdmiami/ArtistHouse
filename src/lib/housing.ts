@@ -9,6 +9,7 @@ export type Unit = {
   description: string | null;
   available_from: string | null;
   sort: number;
+  deposit?: number | null;
 };
 
 export const UNIT_KINDS: { id: UnitKind; label: string; emoji: string }[] = [

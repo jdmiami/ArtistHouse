@@ -13,7 +13,8 @@ import { Avatar } from "@/components/Avatar";
 import { NewQuestButton } from "@/components/NewQuest";
 import { QuickActions } from "@/components/QuickActions";
 import { can } from "@/lib/session";
-import { getApplicants, getUnits } from "@/lib/data";
+import { getApplicants, getLedger, getPendingRentCount, getUnits } from "@/lib/data";
+import { account, money, oldestUnpaid, statusOf } from "@/lib/rent";
 import { getGuests, getParking, getResidency } from "@/lib/life";
 import { DOW, fmtClock, spotLabel } from "@/lib/commandments";
 import { todayISO } from "@/lib/game";
@@ -21,9 +22,11 @@ import { todayISO } from "@/lib/game";
 export default async function Hub() {
   const me = await requireMe();
   const host = can(me, "people");
-  const [h, activity, settings, residency, guests, parking, applicants, units] = await Promise.all([
+  const treasurer = can(me, "money");
+  const [h, activity, settings, residency, guests, parking, applicants, units, myLedger, rentPending] = await Promise.all([
     getHouse(), getActivity(25), getSettings(), getResidency(), getGuests(), getParking(),
     host ? getApplicants() : Promise.resolve([]), host ? getUnits() : Promise.resolve([]),
+    getLedger(me.id), treasurer ? getPendingRentCount() : Promise.resolve(0),
   ]);
   const today = todayISO();
   const guestsNow = guests.filter((g) => g.arrives <= today);
@@ -36,6 +39,8 @@ export default async function Hub() {
   const noSpot = h.active.filter((r) => !r.unit_id).length;
   const notAgreed = h.active.filter((r) => (r.rules_version ?? 0) < (settings?.commandments_version ?? 1)).length;
   const setupLeft = host && (joining.length > 0 || applying.length > 0 || (units.length > 0 && noSpot > 0) || !settings?.applications_open);
+  const myRent = account(myLedger);
+  const rentLate = myRent.balance > 0 && statusOf(myRent.balance, today, oldestUnpaid(myLedger) ?? today, settings?.rent_grace_days ?? 5) === "late";
   const { stats, level } = profileOf(h, me);
   const health = houseHealth(h);
   const hour = houseHour();
@@ -120,6 +125,18 @@ export default async function Hub() {
           <p className="text-[11px] text-muted sm:text-xs">{parking.filter((p) => p.spot.startsWith("d")).length}/{settings?.driveway_spots ?? 6} driveway</p>
         </Link>
       </section>
+
+      {(myRent.balance > 0 || myRent.depositOwed > 0 || rentPending > 0) && (
+        <Link href="/rent" className={`card card-hover order-2 flex items-center gap-3 p-4 lg:order-none lg:col-span-3 ${rentLate ? "border-red/50" : "border-amber/40"}`}>
+          <span className="text-2xl" aria-hidden>💸</span>
+          <span className="min-w-0 flex-1 text-sm">
+            {myRent.balance > 0 ? <><b>{money(myRent.balance)}</b> rent {rentLate ? "is late" : "open"}</> : myRent.depositOwed > 0 ? <><b>{money(myRent.depositOwed)}</b> deposit to pay</> : null}
+            {(myRent.balance > 0 || myRent.depositOwed > 0) && rentPending > 0 ? " · " : ""}
+            {rentPending > 0 ? <>{rentPending} payment{rentPending > 1 ? "s" : ""} to confirm</> : null}
+          </span>
+          <span className="text-xs font-semibold text-cyan">Rent →</span>
+        </Link>
+      )}
 
       {setupLeft && (
         <section className="card order-2 border-pink/40 p-4 lg:order-none lg:col-span-3">

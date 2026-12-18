@@ -16,6 +16,7 @@ const PRINCIPLES = [
   ["🔕", "Quiet by design", "Notifications only for things that need you (a quest for you, your car, residency night) and you pick which. No streak guilt, no dark patterns, no infinite scroll."],
   ["📤", "Your data is yours", "Export the hours ledger as CSV any time. Nothing is sold, tracked, or sent to ad networks. Avatars are generated on our own server."],
   ["🤝", "Humans verify humans", "The property manager and project leads verify finished quests; the work-exchange manager verifies hours. Kudos are peer thanks, not ratings."],
+  ["💸", "Rent is private and plain", "You see only your own rent, deposit and history; only the owner, the community leader and rent keepers see everyone's. Rent posts on the 1st; you tap “I paid” and a host confirms it landed. No card numbers are ever stored, and money never shows in the house log."],
   ["🏗️", "Free work is thanked, never hidden", "When the owner buys an amenity for everyone, setting it up is free work: it earns XP and the House Builder badge, and is shown separately — it never counts toward (or against) your work-exchange hours."],
 ];
 

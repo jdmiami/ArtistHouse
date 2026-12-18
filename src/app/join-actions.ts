@@ -9,7 +9,7 @@ import { notifyLater } from "@/lib/push";
 import { checkInvite } from "@/lib/invite";
 import { parseCommandments } from "@/lib/commandments";
 import { INCOME_RANGES, UNIT_KINDS, VIBE_QUESTIONS, VIBE_SLIDERS, type Application, type Verdict } from "@/lib/housing";
-import { AVATAR_BGS, AVATAR_STYLES, slugify } from "@/lib/game";
+import { AVATAR_BGS, AVATAR_STYLES, slugify, todayISO } from "@/lib/game";
 import { changed, isUuid, num, str, type FormState } from "@/lib/form";
 
 const oneOf = <T extends string>(v: string, list: readonly T[], d: T): T => ((list as readonly string[]).includes(v) ? (v as T) : d);
@@ -209,8 +209,16 @@ export async function approveApplicant(id: string, opts: { hours?: number; unit_
   if (typeof opts.hours === "number" && Number.isFinite(opts.hours)) patch.weekly_commitment_hours = Math.max(0, Math.min(60, opts.hours));
   if (opts.unit_id !== undefined) patch.unit_id = unit ? unit.id : null;
   if (unit) patch.room = unit.name;
+  const moveIn = app.move_in && /^\d{4}-\d{2}-\d{2}$/.test(app.move_in) ? app.move_in : null;
+  if (moveIn) patch.move_in = moveIn;
   await db().from("residents").update(patch).eq("id", id);
   const isApplicant = app.type === "applicant";
+  // New residents owe a security deposit (the spot's, or one month's rent). Hosts can change or waive it on /rent.
+  const deposit = unit ? (unit.deposit ?? unit.price_month) : 0;
+  if (isApplicant && deposit > 0) {
+    const { count } = await db().from("ledger").select("id", { count: "exact", head: true }).eq("resident_id", id).eq("kind", "deposit_due").neq("status", "void");
+    if (!count) await db().from("ledger").insert({ resident_id: id, kind: "deposit_due", amount: deposit, on_date: moveIn ?? todayISO(), note: `Security deposit · ${unit ? unit.name : ""}`, created_by: me.id });
+  }
   await logActivity(id, "joined", isApplicant ? `${a.name} got a residency${unit ? ` in ${unit.name}` : ""} 🎉 — welcomed by ${me.name}` : `${a.name} moved in 👋 — welcomed by ${me.name}`);
   await changed();
   return { ok: `${a.name.split(" ")[0]} is in. Their screen opens the house within a few seconds.` };
@@ -259,6 +267,7 @@ export async function saveUnit(_: FormState, f: FormData): Promise<FormState> {
     price_month: Math.max(0, Math.min(100000, Math.round(num(f, "price_month", 0)))),
     description: str(f, "description", 300) || null,
     available_from: /^\d{4}-\d{2}-\d{2}$/.test(str(f, "available_from", 10)) ? str(f, "available_from", 10) : null,
+    deposit: str(f, "deposit", 12) === "" ? null : Math.max(0, Math.min(100000, Math.round(num(f, "deposit", 0)))),
   };
   if (!row.name) return { error: "Give the spot a name." };
   if (id && isUuid(id)) await db().from("units").update(row).eq("id", id);

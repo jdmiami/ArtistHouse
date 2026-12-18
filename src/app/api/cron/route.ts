@@ -4,6 +4,7 @@ import { getSettings } from "@/lib/data";
 import { sendPush } from "@/lib/push";
 import { residencyNight } from "@/lib/commandments";
 import { houseTimeZone } from "@/lib/game";
+import { rentTick } from "@/lib/rent-server";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ async function authorized(req: Request) {
 export async function POST(req: Request) {
   if (!(await authorized(req))) return new Response("no", { status: 401 });
   const sb = db();
-  const out = { alarms: 0, residency: false };
+  const out: { alarms: number; residency: boolean; rent?: string[] | null } = { alarms: 0, residency: false };
 
   // 1. Laundry / oven / custom alarms that are due.
   const { data: due } = await sb.from("alarms").select("id,resident_id,label").is("sent_at", null).lte("fire_at", new Date().toISOString()).limit(100);
@@ -47,6 +48,13 @@ export async function POST(req: Request) {
         out.residency = true;
       }
     }
+  }
+  // 3. Rent: post on the 1st, nudge before / on the due day, flag late. Each step once a month.
+  try {
+    const r = await rentTick();
+    if (r?.length) out.rent = r;
+  } catch (e) {
+    console.error("rent tick", e);
   }
   return Response.json(out);
 }

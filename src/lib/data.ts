@@ -3,6 +3,7 @@ import { cache } from "react";
 import { db } from "./db";
 import type { Member } from "./roles";
 import type { Application, Unit } from "./housing";
+import type { Entry } from "./rent";
 import {
   addDaysISO,
   badgesFor,
@@ -43,11 +44,16 @@ export type Settings = {
   residency_end: string;
   driveway_spots: number;
   last_residency_ping: string | null;
+  rent_due_day: number;
+  rent_grace_days: number;
+  late_fee: number;
+  rent_auto: boolean;
+  rent_instructions: string | null;
 };
 export const getSettings = cache(async () => {
   const { data } = await db().from("house_settings").select("*").eq("id", 1).maybeSingle();
   setHouseTimeZone(data?.timezone);
-  return data as Settings | null;
+  return data ? ({ ...data, late_fee: Number(data.late_fee ?? 0) } as Settings) : null;
 });
 
 export const getResidents = cache(async (): Promise<Resident[]> => {
@@ -226,7 +232,7 @@ export type { Application };
 
 export const getUnits = cache(async (): Promise<Unit[]> => {
   const { data } = await db().from("units").select("*").order("sort").order("name");
-  return (data ?? []) as Unit[];
+  return ((data ?? []) as Unit[]).map((u) => ({ ...u, price_month: Number(u.price_month), deposit: u.deposit == null ? null : Number(u.deposit) }));
 });
 
 export type Applicant = {
@@ -252,4 +258,42 @@ export async function getApplicants(): Promise<Applicant[]> {
     .eq("status", "pending")
     .order("applied_at");
   return ((data ?? []) as Applicant[]).map((a) => ({ ...a, weekly_commitment_hours: Number(a.weekly_commitment_hours) }));
+}
+
+// ---------- Rent ----------
+export type RentPerson = { id: string; name: string; handle: string; avatar_style: string; avatar_seed: string; avatar_bg: string; unit_id: string | null; room: string | null; active: boolean; rent_override: number | null; move_in: string | null; move_out: string | null };
+
+const num2 = (e: Entry) => ({ ...e, amount: Number(e.amount) });
+
+/** One person's ledger, newest first. */
+export async function getLedger(residentId: string): Promise<Entry[]> {
+  const { data, error } = await db().from("ledger").select("*").eq("resident_id", residentId).order("on_date", { ascending: false }).order("created_at", { ascending: false });
+  if (error) throw error;
+  return ((data ?? []) as Entry[]).map(num2);
+}
+
+/** Everyone's ledger + who pays rent — only for people who can track money. */
+export async function getRentBook() {
+  const sb = db();
+  const [l, p] = await Promise.all([
+    sb.from("ledger").select("*").order("on_date", { ascending: false }).order("created_at", { ascending: false }),
+    sb.from("residents").select("id,name,handle,avatar_style,avatar_seed,avatar_bg,unit_id,room,active,rent_override,move_in,move_out").eq("status", "member").order("name"),
+  ]);
+  if (l.error) throw l.error;
+  if (p.error) throw p.error;
+  return {
+    entries: ((l.data ?? []) as Entry[]).map(num2),
+    people: ((p.data ?? []) as RentPerson[]).map((r) => ({ ...r, rent_override: r.rent_override == null ? null : Number(r.rent_override) })),
+  };
+}
+
+export async function getRentPerson(id: string): Promise<RentPerson | null> {
+  const { data } = await db().from("residents").select("id,name,handle,avatar_style,avatar_seed,avatar_bg,unit_id,room,active,rent_override,move_in,move_out").eq("id", id).maybeSingle();
+  return data ? ({ ...data, rent_override: data.rent_override == null ? null : Number(data.rent_override) } as RentPerson) : null;
+}
+
+/** Payments residents reported that no host has confirmed yet. */
+export async function getPendingRentCount() {
+  const { count } = await db().from("ledger").select("id", { count: "exact", head: true }).eq("status", "pending");
+  return count ?? 0;
 }

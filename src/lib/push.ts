@@ -13,6 +13,7 @@ export const TOPICS = [
   { id: "chat", label: "Someone @mentions me or writes on my quest", emoji: "💬" },
   { id: "house", label: "Residency night, and when someone asks me to move my car", emoji: "🎨" },
   { id: "join", label: "Hosts: someone asks to move in or asks for mediation", emoji: "🚪" },
+  { id: "rent", label: "Rent reminders, and payments confirmed", emoji: "💸" },
 ] as const;
 export type Topic = (typeof TOPICS)[number]["id"];
 export type PushMessage = { title: string; body: string; url: string; tag?: string };

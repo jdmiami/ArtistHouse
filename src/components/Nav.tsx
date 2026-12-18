@@ -3,7 +3,7 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { haptic } from "@/lib/native";
-import { Home, Swords, FolderKanban, Users, Clock, ScrollText, Sparkles, Gift, MessageCircle, BedDouble, Palette } from "lucide-react";
+import { Home, Swords, FolderKanban, Users, Clock, ScrollText, Sparkles, Gift, MessageCircle, BedDouble, Palette, Wallet } from "lucide-react";
 
 const LINKS = [
   { href: "/", label: "Hub", icon: Home },
@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/residents", label: "Residents", icon: Users },
   { href: "/residency", label: "Residency", icon: Palette },
   { href: "/housing", label: "Housing", icon: BedDouble },
+  { href: "/rent", label: "Rent", icon: Wallet },
   { href: "/how", label: "Commandments", icon: ScrollText },
 ];
 
@@ -24,7 +25,7 @@ function useActive() {
 }
 
 /** Tab order → slide direction, like a native tab bar. Off a tab page (a quest, a profile) the page just fades in. */
-const ORDER = ["/", "/quests", "/projects", "/exchange", "/chat", "/perks", "/residents", "/residency", "/housing", "/how"];
+const ORDER = ["/", "/quests", "/projects", "/exchange", "/chat", "/perks", "/residents", "/residency", "/housing", "/rent", "/how"];
 const orderOf = (path: string) => (path === "/" ? 0 : ORDER.findIndex((h, i) => i > 0 && (path === h || path.startsWith(h + "/"))));
 function useSlide() {
   const path = usePathname();
