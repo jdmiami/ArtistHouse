@@ -34,6 +34,8 @@ export function SetupForm() {
         <input type="checkbox" name="seed" defaultChecked className="h-4 w-4 accent-[var(--lime)]" />
         <span>Add 10 starter quests (trash, kitchen, bathrooms, garden, gutters…)</span>
       </label>
+      {/* The house clock: "today", "late" and the week follow the founder's time zone. */}
+      <input type="hidden" name="timezone" ref={(el) => { if (el) el.value = Intl.DateTimeFormat().resolvedOptions().timeZone; }} />
       <FormMessage state={state} />
       <SubmitButton pending={pending} className="btn btn-primary w-full" pendingText="Building the house…">Found the house ✨</SubmitButton>
     </form>

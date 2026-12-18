@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { requireMe } from "@/lib/session";
 import { getHouse, getSettings, profileOf } from "@/lib/data";
+import { HouseClock } from "@/components/HouseClock";
+import { InstallSheet } from "@/components/Install";
 import { Avatar } from "@/components/Avatar";
 import { Nav, NavMobile } from "@/components/Nav";
 import { XPBar } from "@/components/Bars";
@@ -29,10 +31,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { level, stats, badges } = profileOf(h, me);
   const searchIndex = buildSearchIndex(h, me.handle);
   return (
-    <div className="mx-auto flex min-h-dvh max-w-7xl gap-6 px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(.75rem,env(safe-area-inset-top))] sm:px-5 md:pb-10 md:pt-4">
+    <div className="app-shell mx-auto flex min-h-dvh max-w-7xl gap-6 pl-[max(.75rem,env(safe-area-inset-left))] pr-[max(.75rem,env(safe-area-inset-right))] pb-[calc(7rem+env(safe-area-inset-bottom))] short:pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-[max(.75rem,env(safe-area-inset-top))] sm:pl-[max(1.25rem,env(safe-area-inset-left))] sm:pr-[max(1.25rem,env(safe-area-inset-right))] md:pb-10 md:pt-4">
+      <HouseClock tz={settings?.timezone} />
       {/* Solid strip under the iOS status bar when installed to the home screen. */}
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[env(safe-area-inset-top)] bg-[var(--statusbar)] md:hidden" />
-      <aside className="sticky top-4 hidden h-[calc(100dvh-2rem)] w-60 shrink-0 flex-col gap-5 md:flex">
+      <aside className="no-scrollbar sticky top-4 hidden h-[calc(100dvh-2rem)] w-60 shrink-0 flex-col gap-5 overflow-y-auto overscroll-contain md:flex short:top-2 short:h-[calc(100dvh-1rem)] short:gap-3">
         <Link href="/" className="block px-2">
           <p className="pixel text-[10px] uppercase leading-tight text-pink">Make Artist House<br />Great Again</p>
           <p className="mt-1 truncate text-lg font-bold">{settings?.house_name}</p>
@@ -51,8 +54,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <ThemePicker compact />
           <SignOut />
           <p className="mt-3 flex gap-3 px-3 text-[11px] text-muted">
-            <Link href="/support" className="hover:text-text">Support</Link>
-            <Link href="/privacy" className="hover:text-text">Privacy</Link>
+            <Link href="/support" className="tap-link hover:text-text">Support</Link>
+            <Link href="/privacy" className="tap-link hover:text-text">Privacy</Link>
           </p>
         </div>
       </aside>
@@ -70,6 +73,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <MobileMenu handle={me.handle} />
         </header>
         <WorkTimer timer={timer} />
+        <InstallSheet />
         {children}
       </div>
       <NavMobile chatUnread={chatUnread} />

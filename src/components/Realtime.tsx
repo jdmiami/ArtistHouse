@@ -14,8 +14,15 @@ export function Realtime() {
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    // A refresh while the page is still hydrating swaps the tree under React (hydration error, lost input).
+    // PWAs fire "focus" on open/resume, so wait until the page has loaded and settled.
+    let settled = false;
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    const arm = () => (settle = setTimeout(() => (settled = true), 1500));
+    if (document.readyState === "complete") arm();
+    else window.addEventListener("load", arm, { once: true });
     const refresh = () => {
-      if (Date.now() - last.current < 800) return;
+      if (!settled || Date.now() - last.current < 800) return;
       last.current = Date.now();
       router.refresh();
     };
@@ -31,6 +38,8 @@ export function Realtime() {
     return () => {
       cleanup();
       clearInterval(poll);
+      clearTimeout(settle);
+      window.removeEventListener("load", arm);
       window.removeEventListener("focus", onFocus);
     };
   }, [router]);

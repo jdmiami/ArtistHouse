@@ -263,20 +263,21 @@ export function ChatThread({
       {newBelow && (
         <button
           onClick={() => toBottom()}
-          className={`btn btn-primary btn-sm z-30 shadow-lg ${full ? "fixed bottom-[calc(max(.6rem,env(safe-area-inset-bottom))+9.5rem)] left-1/2 -translate-x-1/2 md:bottom-28" : "sticky bottom-2 mx-auto mt-2 flex"}`}
+          className={`btn btn-primary btn-sm z-30 shadow-lg ${full ? "chat-jump kb-lift fixed bottom-[calc(max(.6rem,env(safe-area-inset-bottom))+9.5rem)] left-1/2 -translate-x-1/2 md:bottom-28" : "sticky bottom-2 mx-auto mt-2 flex"}`}
         >
           <ArrowDown size={14} /> New messages
         </button>
       )}
 
       <form
+        data-kb-composer={full ? "" : undefined}
         onSubmit={(e) => {
           e.preventDefault();
           send();
         }}
         className={
           full
-            ? "fixed inset-x-3 bottom-[calc(max(.6rem,env(safe-area-inset-bottom))+4.9rem)] z-30 md:sticky md:inset-x-auto md:bottom-4 md:mt-4"
+            ? "chat-composer kb-lift fixed bottom-[calc(max(.6rem,env(safe-area-inset-bottom))+4.9rem)] left-[max(.75rem,env(safe-area-inset-left))] right-[max(.75rem,env(safe-area-inset-right))] z-30 mx-auto max-w-lg short:bottom-[calc(max(.4rem,env(safe-area-inset-bottom))+3.4rem)] md:sticky md:inset-x-auto md:bottom-4 md:mt-4"
             : "mt-3"
         }
       >

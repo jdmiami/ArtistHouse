@@ -50,7 +50,8 @@ export type WidgetSnapshot = {
 };
 
 export async function widgetSnapshot(me: Pick<Resident, "id" | "name" | "weekly_commitment_hours">): Promise<WidgetSnapshot> {
-  const [h, settings] = await Promise.all([getHouse(), getSettings()]);
+  const settings = await getSettings(); // first: it sets the house clock the snapshot uses
+  const h = await getHouse();
   const open = h.quests.filter((q) => q.status !== "done");
   const byDue = (a: { due_date: string | null }, b: { due_date: string | null }) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999");
   const mine = open.filter((q) => q.assignee_id === me.id).sort(byDue);

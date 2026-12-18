@@ -103,8 +103,8 @@ export function BiometricOffer({ handle }: { handle: string }) {
     });
 
   return (
-    <div className="animate-fade fixed inset-0 z-[55] flex items-end justify-center bg-black/60 backdrop-blur-sm md:items-center" role="dialog" aria-label={`Use ${name}`}>
-      <div className="card animate-sheet w-full max-w-md rounded-b-none bg-panel p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center md:rounded-b-[18px]">
+    <div className="animate-fade vv-fit fixed inset-0 z-[55] flex items-end justify-center bg-black/60 backdrop-blur-sm md:items-center" role="dialog" aria-label={`Use ${name}`}>
+      <div className="card animate-sheet sheet-max w-full max-w-md overflow-y-auto rounded-b-none bg-panel p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center md:rounded-b-[18px]">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-lime/15 text-lime"><Icon name={name} size={32} /></div>
         <h2 className="mt-4 text-lg font-bold">Use {name} next time?</h2>
         <p className="mt-2 text-sm text-muted">Skip the PIN on this phone. Your PIN still works, and you can turn this off on your profile.</p>

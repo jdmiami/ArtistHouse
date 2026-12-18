@@ -191,11 +191,11 @@ export function Oracle({ index = [] }: { index?: SearchItem[] }) {
       </button>
 
       {open && (
-        <div className="animate-fade fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm md:items-start md:p-4 md:pt-[12vh]" onClick={() => setOpen(false)}>
+        <div className="animate-fade vv-fit fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm md:items-start md:p-4 md:pt-[12vh]" onClick={() => setOpen(false)}>
           <div
             role="dialog"
             aria-label="House Oracle"
-            className="card animate-sheet flex h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-b-none bg-panel md:h-auto md:max-h-[85dvh] md:rounded-b-[18px]"
+            className="card animate-sheet sheet-tall flex w-full max-w-2xl flex-col overflow-hidden rounded-b-none bg-panel md:h-auto md:max-h-[85dvh] md:rounded-b-[18px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-text/20 md:hidden" aria-hidden />

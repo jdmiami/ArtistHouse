@@ -8,7 +8,9 @@ const KEY = "ah-theme";
 const BG = { light: "#f6f4fb", dark: "#0b0a12" };
 
 /** Runs before first paint (inlined in <head>) so there is never a flash of the wrong theme. */
-export const THEME_BOOT = `try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(/ArtistHouseApp/.test(navigator.userAgent))document.documentElement.classList.add("native")}catch(e){}`;
+export const THEME_BOOT = `try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(/ArtistHouseApp/.test(navigator.userAgent))document.documentElement.classList.add("native");if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("pwa")}catch(e){}`
+  // Android/Chromium offers "install" once, early on load: keep the event so the Install button can use it later.
+  + `;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event("ah-installable"))});`;
 
 const effective = (p: ThemePref): "light" | "dark" =>
   p === "system" ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : p;

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Short screens: a phone held sideways. Chrome shrinks to the essentials there. */
+@custom-variant short (@media (max-height: 500px));
 
 :root {
   --ink: #0b0a12;
@@ -192,7 +194,8 @@ body::before {
     a.chip, button.chip { min-height: 40px; padding: .45rem .8rem; }
     summary { padding-block: .6rem; }
   }
-  @media (min-width: 768px) { .input { font-size: .95rem; padding: .6rem .8rem; } }
+  /* Smaller fields only with a mouse: on any touch screen (iPad, phone landscape) under 16px makes iOS zoom in. */
+  @media (min-width: 768px) and (pointer: fine) { .input { font-size: .95rem; padding: .6rem .8rem; } }
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .snap-x-row { scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
@@ -224,6 +227,13 @@ body::before {
 ::view-transition-new(.page-in) { animation: 280ms cubic-bezier(.2,.9,.3,1) 40ms both vt-in; }
 @keyframes vt-out { to { opacity: 0; transform: translateY(-6px) scale(.99); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(16px); } }
+/* Tab switches: the old page slides a little away, the new one slides in from the side you tapped toward. */
+::view-transition-old(.tab-forward) { animation: 160ms ease-in both vt-slide-out; --vt-x: -40px; }
+::view-transition-new(.tab-forward) { animation: 300ms cubic-bezier(.2,.9,.3,1) 30ms both vt-slide-in; --vt-x: 56px; }
+::view-transition-old(.tab-back) { animation: 160ms ease-in both vt-slide-out; --vt-x: 40px; }
+::view-transition-new(.tab-back) { animation: 300ms cubic-bezier(.2,.9,.3,1) 30ms both vt-slide-in; --vt-x: -56px; }
+@keyframes vt-slide-out { to { opacity: 0; transform: translateX(var(--vt-x)); } }
+@keyframes vt-slide-in { from { opacity: 0; transform: translateX(var(--vt-x)); } }
 
 /* Level-up moment */
 @keyframes levelup-pop { 0% { transform: scale(.4); opacity: 0 } 60% { transform: scale(1.06); opacity: 1 } 100% { transform: scale(1) } }
@@ -263,3 +273,25 @@ body::before {
 .nav-pending.is-pending { animation: nav-pending 900ms ease-in-out 120ms infinite; }
 @keyframes nav-pending { 0% { opacity: 1; transform: scaleX(0); } 60% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .nav-pending.is-pending { animation: none; opacity: 1; transform: scaleX(1); } }
+
+/* ---------- Keyboard-aware layout (components/Keyboard.tsx sets the variables) ----------
+   Unlayered on purpose so they win over utility classes like inset-0. */
+.vv-fit { top: var(--vv-top, 0px); bottom: auto; height: var(--vvh, 100dvh); }
+.kb-lift { transform: translateY(calc(-1 * var(--kb, 0px))); }
+/* Sheets never grow taller than what's visible above the keyboard (and below the notch). */
+.sheet-max { max-height: calc(min(92dvh, var(--vvh, 100dvh)) - env(safe-area-inset-top)); }
+.sheet-tall { height: calc(min(88dvh, var(--vvh, 100dvh)) - env(safe-area-inset-top)); }
+@media (min-width: 768px) { .sheet-tall { height: auto; max-height: min(85dvh, var(--vvh, 100dvh)); } }
+html.kb-open .kb-hide { display: none !important; }
+/* While typing, the dock is gone: the chat composer sits right on the keyboard. */
+html.kb-open .chat-composer { bottom: .5rem; }
+html.kb-open .chat-jump { bottom: 5.5rem; }
+html.kb-open .app-shell { padding-bottom: 1rem; }
+/* Already installed (home-screen app or native shell): no "Install" entry. */
+html.pwa .install-only, html.native .install-only { display: none !important; }
+/* Touch screens: no field may be under 16px, or iOS zooms the whole page in when you tap it. */
+@media (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea, select { font-size: max(16px, 1em) !important; }
+}
+/* Comfortable taps for small footer links. */
+.tap-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .35rem; }

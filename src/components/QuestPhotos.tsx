@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
 import { Camera, Trash2, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { addQuestPhoto, deleteQuestPhoto } from "@/app/actions";
 import { haptic } from "@/lib/native";
 import type { QuestPhoto } from "@/lib/game";
@@ -87,13 +88,14 @@ export function QuestPhotos({ questId, photos, meId, canModerate, authorName }: 
       {!busy && msg && (msg.error || msg.ok) && <p role="status" className={`mt-2 text-sm ${msg.error ? "text-red" : "text-lime"}`}>{msg.error ?? msg.ok}</p>}
       {!photos.length && !busy && <p className="mt-2 text-xs text-muted">Snap a before and after — it helps whoever verifies, and it&apos;s satisfying.</p>}
 
-      {view && (
-        <div role="dialog" aria-label="Photo" className="fixed inset-0 z-[60] grid place-items-center bg-black/90 p-3" onClick={() => setView(null)}>
+      {view && createPortal(
+        <div role="dialog" aria-label="Photo" className="vv-fit fixed inset-0 z-[60] grid place-items-center bg-black/90 p-3 pl-[max(.75rem,env(safe-area-inset-left))] pr-[max(.75rem,env(safe-area-inset-right))]" onClick={() => setView(null)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/api/photo/${view.id}`} alt={`${view.kind} photo`} className="max-h-[85dvh] max-w-full rounded-xl object-contain" />
           <p className="mt-2 text-center text-xs text-muted">{view.kind} · {view.author_id ? authorName[view.author_id] ?? "" : ""}</p>
           <button type="button" className="safe-top absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-white/10" aria-label="Close"><X size={20} /></button>
-        </div>
+        </div>,
+        document.body,
       )}
     </section>
   );

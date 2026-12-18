@@ -241,15 +241,37 @@ export function badgesFor(s: Stats, commitmentHours: number): Badge[] {
 }
 
 // ---------- Dates ----------
-export const todayISO = () => new Date().toISOString().slice(0, 10);
+// The house clock. "Today", "late" and week boundaries follow the house's time zone,
+// so a quest due today isn't "late" at 8pm in the Americas. One house per deployment,
+// so a module-level value is safe: the server sets it from house_settings, the client from the layout.
+let HOUSE_TZ = "UTC";
+export const isTimeZone = (tz: unknown): tz is string => {
+  if (typeof tz !== "string" || !tz || tz.length > 64) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+};
+export const setHouseTimeZone = (tz: unknown) => {
+  if (isTimeZone(tz)) HOUSE_TZ = tz;
+};
+export const houseTimeZone = () => HOUSE_TZ;
+export const todayISO = (now = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: HOUSE_TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 
-export function weekStart(d = new Date()) {
+/** Hour of day (0–23) on the house clock. */
+export const houseHour = (now = new Date()) =>
+  Number(new Intl.DateTimeFormat("en-US", { timeZone: HOUSE_TZ, hour: "numeric", hourCycle: "h23" }).format(now));
+
+export function weekStart(d = new Date(todayISO() + "T00:00:00Z")) {
   const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
   const day = (x.getUTCDay() + 6) % 7; // Monday = 0
   x.setUTCDate(x.getUTCDate() - day);
   return x;
 }
-export const weekStartISO = (d = new Date()) => weekStart(d).toISOString().slice(0, 10);
+export const weekStartISO = (d?: Date) => weekStart(d).toISOString().slice(0, 10);
 
 export function addDaysISO(iso: string, days: number) {
   const d = new Date(iso + "T00:00:00Z");

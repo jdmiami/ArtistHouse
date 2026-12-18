@@ -50,7 +50,7 @@ export function AvatarPicker({ initial }: { initial?: { style: string; seed: str
                 key={c}
                 onClick={() => setBg(c)}
                 aria-label={`Background #${c}`}
-                className={`h-7 w-7 rounded-full transition ${bg === c ? "ring-2 ring-text ring-offset-2 ring-offset-[var(--ink)]" : ""}`}
+                className={`h-9 w-9 rounded-full transition ${bg === c ? "ring-2 ring-text ring-offset-2 ring-offset-[var(--ink)]" : ""}`}
                 style={{ background: `#${c}` }}
               />
             ))}

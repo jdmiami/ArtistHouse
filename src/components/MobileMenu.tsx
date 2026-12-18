@@ -1,13 +1,14 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ChevronRight, ShieldCheck, LifeBuoy, Trash2, Gift, Map, ScanLine, QrCode, Users } from "lucide-react";
+import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ChevronRight, ShieldCheck, LifeBuoy, Trash2, Gift, Map, ScanLine, QrCode, Users, Smartphone } from "lucide-react";
 import { isNativeApp } from "@/lib/native";
 import { SignOut } from "./SignOut";
 import { Modal } from "./NewQuest";
 import { openOracle } from "./Nav";
 import { openTour } from "./Tour";
 import { ThemePicker } from "./Theme";
+import { openInstall } from "./Install";
 
 /** Everything that doesn't fit in the dock, one tap from the header. */
 export function MobileMenu({ handle }: { handle: string }) {
@@ -42,6 +43,9 @@ export function MobileMenu({ handle }: { handle: string }) {
           </button>
           <button onClick={() => { close(); openTour(); }} className={`${row} w-full`}>
             <Map size={20} className="text-muted" /> <span className="flex-1 text-left">Show the tour</span>
+          </button>
+          <button onClick={() => { close(); openInstall(); }} className={`${row} install-only w-full`}>
+            <Smartphone size={20} className="text-lime" /> <span className="flex-1 text-left">Install the app</span>
           </button>
           <a href="/api/export" className={row}>
             <Download size={20} className="text-muted" /> <span className="flex-1">Export all hours (CSV)</span>

@@ -43,7 +43,7 @@ export default async function HowPage() {
           {can(me, "pages") && settings && (
             <details className="mt-4 rounded-xl border border-line p-3">
               <summary className="cursor-pointer text-sm font-semibold text-lime">📝 Edit the house page</summary>
-              <div className="mt-3"><HousePageForm name={settings.house_name} welcome={settings.welcome} rules={settings.rules} /></div>
+              <div className="mt-3"><HousePageForm name={settings.house_name} welcome={settings.welcome} rules={settings.rules} timezone={settings.timezone ?? "UTC"} zones={Intl.supportedValuesOf("timeZone").includes(settings.timezone ?? "UTC") ? Intl.supportedValuesOf("timeZone") : [settings.timezone ?? "UTC", ...Intl.supportedValuesOf("timeZone")]} /></div>
             </details>
           )}
         </section>

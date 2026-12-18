@@ -19,6 +19,7 @@ import {
   AVATAR_BGS,
   AVATAR_STYLES,
   CATEGORIES,
+  isTimeZone,
   PRIORITIES,
   RECURRENCES,
   slugify,
@@ -90,7 +91,7 @@ export async function setupHouse(_: FormState, f: FormData): Promise<FormState> 
   if (invite.length < 4) return { error: "Invite code needs at least 4 characters." };
   if (!validPin(pin)) return { error: "PIN must be 4–8 digits." };
   const sb = db();
-  const { error: e1 } = await sb.from("house_settings").insert({ id: 1, house_name: houseName, invite_code: invite });
+  const { error: e1 } = await sb.from("house_settings").insert({ id: 1, house_name: houseName, invite_code: invite, timezone: isTimeZone(str(f, "timezone", 64)) ? str(f, "timezone", 64) : "UTC" });
   if (e1) return { error: e1.message };
   const { data: me, error } = await sb
     .from("residents")
@@ -522,7 +523,12 @@ export async function updateHousePage(_: FormState, f: FormData): Promise<FormSt
   if (!can(me, "pages")) return { error: "Only the page manager (or an admin) can edit the house page." };
   await db()
     .from("house_settings")
-    .update({ house_name: str(f, "house_name", 80) || "Artist House", welcome: str(f, "welcome", 600) || null, rules: str(f, "rules", 6000) || null })
+    .update({
+      house_name: str(f, "house_name", 80) || "Artist House",
+      welcome: str(f, "welcome", 600) || null,
+      rules: str(f, "rules", 6000) || null,
+      ...(isTimeZone(str(f, "timezone", 64)) ? { timezone: str(f, "timezone", 64) } : {}),
+    })
     .eq("id", 1);
   await logActivity(me.id, "page", `${me.name} updated the house page 📝`, "/how");
   await changed();

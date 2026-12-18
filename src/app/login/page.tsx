@@ -24,11 +24,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <BiometricLogin houseName={s.house_name} next={next} />
       <LoginForm residents={residents} next={next} />
       <p className="mt-8 text-center text-sm text-muted">
-        New here? <Link href="/join" className="text-lime underline-offset-4 hover:underline">Join the house</Link>
+        New here? <Link href="/join" className="tap-link font-semibold text-lime underline-offset-4 hover:underline">Join the house</Link>
       </p>
       <p className="mt-6 flex justify-center gap-4 text-xs text-muted">
-        <Link href="/support">Support</Link>
-        <Link href="/privacy">Privacy</Link>
+        <Link href="/support" className="tap-link">Support</Link>
+        <Link href="/privacy" className="tap-link">Privacy</Link>
       </p>
     </AuthShell>
   );

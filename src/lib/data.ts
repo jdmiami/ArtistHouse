@@ -8,6 +8,7 @@ import {
   isOverdue,
   levelFor,
   questXp,
+  setHouseTimeZone,
   weekStartISO,
   XP_PER_HOUR,
   XP_PER_KUDOS,
@@ -26,9 +27,10 @@ import {
 const RESIDENT_COLS =
   "id,name,handle,role,avatar_style,avatar_seed,avatar_bg,bio,practice,room,weekly_commitment_hours,active,created_at,titles";
 
-export type Settings = { house_name: string; invite_code: string; welcome: string | null; rules: string | null; invite_version?: number };
+export type Settings = { house_name: string; invite_code: string; welcome: string | null; rules: string | null; invite_version?: number; timezone?: string };
 export const getSettings = cache(async () => {
   const { data } = await db().from("house_settings").select("*").eq("id", 1).maybeSingle();
+  setHouseTimeZone(data?.timezone);
   return data as Settings | null;
 });
 
@@ -40,6 +42,7 @@ export const getResidents = cache(async (): Promise<Resident[]> => {
 
 /** One snapshot of the whole house. Small houses → simple, consistent, cheap. */
 export const getHouse = cache(async () => {
+  await getSettings(); // sets the house clock before any week/overdue maths below
   const sb = db();
   const [residents, quests, projects, logs, kudos, members, perks, votes, photos] = await Promise.all([
     getResidents(),

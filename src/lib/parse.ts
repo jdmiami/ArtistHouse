@@ -14,14 +14,13 @@ export function parseDate(s: string): string | undefined {
   if (inDays) return addDaysISO(todayISO(), Number(inDays[1]));
   const d = DAYS.findIndex((x) => t === x || t === x.slice(0, 3) || t === `next ${x}`);
   if (d >= 0) {
-    const now = new Date();
-    let diff = (d - now.getUTCDay() + 7) % 7;
+    let diff = (d - new Date(todayISO() + "T00:00:00Z").getUTCDay() + 7) % 7;
     if (diff === 0) diff = 7;
     return addDaysISO(todayISO(), diff);
   }
   const md = t.match(/^(\d{1,2})\/(\d{1,2})$/);
   if (md) {
-    const y = new Date().getUTCFullYear();
+    const y = todayISO().slice(0, 4);
     return `${y}-${md[1].padStart(2, "0")}-${md[2].padStart(2, "0")}`;
   }
   return undefined;

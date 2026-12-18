@@ -5,6 +5,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { cache } from "react";
 import { db } from "./db";
 import type { Resident } from "./game";
+import { getSettings } from "./data";
 
 export const SESSION_COOKIE = "ah_session";
 const MAX_AGE = 60 * 60 * 24 * 60; // 60 days
@@ -41,11 +42,15 @@ export const getMe = cache(async (): Promise<Resident | null> => {
     const { payload } = await jwtVerify(token, key());
     // Scoped tokens (e.g. the read-only home screen widget token) are never a login.
     if (!payload.sub || payload.scope) return null;
-    const { data } = await db()
-      .from("residents")
-      .select("id,name,handle,role,avatar_style,avatar_seed,avatar_bg,bio,practice,room,weekly_commitment_hours,active,created_at,titles,notify,chat_seen_at")
-      .eq("id", payload.sub)
-      .maybeSingle();
+    // Settings load alongside (cached per request): they set the house clock for everything after.
+    const [{ data }] = await Promise.all([
+      db()
+        .from("residents")
+        .select("id,name,handle,role,avatar_style,avatar_seed,avatar_bg,bio,practice,room,weekly_commitment_hours,active,created_at,titles,notify,chat_seen_at")
+        .eq("id", payload.sub)
+        .maybeSingle(),
+      getSettings(),
+    ]);
     if (!data || !data.active) return null;
     return { ...data, titles: data.titles ?? [], weekly_commitment_hours: Number(data.weekly_commitment_hours) } as Resident;
   } catch {

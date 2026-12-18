@@ -5,7 +5,7 @@ import { getHouse } from "@/lib/data";
 import { CommandSchema, executeCommands, type Command } from "@/lib/commands";
 import { HELP_TEXT, parseCommand } from "@/lib/parse";
 import { broadcastChange } from "@/lib/db";
-import { CATEGORIES, isOverdue, PRIORITIES, RECURRENCES, todayISO, ZONES } from "@/lib/game";
+import { CATEGORIES, houseTimeZone, isOverdue, PRIORITIES, RECURRENCES, todayISO, ZONES } from "@/lib/game";
 import { revalidatePath } from "next/cache";
 import { AI_MODEL, aiAvailable, aiDownReason, markAiDown } from "@/lib/ai";
 
@@ -16,7 +16,7 @@ async function askModel(text: string, me: { name: string; handle: string }): Pro
   const open = h.quests.filter((q) => q.status !== "done").slice(0, 80);
   const name = (id: string | null) => h.residents.find((r) => r.id === id)?.name ?? "unassigned";
   const context = [
-    `Today: ${todayISO()} (${new Date().toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })})`,
+    `Today: ${todayISO()} (${new Date().toLocaleDateString("en-US", { weekday: "long", timeZone: houseTimeZone() })})`,
     `Current user: ${me.name} (@${me.handle})`,
     `Residents: ${h.active.map((r) => `${r.name} (@${r.handle}, ${(h.stats.get(r.id)!.minutesThisWeek / 60).toFixed(1)}/${r.weekly_commitment_hours}h this week, ${h.stats.get(r.id)!.openAssigned} open)`).join("; ")}`,
     `Projects: ${h.projects.map((p) => `${p.title} [${p.status}]`).join("; ") || "none"}`,

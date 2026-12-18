@@ -3,7 +3,8 @@ import { Flame, Swords, Trophy, Sparkles } from "lucide-react";
 import { requireMe } from "@/lib/session";
 import { getActivity, getHouse, getSettings, houseHealth, profileOf, suggestAssignee } from "@/lib/data";
 import { rankPerks, upgradeDues } from "@/lib/perks";
-import { fmtHours, isOverdue, questXp } from "@/lib/game";
+import { InstallCard } from "@/components/Install";
+import { fmtHours, houseHour, isOverdue, questXp } from "@/lib/game";
 import { HouseMap } from "@/components/HouseMap";
 import { QuestCard } from "@/components/QuestCard";
 import { ActivityFeed } from "@/components/ActivityFeed";
@@ -17,7 +18,7 @@ export default async function Hub() {
   const [h, activity, settings] = await Promise.all([getHouse(), getActivity(25), getSettings()]);
   const { stats, level } = profileOf(h, me);
   const health = houseHealth(h);
-  const hour = new Date().getUTCHours();
+  const hour = houseHour();
   const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const byId = (id: string | null) => h.residents.find((r) => r.id === id);
   const proj = (id: string | null) => h.projects.find((p) => p.id === id);
@@ -45,6 +46,7 @@ export default async function Hub() {
   // Phones read top-down, so the order is "what's on me" first; desktop keeps the dashboard grid.
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:items-start lg:gap-6">
+      <InstallCard />
       {/* Hero */}
       <section className="card relative order-1 overflow-hidden p-4 sm:p-6 lg:order-none lg:col-span-3">
         <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-pink/20 blur-3xl" />

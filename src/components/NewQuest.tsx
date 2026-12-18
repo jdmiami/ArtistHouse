@@ -1,6 +1,7 @@
 "use client";
 import { useKeepForm } from "@/components/useKeepForm";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Plus, X } from "lucide-react";
 import { createQuest, updateQuest } from "@/app/actions";
 import { CATEGORIES, PRIORITIES, RECURRENCES, ZONES, type Project, type Quest, type Resident } from "@/lib/game";
@@ -105,13 +106,14 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
       window.removeEventListener("keydown", k);
     };
   }, [open, onClose]);
-  if (!open) return null;
-  return (
-    <div className="animate-fade fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm md:items-center md:p-4" onClick={onClose}>
+  if (!open || typeof document === "undefined") return null;
+  // Portal to <body> so no parent stacking context (transforms, animations) can paint over the sheet.
+  return createPortal(
+    <div className="animate-fade vv-fit fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm md:items-center md:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-label={title}
-        className="card animate-sheet max-h-[92dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-b-none bg-panel px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:rounded-b-[18px] md:pt-5"
+        className="card animate-sheet sheet-max w-full max-w-xl overflow-y-auto overscroll-contain rounded-b-none bg-panel px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:rounded-b-[18px] md:pt-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-text/20 md:hidden" aria-hidden />
@@ -121,7 +123,8 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

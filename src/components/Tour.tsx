@@ -92,8 +92,8 @@ export function Tour({ handle, houseName, welcome }: { handle: string; houseName
   const last = i === SLIDES.length - 1;
 
   return (
-    <div className="animate-fade fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm md:items-center md:p-4">
-      <div role="dialog" aria-modal="true" aria-label="Welcome tour" className="card animate-sheet relative w-full max-w-md overflow-hidden rounded-b-none bg-panel pb-[max(1rem,env(safe-area-inset-bottom))] md:rounded-b-[18px]">
+    <div className="animate-fade vv-fit fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm md:items-center md:p-4">
+      <div role="dialog" aria-modal="true" aria-label="Welcome tour" className="card animate-sheet sheet-max relative w-full max-w-md overflow-y-auto rounded-b-none bg-panel pb-[max(1rem,env(safe-area-inset-bottom))] md:rounded-b-[18px]">
         <button onClick={close} className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-xl text-muted active:bg-text/5" aria-label="Skip tour">
           <X size={18} />
         </button>

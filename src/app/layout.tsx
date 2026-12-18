@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Silkscreen } from "next/font/google";
 import "./globals.css";
 import { THEME_BOOT, ThemeSync } from "@/components/Theme";
+import { Keyboard } from "@/components/Keyboard";
+import { SPLASHES } from "@/lib/splash";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk" });
 const pixel = Silkscreen({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-pixel" });
@@ -10,7 +12,15 @@ export const metadata: Metadata = {
   title: "Make Artist House Great Again — Work Exchange",
   description: "Quests, projects and work-exchange hours for an artist house. No algorithm. Just the house.",
   applicationName: "Artist House",
-  appleWebApp: { capable: true, title: "Artist House", statusBarStyle: "black-translucent" },
+  appleWebApp: {
+    capable: true,
+    title: "Artist House",
+    statusBarStyle: "black-translucent",
+    // A launch screen for every current iPhone and iPad, so the home-screen app opens like a native one.
+    startupImage: SPLASHES.map(({ url, media }) => ({ url, media })),
+  },
+  // Android/Chromium: also mark the page as an installable app.
+  other: { "mobile-web-app-capable": "yes" },
   formatDetection: { telephone: false },
 };
 
@@ -22,6 +32,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // Chrome, Edge, Samsung Internet and Firefox on Android shrink the page for the keyboard instead of covering it.
+  // iOS ignores this; components/Keyboard.tsx handles it there.
+  interactiveWidget: "resizes-content",
   colorScheme: "dark light",
 };
 
@@ -33,6 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="antialiased">
         <ThemeSync />
+        <Keyboard />
         {children}
       </body>
     </html>

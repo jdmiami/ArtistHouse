@@ -105,11 +105,17 @@ export function HouseSettingsForm({ name, invite }: { name: string; invite: stri
   );
 }
 
-export function HousePageForm({ name, welcome, rules }: { name: string; welcome: string | null; rules: string | null }) {
+export function HousePageForm({ name, welcome, rules, timezone, zones }: { name: string; welcome: string | null; rules: string | null; timezone: string; zones: string[] }) {
   const { state, onSubmit, pending } = useKeepForm(updateHousePage);
   return (
     <form onSubmit={onSubmit} className="space-y-3">
       <div><label className="label" htmlFor="hp-name">House name</label><input id="hp-name" name="house_name" className="input" defaultValue={name} maxLength={80} /></div>
+      <div>
+        <label className="label" htmlFor="hp-tz">House time zone <span className="normal-case tracking-normal text-muted">— when &ldquo;today&rdquo;, &ldquo;late&rdquo; and the week start</span></label>
+        <select id="hp-tz" name="timezone" className="input" defaultValue={timezone}>
+          {zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
+        </select>
+      </div>
       <div>
         <label className="label" htmlFor="hp-welcome">Welcome notice <span className="normal-case tracking-normal text-muted">— pinned on everyone&apos;s hub</span></label>
         <textarea id="hp-welcome" name="welcome" rows={2} maxLength={600} className="input" defaultValue={welcome ?? ""} placeholder="Open studios this Saturday! Kitchen deep clean before Friday." />
