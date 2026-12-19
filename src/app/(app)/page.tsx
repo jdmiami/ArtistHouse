@@ -73,15 +73,14 @@ export default async function Hub() {
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:items-start lg:gap-6">
       <InstallCard />
       {/* Hero */}
-      <section className="card relative order-1 overflow-hidden p-4 sm:p-6 lg:order-none lg:col-span-3">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-pink/20 blur-3xl" />
+      <section className="card tape relative order-1 mt-2 p-4 sm:p-6 lg:order-none lg:col-span-3">
         <div className="flex items-center gap-4 sm:gap-5">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted sm:text-base">{greet},</p>
-            <h1 className="truncate text-2xl font-bold sm:text-4xl">
-              {me.name.split(" ")[0]} <span className="inline-block animate-float">✦</span>
+            <h1 className="riso truncate text-[2rem] sm:text-5xl">
+              {me.name.split(" ")[0]} <span className="inline-block -rotate-12 text-pink">✦</span>
             </h1>
-            <p className="pixel mt-1.5 text-[10px] text-lime glow-lime sm:mt-2 sm:text-xs">LV {level.level} · {level.title.toUpperCase()}</p>
+            <p className="stamp mt-2 text-[10px] text-lime sm:text-xs">LV {level.level} · {level.title.toUpperCase()}</p>
             <div className="mt-2 max-w-sm"><XPBar progress={level.progress} /></div>
             <p className="mt-1 text-[11px] text-muted sm:text-xs">{stats.xp} XP · {level.toNext} to LV {level.level + 1}</p>
           </div>
@@ -189,15 +188,15 @@ export default async function Hub() {
       {/* Boss */}
       <section className="card order-4 flex flex-col p-4 sm:p-5 lg:order-none">
         <div className="flex items-center justify-between">
-          <h2 className="pixel text-sm text-red">Entropy Beast</h2>
-          <span className="pixel text-xs">{bossHp} HP</span>
+          <h2 className="marker text-xl text-red">Entropy Beast</h2>
+          <span className="stamp text-red">{bossHp} HP</span>
         </div>
         <p className="mt-1 text-xs text-muted">Its HP is every urgent or overdue quest. Clear them together to defeat it.</p>
         <div className="mt-3 flex items-center gap-3">
-          <span className={`text-4xl ${bossHp ? "animate-float" : "grayscale"}`}>{bossHp ? "👾" : "💀"}</span>
+          <span className={`sticker h-14 w-14 text-3xl ${bossHp ? "" : "grayscale"}`}>{bossHp ? "👾" : "💀"}</span>
           <div className="flex-1">
-            <div className="h-4 overflow-hidden rounded-md border border-red/40 bg-well">
-              <div className="h-full bg-gradient-to-r from-red to-pink transition-all" style={{ width: `${Math.min(100, bossHp)}%` }} />
+            <div className="h-4 overflow-hidden rounded-[3px] border border-text/70 bg-well">
+              <div className="h-full bg-red transition-all" style={{ width: `${Math.min(100, bossHp)}%` }} />
             </div>
             <p className="mt-1 text-xs text-muted">House health {health.health}% · {health.open} open · {health.overdue} overdue</p>
           </div>

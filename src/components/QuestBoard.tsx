@@ -38,7 +38,7 @@ export function QuestBoard({ quests, residents, projects, meId }: { quests: Ques
             role="tab"
             aria-selected={tab === s.id}
             onClick={() => setTab(s.id)}
-            className={`flex flex-col items-center rounded-xl py-1.5 text-[11px] font-bold transition ${tab === s.id ? "bg-text/10 text-text" : "text-muted"}`}
+            className={`paper-tab flex flex-col items-center py-1.5 text-[11px] font-bold ${tab === s.id ? "text-text" : "text-muted"}`}
           >
             <span className="text-base leading-none">{s.emoji}</span>
             <span className="mt-0.5 truncate">{s.label}</span>

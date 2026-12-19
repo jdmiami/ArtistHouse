@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Silkscreen } from "next/font/google";
+import { Space_Grotesk, Permanent_Marker, Courier_Prime } from "next/font/google";
 import "./globals.css";
 import { THEME_BOOT, ThemeSync } from "@/components/Theme";
 import { Keyboard } from "@/components/Keyboard";
 import { SPLASHES } from "@/lib/splash";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk" });
-const pixel = Silkscreen({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-pixel" });
+const marker = Permanent_Marker({ subsets: ["latin"], weight: "400", variable: "--font-marker" });
+const type = Courier_Prime({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-type" });
 
 export const metadata: Metadata = {
   title: "Make Artist House Great Again — Work Exchange",
@@ -26,8 +27,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f4fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0a12" },
+    { media: "(prefers-color-scheme: light)", color: "#f3ede1" },
+    { media: "(prefers-color-scheme: dark)", color: "#15120f" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -40,7 +41,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${grotesk.variable} ${pixel.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${grotesk.variable} ${marker.variable} ${type.variable}`} suppressHydrationWarning>
       {/* No <head> element in the React tree: React restores its place in <body> after hydrating <head>, and when that
           is interrupted it ends up matching <body> against <head> and throws the page away (React #418). The theme
           script runs first thing in <body> instead, still before anything paints. */}

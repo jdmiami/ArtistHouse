@@ -1,10 +1,10 @@
 export function XPBar({ progress, color = "var(--lime)", height = 10 }: { progress: number; color?: string; height?: number }) {
   const p = Math.max(0, Math.min(1, progress));
   return (
-    <div className="w-full overflow-hidden rounded-full bg-text/8" style={{ height }}>
+    <div className="w-full overflow-hidden rounded-[3px] border border-text/70 bg-well" style={{ height }}>
       <div
-        className="xp-shine h-full rounded-full transition-[width] duration-700"
-        style={{ width: `${Math.max(p * 100, p > 0 ? 3 : 0)}%`, backgroundImage: `linear-gradient(90deg, ${color}, #ffffffcc, ${color})` }}
+        className="h-full transition-[width] duration-300"
+        style={{ width: `${Math.max(p * 100, p > 0 ? 3 : 0)}%`, background: color }}
       />
     </div>
   );
@@ -25,10 +25,10 @@ export function Ring({ value, size = 88, stroke = 9, color = "var(--lime)", chil
           stroke={color}
           strokeWidth={stroke}
           fill="none"
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - v)}
-          style={{ filter: `drop-shadow(0 0 6px ${color})`, transition: "stroke-dashoffset .8s ease" }}
+          style={{ transition: "stroke-dashoffset .3s ease" }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>

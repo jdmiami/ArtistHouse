@@ -4,7 +4,7 @@ import { getHouse, getSettings, profileOf } from "@/lib/data";
 import { HouseClock } from "@/components/HouseClock";
 import { InstallSheet } from "@/components/Install";
 import { Avatar } from "@/components/Avatar";
-import { Nav, NavMobile } from "@/components/Nav";
+import { Nav, NavMobile, OracleSideButton } from "@/components/Nav";
 import { XPBar } from "@/components/Bars";
 import { Oracle } from "@/components/Oracle";
 import { Realtime } from "@/components/Realtime";
@@ -44,7 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <aside className="no-scrollbar sticky top-4 hidden h-[calc(100dvh-2rem)] w-60 shrink-0 flex-col gap-5 overflow-y-auto overscroll-contain md:flex short:top-2 short:h-[calc(100dvh-1rem)] short:gap-3">
         <Link href="/" className="block px-2">
           <p className="pixel text-[10px] uppercase leading-tight text-pink">Make Artist House<br />Great Again</p>
-          <p className="mt-1 truncate text-lg font-bold">{settings?.house_name}</p>
+          <p className="marker mt-1 truncate text-2xl">{settings?.house_name}</p>
         </Link>
         <Link href={`/residents/${me.handle}`} className="card card-hover flex items-center gap-3 p-3">
           <Avatar r={me} size={44} ring />
@@ -56,6 +56,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </Link>
         <Nav chatUnread={chatUnread} />
+        <OracleSideButton />
         <div className="mt-auto space-y-3">
           <ThemePicker compact />
           <SignOut />
@@ -70,11 +71,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <header className="mb-4 flex items-center gap-3 md:hidden">
           <Link href={`/residents/${me.handle}`} className="relative shrink-0 active:scale-95" aria-label="My character">
             <Avatar r={me} size={44} ring />
-            <span className="pixel absolute -bottom-1 -right-1 rounded-md bg-lime px-1 text-[9px] text-ink">{level.level}</span>
+            <span className="pixel absolute -bottom-1 -right-1 -rotate-6 rounded-[3px] border border-text bg-gold px-1 text-[9px] text-[#1c1712]">{level.level}</span>
           </Link>
           <Link href="/" className="min-w-0 flex-1">
-            <p className="pixel truncate text-[9px] uppercase text-pink">Make Artist House Great Again</p>
-            <p className="truncate font-bold leading-tight">{settings?.house_name}</p>
+            <p className="pixel truncate text-[9px] text-pink">Make Artist House Great Again</p>
+            <p className="marker truncate text-[1.35rem] leading-tight">{settings?.house_name}</p>
           </Link>
           <MobileMenu handle={me.handle} />
         </header>

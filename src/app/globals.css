@@ -3,92 +3,102 @@
 @custom-variant short (@media (max-height: 500px));
 
 :root {
-  --ink: #0b0a12;
-  --panel: #15131f;
-  --panel-2: #1c1a29;
-  --line: #ffffff17;
-  --text: #f1eefb;
-  --muted: #9a96b3;
-  --lime: #c6ff3d;
-  --pink: #ff4fd8;
-  --cyan: #3df2ff;
-  --amber: #ffb13d;
-  --red: #ff4f6d;
-  --violet: #9b7bff;
-  /* Derived tokens: these are what make light mode work without touching every component. */
-  --on-accent: #0b0a12;      /* text on a solid accent button */
-  --lime-deep: #7fa81e;      /* the 3D lip under primary buttons */
-  --pink-deep: #a72e8c;
-  --well: #0000004d;         /* inputs and sunken tracks */
-  --dock: #141220ee;         /* floating bottom bar */
-  --track: #ffffff12;        /* empty part of progress bars */
-  --placeholder: #6f6b88;
-  --glow: 1;                 /* neon text glow on/off */
-  --ink-mix: 100%;           /* how much of a user-picked colour survives as text (see lib/theme.ts) */
-  --grid-alpha: 1;
-  --card-base: transparent;
-  --card-shadow: none;
-  --statusbar: var(--ink);
-  color-scheme: dark;
-}
-
-/* Light: deeper accents so text stays readable on paper-white; solid buttons get white text. */
-:root[data-theme="light"] {
-  --ink: #f6f4fb;
-  --panel: #ffffff;
-  --panel-2: #f0edf7;
-  --line: #17152a1f;
-  --text: #17152a;
-  --muted: #5f5a78;
-  --lime: #3f7a00;
-  --pink: #b8137f;
-  --cyan: #00727f;
-  --amber: #925400;
-  --red: #c41d3f;
-  --violet: #5536d1;
-  --on-accent: #ffffff;
-  --lime-deep: #2a5300;
-  --pink-deep: #7a0c55;
-  --well: #ffffffd9;
-  --dock: #ffffffeb;
-  --track: #17152a14;
-  --placeholder: #8d88a6;
+  --ink: #f3ede1;            /* page: warm paper */
+  --panel: #fbf7ee;          /* cards: a lighter sheet laid on top */
+  --panel-2: #ece4d4;
+  --line: #2a221a2b;
+  --text: #1c1712;           /* black ink */
+  --muted: #665c4f;
+  /* Nebula riso inks. Names are kept from the old theme so every screen re-inks itself:
+     lime = cosmic violet (primary), pink = nebula magenta, cyan = aurora teal, amber = star gold. */
+  --lime: #5a2fd0;
+  --pink: #c2186f;
+  --cyan: #00786e;
+  --amber: #8a5a00;
+  --red: #c42530;
+  --violet: #3b2aa0;
+  --gold: #f2b632;           /* fill for wins (stars, stamps) — not for text on paper */
+  --on-accent: #fbf7ee;
+  --lime-deep: #1c1712;
+  --pink-deep: #1c1712;
+  --well: #fffdf7;
+  --dock: #f7f1e5;
+  --track: #1c171214;
+  --placeholder: #9a8f80;
   --glow: 0;
   --ink-mix: 62%;
-  --grid-alpha: .55;
-  --card-base: #ffffff;
-  --card-shadow: 0 1px 2px #17152a0f, 0 4px 14px -6px #17152a14;
-  --statusbar: #17152a;
+  --grid-alpha: 1;
+  --card-base: var(--panel);
+  --card-shadow: 4px 4px 0 color-mix(in oklab, var(--lime) 22%, transparent);
+  --tape: #e7d9b4b3;
+  --grain-alpha: .09;
+  --statusbar: #1c1712;
   color-scheme: light;
 }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --ink: #f6f4fb;
-    --panel: #ffffff;
-    --panel-2: #f0edf7;
-    --line: #17152a1f;
-    --text: #17152a;
-    --muted: #5f5a78;
-    --lime: #3f7a00;
-    --pink: #b8137f;
-    --cyan: #00727f;
-    --amber: #925400;
-    --red: #c41d3f;
-    --violet: #5536d1;
-    --on-accent: #ffffff;
-    --lime-deep: #2a5300;
-    --pink-deep: #7a0c55;
-    --well: #ffffffd9;
-    --dock: #ffffffeb;
-    --track: #17152a14;
-    --placeholder: #8d88a6;
-    --glow: 0;
-    --ink-mix: 62%;
-    --grid-alpha: .55;
-    --card-base: #ffffff;
-    --card-shadow: 0 1px 2px #17152a0f, 0 4px 14px -6px #17152a14;
-    --statusbar: #17152a;
-    color-scheme: light;
+
+/* Night: the same zine printed on black paper. Follows the phone unless someone picked a theme. */
+:root[data-theme="dark"] {
+  --ink: #15120f;            /* black paper */
+  --panel: #1f1b17;
+  --panel-2: #29231d;
+  --line: #f2e8d62b;
+  --text: #f2ead9;           /* off-white ink */
+  --muted: #a99f8f;
+  --lime: #a98dff;
+  --pink: #ff62b2;
+  --cyan: #45dcc8;
+  --amber: #f5c04a;
+  --red: #ff6f6f;
+  --violet: #958bff;
+  --gold: #f5c04a;
+  --on-accent: #15120f;
+  --lime-deep: #000000;
+  --pink-deep: #000000;
+  --well: #100e0c;
+  --dock: #1c1814;
+  --track: #f2ead914;
+  --placeholder: #7c7366;
+  --glow: 0;
+  --ink-mix: 100%;
+  --grid-alpha: 1;
+  --card-base: var(--panel);
+  --card-shadow: 4px 4px 0 color-mix(in oklab, var(--lime) 30%, transparent);
+  --tape: #d9c99a40;
+  --grain-alpha: .07;
+  --statusbar: #15120f;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --ink: #15120f;            /* black paper */
+  --panel: #1f1b17;
+  --panel-2: #29231d;
+  --line: #f2e8d62b;
+  --text: #f2ead9;           /* off-white ink */
+  --muted: #a99f8f;
+  --lime: #a98dff;
+  --pink: #ff62b2;
+  --cyan: #45dcc8;
+  --amber: #f5c04a;
+  --red: #ff6f6f;
+  --violet: #958bff;
+  --gold: #f5c04a;
+  --on-accent: #15120f;
+  --lime-deep: #000000;
+  --pink-deep: #000000;
+  --well: #100e0c;
+  --dock: #1c1814;
+  --track: #f2ead914;
+  --placeholder: #7c7366;
+  --glow: 0;
+  --ink-mix: 100%;
+  --grid-alpha: 1;
+  --card-base: var(--panel);
+  --card-shadow: 4px 4px 0 color-mix(in oklab, var(--lime) 30%, transparent);
+  --tape: #d9c99a40;
+  --grain-alpha: .07;
+  --statusbar: #15120f;
+  color-scheme: dark;
   }
 }
 
@@ -110,8 +120,12 @@
   --color-tint-amber: color-mix(in oklab, var(--amber) 16%, var(--panel));
   --color-tint-lime: color-mix(in oklab, var(--lime) 16%, var(--panel));
   --color-tint-cyan: color-mix(in oklab, var(--cyan) 16%, var(--panel));
+  --color-gold: var(--gold);
+  --color-on-accent: var(--on-accent);
   --font-sans: var(--font-grotesk);
-  --font-pixel: var(--font-pixel);
+  --font-pixel: var(--font-type);
+  --font-marker: var(--font-marker);
+  --font-type: var(--font-type);
 }
 
 html { -webkit-text-size-adjust: 100%; scroll-padding-bottom: 6rem; }
@@ -129,63 +143,106 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  /* Paper: a tiny tiled noise (drawn once) plus three faint ink clouds, like a riso print bleeding through. */
   background:
-    radial-gradient(900px 500px at 85% -10%, #ff4fd822, transparent 60%),
-    radial-gradient(800px 600px at -10% 20%, #3df2ff18, transparent 60%),
-    radial-gradient(700px 500px at 50% 120%, #c6ff3d14, transparent 60%),
-    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 32px 32px;
-  mask-image: radial-gradient(ellipse at center, #000 40%, transparent 95%);
-  opacity: var(--grid-alpha);
+    radial-gradient(700px 420px at 90% -8%, color-mix(in oklab, var(--pink) 10%, transparent), transparent 65%),
+    radial-gradient(620px 520px at -12% 30%, color-mix(in oklab, var(--lime) 9%, transparent), transparent 65%),
+    radial-gradient(600px 420px at 60% 115%, color-mix(in oklab, var(--cyan) 9%, transparent), transparent 65%);
 }
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-alpha);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.35'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+:root[data-theme="dark"] body::after { mix-blend-mode: screen; filter: invert(1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body::after { mix-blend-mode: screen; filter: invert(1); } }
 
 :root.native { --statusbar: var(--ink); }
 
 ::selection { background: var(--lime); color: var(--on-accent); }
 
 @layer components {
-  .pixel { font-family: var(--font-pixel), monospace; letter-spacing: 0.02em; }
+  /* Typewriter labels (the old ".pixel" class keeps its name so every section header re-prints itself). */
+  .pixel { font-family: var(--font-type), ui-monospace, monospace; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+  .marker { font-family: var(--font-marker), var(--font-grotesk), cursive; font-weight: 400; letter-spacing: .01em; }
   .card {
-    background: linear-gradient(180deg, color-mix(in oklab, var(--text) 3%, transparent), color-mix(in oklab, var(--text) 1.2%, transparent)), var(--card-base, transparent);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    backdrop-filter: blur(6px);
+    background: var(--card-base);
+    border: 1.5px solid color-mix(in oklab, var(--text) 82%, transparent);
+    border-radius: 6px;
     box-shadow: var(--card-shadow);
   }
-  .card-hover { transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+  .card-hover { transition: transform .08s ease, box-shadow .08s ease; }
   @media (hover: hover) {
-    .card-hover:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--text) 19%, transparent); box-shadow: 0 10px 30px -12px #000; }
+    .card-hover:hover { box-shadow: 6px 6px 0 color-mix(in oklab, var(--lime) 34%, transparent); }
   }
-  .card-hover:active { transform: scale(.985); }
+  .card-hover:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 color-mix(in oklab, var(--lime) 30%, transparent); }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    border-radius: 12px; padding: .55rem .95rem; font-weight: 600; font-size: .9rem;
-    border: 1px solid var(--line); background: color-mix(in oklab, var(--text) 4%, transparent); color: var(--text);
-    transition: transform .08s ease, background .15s ease, border-color .15s, opacity .15s;
+    border-radius: 6px; padding: .55rem .95rem; font-weight: 700; font-size: .9rem;
+    border: 1.5px solid var(--text); background: var(--panel); color: var(--text);
+    box-shadow: 2px 2px 0 var(--text);
+    transition: transform .06s ease, box-shadow .06s ease, opacity .15s;
     cursor: pointer; white-space: nowrap;
   }
-  @media (hover: hover) { .btn:hover { background: color-mix(in oklab, var(--text) 8%, transparent); border-color: color-mix(in oklab, var(--text) 16%, transparent); } }
-  .btn:active { transform: translateY(1px) scale(.98); }
+  @media (hover: hover) { .btn:hover { background: var(--panel-2); } }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--text); }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
-  .btn-primary { background: var(--lime); color: var(--on-accent); border-color: transparent; box-shadow: 0 6px 0 -1px var(--lime-deep); }
-  @media (hover: hover) { .btn-primary:hover { background: color-mix(in oklab, var(--lime) 88%, var(--text)); box-shadow: 0 0 24px color-mix(in oklab, var(--lime) 35%, transparent), 0 6px 0 -1px var(--lime-deep); } }
-  .btn-pink { background: var(--pink); color: var(--on-accent); border-color: transparent; box-shadow: 0 6px 0 -1px var(--pink-deep); }
+  .btn-primary { background: var(--lime); color: var(--on-accent); box-shadow: 3px 3px 0 var(--text); }
+  @media (hover: hover) { .btn-primary:hover { background: color-mix(in oklab, var(--lime) 88%, var(--text)); } }
+  .btn-primary:active { transform: translate(3px, 3px); }
+  .btn-pink { background: var(--pink); color: var(--on-accent); box-shadow: 3px 3px 0 var(--text); }
   @media (hover: hover) { .btn-pink:hover { background: color-mix(in oklab, var(--pink) 88%, var(--text)); } }
-  .btn-ghost { background: transparent; border-color: transparent; }
-  .btn-sm { padding: .35rem .65rem; font-size: .8rem; border-radius: 10px; }
+  .btn-ghost { background: transparent; border-color: transparent; box-shadow: none; }
+  @media (hover: hover) { .btn-ghost:hover { background: color-mix(in oklab, var(--text) 7%, transparent); } }
+  .btn-sm { padding: .35rem .65rem; font-size: .8rem; border-radius: 5px; }
   .input {
-    width: 100%; background: var(--well); border: 1px solid var(--line); border-radius: 12px;
+    width: 100%; background: var(--well); border: 1.5px solid color-mix(in oklab, var(--text) 55%, transparent); border-radius: 5px;
     padding: .7rem .85rem; color: var(--text); outline: none; font-size: 16px; /* 16px: stops iOS zoom-on-focus */
-    transition: border-color .15s, box-shadow .15s;
   }
-  .input:focus { border-color: var(--lime); box-shadow: 0 0 0 3px color-mix(in oklab, var(--lime) 18%, transparent); }
+  .input:focus { border-color: var(--lime); box-shadow: 3px 3px 0 color-mix(in oklab, var(--lime) 35%, transparent); }
   .input::placeholder { color: var(--placeholder); }
   select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 16px) 55%, calc(100% - 11px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 2rem; }
-  .label { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: .35rem; font-weight: 600; }
+  .label { display: block; font-family: var(--font-type), ui-monospace, monospace; font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: .35rem; font-weight: 700; }
+  /* Chips print like small rubber stamps: ink outline in their own color. */
   .chip {
-    display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 600;
-    padding: .18rem .5rem; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in oklab, var(--text) 3%, transparent); white-space: nowrap;
+    display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 700;
+    padding: .16rem .5rem; border-radius: 4px; border: 1.5px solid color-mix(in oklab, currentColor 55%, transparent);
+    background: color-mix(in oklab, var(--text) 3%, transparent); white-space: nowrap;
   }
+  /* Zine pieces */
+  .stamp {
+    display: inline-flex; align-items: center; gap: .35rem;
+    font-family: var(--font-type), ui-monospace, monospace; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: .72rem;
+    padding: .2rem .55rem; border: 2px solid currentColor; border-radius: 5px; transform: rotate(-4deg);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 35%, transparent);
+    -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 60%, #000c 75%, #0009 100%);
+  }
+  .sticker {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--panel); border-radius: 999px;
+    box-shadow: 0 0 0 3px var(--panel), 0 0 0 4.5px color-mix(in oklab, var(--text) 75%, transparent), 3px 4px 0 4px color-mix(in oklab, var(--text) 18%, transparent);
+    transform: rotate(-4deg);
+  }
+  .tape { position: relative; }
+  .tape::before {
+    content: ""; position: absolute; z-index: 2; top: -11px; left: 50%; width: 88px; height: 22px;
+    transform: translateX(-50%) rotate(-3deg); background: var(--tape); pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0 3px, #000 3px calc(100% - 3px), transparent calc(100% - 3px)), repeating-linear-gradient(0deg, #000 0 3px, transparent 3px 5px);
+    -webkit-mask-composite: source-over;
+  }
+  .tape-l::before { left: 14px; transform: rotate(-38deg); width: 60px; top: -6px; }
+  /* Riso misregistration: a second ink printed a hair off. */
+  .riso { text-shadow: .045em .04em 0 color-mix(in oklab, var(--pink) 55%, transparent); }
+  .riso-teal { text-shadow: .045em .04em 0 color-mix(in oklab, var(--cyan) 55%, transparent); }
+  /* Cut-out: a slightly rotated paper scrap. */
+  .cutout { background: var(--panel); border: 1.5px solid color-mix(in oklab, var(--text) 82%, transparent); transform: rotate(-1.2deg); box-shadow: var(--card-shadow); }
+  .cutout-r { transform: rotate(1.2deg); }
   /* Thumbs, not cursors: 44px targets on touch screens. */
   @media (pointer: coarse) {
     .btn { min-height: 44px; padding: .65rem 1rem; }
@@ -213,25 +270,20 @@ body::before {
 @keyframes sheet-up { from { transform: translateY(100%) } to { transform: translateY(0) } }
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
 @keyframes confetti { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); opacity: .9 } }
-.animate-float { animation: float 4s ease-in-out infinite; }
-.animate-pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
-.animate-pop { animation: pop .35s ease-out both; }
-.animate-sheet { animation: sheet-up .28s cubic-bezier(.2,.9,.3,1) both; }
-@media (min-width: 768px) { .animate-sheet { animation: pop .35s ease-out both; } }
-.animate-fade { animation: fade-in .2s ease-out both; }
-.xp-shine { background-size: 200% 100%; animation: shine 3s linear infinite; }
+.animate-float { animation: none; } /* zine: things sit still on the page */
+.animate-pulse-ring { animation: none; box-shadow: 0 0 0 3px color-mix(in oklab, var(--red) 40%, transparent); }
+.animate-pop { animation: pop .14s ease-out both; }
+.animate-sheet { animation: sheet-up .16s cubic-bezier(.2,.9,.3,1) both; }
+@media (min-width: 768px) { .animate-sheet { animation: fade-in .12s ease-out both; } }
+.animate-fade { animation: fade-in .1s ease-out both; }
+.xp-shine { animation: none; }
 
 /* Page transitions (React <ViewTransition> in app/(app)/template.tsx). The rest of the screen stays put. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-::view-transition-old(.page-out) { animation: 120ms ease-in both vt-out; }
-::view-transition-new(.page-in) { animation: 280ms cubic-bezier(.2,.9,.3,1) 40ms both vt-in; }
+::view-transition-old(.page-out), ::view-transition-new(.page-in), ::view-transition-old(.tab-forward), ::view-transition-new(.tab-forward), ::view-transition-old(.tab-back), ::view-transition-new(.tab-back) { animation: none; } /* instant: pages swap like turning a sheet */
 @keyframes vt-out { to { opacity: 0; transform: translateY(-6px) scale(.99); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(16px); } }
 /* Tab switches: the old page slides a little away, the new one slides in from the side you tapped toward. */
-::view-transition-old(.tab-forward) { animation: 160ms ease-in both vt-slide-out; --vt-x: -40px; }
-::view-transition-new(.tab-forward) { animation: 300ms cubic-bezier(.2,.9,.3,1) 30ms both vt-slide-in; --vt-x: 56px; }
-::view-transition-old(.tab-back) { animation: 160ms ease-in both vt-slide-out; --vt-x: 40px; }
-::view-transition-new(.tab-back) { animation: 300ms cubic-bezier(.2,.9,.3,1) 30ms both vt-slide-in; --vt-x: -56px; }
 @keyframes vt-slide-out { to { opacity: 0; transform: translateX(var(--vt-x)); } }
 @keyframes vt-slide-in { from { opacity: 0; transform: translateX(var(--vt-x)); } }
 
@@ -239,15 +291,15 @@ body::before {
 @keyframes levelup-pop { 0% { transform: scale(.4); opacity: 0 } 60% { transform: scale(1.06); opacity: 1 } 100% { transform: scale(1) } }
 @keyframes levelup-num { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-8px) rotate(2deg) } }
 .levelup-pop { animation: levelup-pop .55s cubic-bezier(.2,.9,.3,1.2) both; }
-.levelup-num { display: inline-block; animation: levelup-num 1.8s ease-in-out .5s infinite; }
+.levelup-num { display: inline-block; transform: rotate(-3deg); }
 
 /* House map: rooms that need help breathe; the beast wanders. */
 @keyframes room-alert { 0%,100% { box-shadow: inset 0 0 24px -10px var(--red), 0 0 0 0 #ff4f6d00 } 50% { box-shadow: inset 0 0 34px -6px var(--red), 0 0 18px -4px #ff4f6d66 } }
 @keyframes beast { 0%,100% { transform: translate(0,0) rotate(-6deg) } 25% { transform: translate(4px,-5px) rotate(4deg) } 50% { transform: translate(-3px,-2px) rotate(-2deg) } 75% { transform: translate(2px,3px) rotate(6deg) } }
 @keyframes twinkle { 0%,100% { opacity: .15 } 50% { opacity: .7 } }
-.room-alert { animation: room-alert 2.2s ease-in-out infinite; }
-.beast { animation: beast 3.2s ease-in-out infinite; }
-.twinkle { animation: twinkle 3s ease-in-out infinite; }
+.room-alert { box-shadow: inset 0 0 0 2px var(--red); }
+.beast { transform: rotate(-6deg); }
+.twinkle { opacity: .35; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -295,3 +347,34 @@ html.pwa .install-only, html.native .install-only { display: none !important; }
 }
 /* Comfortable taps for small footer links. */
 .tap-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .35rem; }
+
+/* The one celebratory moment: a stamp lands (quest done, rent paid). */
+@keyframes stamp-in { 0% { transform: scale(1.6) rotate(-14deg); opacity: 0 } 70% { transform: scale(.96) rotate(-5deg); opacity: 1 } 100% { transform: scale(1) rotate(-5deg) } }
+.stamp-in { animation: stamp-in .22s cubic-bezier(.3,1.4,.5,1) both; }
+
+/* Headlines are hand-lettered; everything you read for long stays in the clean sans. */
+h1 { font-family: var(--font-marker), var(--font-grotesk), cursive; font-weight: 400 !important; letter-spacing: .005em; line-height: 1.08; }
+
+/* Bottom tab strip: a torn sheet of paper across the foot of the screen. */
+.tab-strip {
+  background: var(--dock);
+  border-top: 1.5px solid color-mix(in oklab, var(--text) 70%, transparent);
+  box-shadow: 0 -3px 0 color-mix(in oklab, var(--lime) 14%, transparent);
+}
+.tab-strip::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -7px; height: 7px; background: var(--dock);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='7'%3E%3Cpath d='M0 7 L0 4 L3 2 L6 5 L9 1 L12 4 L15 2 L18 5 L21 2 L24 4 L24 7 Z'/%3E%3C/svg%3E") repeat-x bottom / 24px 7px;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='7'%3E%3Cpath d='M0 7 L0 4 L3 2 L6 5 L9 1 L12 4 L15 2 L18 5 L21 2 L24 4 L24 7 Z'/%3E%3C/svg%3E") repeat-x bottom / 24px 7px;
+}
+.paper-tab { border-radius: 5px; border: 1.5px solid transparent; }
+.paper-tab[aria-current="page"], .paper-tab[aria-selected="true"] {
+  background: var(--panel); border-color: color-mix(in oklab, var(--text) 80%, transparent);
+  box-shadow: 2px 2px 0 color-mix(in oklab, var(--lime) 45%, transparent); transform: translateY(-2px) rotate(-1.5deg);
+}
+.paper-tab:active { transform: translateY(1px); }
+
+/* Zine sweep: the old glossy theme's soft corners, glow blobs and neon shadows, printed flat everywhere at once. */
+.rounded-xl, .rounded-2xl, .rounded-3xl { border-radius: 6px; }
+.blur-2xl, .blur-3xl { display: none; }
+[class*="shadow-[0_0_"] { box-shadow: none; }
+[class*="drop-shadow-["] { filter: none; }

@@ -45,7 +45,7 @@ function Pending() {
 
 const Unread = ({ n, className = "" }: { n: number; className?: string }) =>
   n > 0 ? (
-    <span className={`grid min-w-5 place-items-center rounded-full bg-pink px-1 text-[10px] font-bold leading-5 text-ink ${className}`} aria-label={`${n} unread`}>
+    <span className={`grid min-w-5 place-items-center rounded-full bg-pink px-1 text-[10px] font-bold leading-5 text-on-accent ${className}`} aria-label={`${n} unread`}>
       {n > 99 ? "99+" : n}
     </span>
   ) : null;
@@ -61,8 +61,8 @@ export function Nav({ chatUnread = 0 }: { chatUnread?: number }) {
             href={href}
             prefetch
             transitionTypes={slide(href)}
-            className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-              active(href) ? "bg-lime text-ink shadow-[0_0_24px_-6px_var(--lime)]" : "text-muted hover:bg-text/5 hover:text-text"
+            className={`relative flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition ${
+              active(href) ? "bg-panel text-text ring-[1.5px] ring-text shadow-[3px_3px_0_var(--lime)] -rotate-1" : "text-muted hover:bg-text/5 hover:text-text"
             }`}
           >
             <Icon size={18} /> <span className="flex-1">{label}</span>
@@ -115,7 +115,7 @@ function OracleDockButton() {
       }}
       aria-label="Ask the House Oracle (hold to talk)"
       data-oracle-dock
-      className="mx-auto -mt-7 grid h-16 w-16 touch-manipulation short:-mt-3 short:h-11 short:w-11 short:border-2 select-none place-items-center rounded-full border-4 border-ink bg-pink text-ink shadow-[0_0_28px_-2px_var(--pink)] transition [-webkit-touch-callout:none] active:scale-90"
+      className="sticker mx-auto -mt-8 grid h-15 w-15 touch-manipulation short:-mt-3 short:h-11 short:w-11 select-none place-items-center !bg-pink text-on-accent transition-transform duration-75 [-webkit-touch-callout:none] active:scale-90"
     >
       <Sparkles size={26} />
     </button>
@@ -129,7 +129,7 @@ export function NavMobile({ chatUnread = 0 }: { chatUnread?: number }) {
     <nav
       aria-label="Main"
       style={{ viewTransitionName: "dock" }}
-      className="kb-hide fixed bottom-[max(.6rem,env(safe-area-inset-bottom))] left-[max(.75rem,env(safe-area-inset-left))] right-[max(.75rem,env(safe-area-inset-right))] z-40 mx-auto grid max-w-lg grid-cols-5 items-end rounded-[22px] short:bottom-[max(.4rem,env(safe-area-inset-bottom))] short:max-w-sm short:py-0.5 border border-line bg-dock px-1 py-1.5 shadow-[0_12px_40px_-8px_#000] backdrop-blur-xl md:hidden"
+      className="tab-strip kb-hide fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 items-end px-[max(.25rem,env(safe-area-inset-left))] pb-[max(.45rem,env(safe-area-inset-bottom))] pt-2.5 short:pb-[max(.2rem,env(safe-area-inset-bottom))] short:pt-1 md:hidden"
     >
       {DOCK.map((item) =>
         item ? (
@@ -140,13 +140,13 @@ export function NavMobile({ chatUnread = 0 }: { chatUnread?: number }) {
             transitionTypes={slide(item.href)}
             onClick={() => haptic()}
             aria-current={active(item.href) || (item.also && active(item.also)) ? "page" : undefined}
-            className="group relative flex flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10px] font-semibold short:py-1 text-muted transition active:scale-95 aria-[current=page]:text-lime"
+            className="paper-tab group relative mx-auto flex w-full max-w-[5.5rem] flex-col items-center gap-0.5 py-1.5 text-muted short:py-1 aria-[current=page]:text-text"
           >
-            <span className="relative grid h-7 w-12 place-items-center rounded-full transition group-aria-[current=page]:bg-lime/15">
+            <span className="relative grid h-7 w-12 place-items-center group-aria-[current=page]:text-lime">
               <item.icon size={20} />
               {item.href === "/chat" && <Unread n={chatUnread} className="absolute -right-0.5 -top-1.5" />}
             </span>
-            <span className="short:sr-only">{item.label}</span>
+            <span className="pixel text-[9.5px] tracking-[.08em] short:sr-only">{item.label}</span>
             <Pending />
           </Link>
         ) : (
@@ -166,18 +166,28 @@ export function BoardSwitch() {
     { href: "/projects", label: "Projects", icon: FolderKanban },
   ];
   return (
-    <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-well p-1 md:hidden">
+    <div className="mb-4 grid grid-cols-2 gap-2 md:hidden">
       {tabs.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
           prefetch
           transitionTypes={slide(href)}
-          className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold transition ${active(href) ? "bg-lime text-ink" : "text-muted active:bg-text/5"}`}
+          className={`flex items-center justify-center gap-2 rounded-md border-[1.5px] py-2.5 text-sm font-bold ${active(href) ? "border-text bg-lime text-on-accent shadow-[2px_2px_0_var(--text)]" : "border-text/25 text-muted active:bg-text/5"}`}
         >
           <Icon size={16} /> {label}
         </Link>
       ))}
     </div>
+  );
+}
+
+/** Desktop: the Oracle lives in the sidebar, never floating over the page. */
+export function OracleSideButton() {
+  return (
+    <button onClick={() => openOracle()} className="btn btn-pink w-full justify-start" data-oracle-fab aria-label="Open the House Oracle">
+      <Sparkles size={18} /> <span className="flex-1 text-left">Oracle</span>
+      <kbd className="pixel rounded-[3px] border border-current/40 px-1.5 text-[10px]">⌘K</kbd>
+    </button>
   );
 }

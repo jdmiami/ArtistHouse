@@ -5,7 +5,7 @@ import { plugin } from "@/lib/native";
 
 export type ThemePref = "system" | "light" | "dark";
 const KEY = "ah-theme";
-const BG = { light: "#f6f4fb", dark: "#0b0a12" };
+const BG = { light: "#f3ede1", dark: "#15120f" };
 
 /** Runs before first paint (inlined in <head>) so there is never a flash of the wrong theme. */
 export const THEME_BOOT = `try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(/ArtistHouseApp/.test(navigator.userAgent))document.documentElement.classList.add("native");if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("pwa")}catch(e){}`

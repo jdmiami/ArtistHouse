@@ -17,8 +17,8 @@ export default function manifest(): MetadataRoute.Manifest {
     prefer_related_applications: false,
     lang: "en",
     dir: "ltr",
-    background_color: "#0b0a12",
-    theme_color: "#0b0a12",
+    background_color: "#f3ede1",
+    theme_color: "#f3ede1",
     categories: ["productivity", "lifestyle"],
     icons: [
       { src: "/icon", sizes: "512x512", type: "image/png", purpose: "any" },

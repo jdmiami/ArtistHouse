@@ -57,18 +57,19 @@ export function HouseMap({
                 setRoom(z);
               }}
               aria-label={`${z.name}: ${qs.length ? `${qs.length} open` : "all clear"}`}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border p-1.5 text-left transition hover:-translate-y-0.5 active:scale-95 sm:rounded-2xl sm:p-2.5 ${urgent || late ? "room-alert" : ""}`}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-[4px] border-[1.5px] p-1.5 text-left transition-transform duration-75 active:translate-x-[2px] active:translate-y-[2px] sm:p-2.5 ${urgent || late ? "room-alert" : ""}`}
               style={{
                 gridColumn: `${z.x + 1} / span ${z.w}`,
                 gridRow: `${z.y + 1} / span ${z.h}`,
-                borderColor: `color-mix(in oklab, ${color} 45%, transparent)`,
-                background: `linear-gradient(160deg, color-mix(in oklab, ${color} 16%, transparent), #ffffff05 70%)`,
+                borderColor: `color-mix(in oklab, var(--text) 70%, transparent)`,
+                background: `color-mix(in oklab, ${color} 13%, var(--panel))`,
+                boxShadow: `2px 2px 0 color-mix(in oklab, ${color} 55%, transparent)`,
               }}
             >
               <div className="flex items-start justify-between gap-1">
                 <span className="text-lg transition group-hover:scale-125 sm:text-2xl">{z.emoji}</span>
                 {qs.length > 0 ? (
-                  <span className="pixel rounded-md px-1.5 text-[10px] font-bold text-ink sm:text-xs" style={{ background: color }}>
+                  <span className="pixel rounded-[3px] border border-text/70 px-1.5 text-[10px] font-bold text-[#1c1712] sm:text-xs" style={{ background: color }}>
                     {qs.length}
                   </span>
                 ) : (
@@ -86,7 +87,7 @@ export function HouseMap({
                     <Avatar key={r.id} r={r} size={18} className="animate-float" />
                   ))}
                 </div>
-                <p className="truncate text-[9px] font-bold uppercase tracking-wide sm:text-[11px]">
+                <p className="pixel truncate text-[9px] sm:text-[11px]">
                   <span className="sm:hidden">{z.short}</span>
                   <span className="hidden sm:inline">{z.name}</span>
                 </p>

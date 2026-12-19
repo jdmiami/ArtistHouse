@@ -223,7 +223,7 @@ export function ChatThread({
             <Fragment key={m.id}>
               {newDay && (
                 <div className="sticky top-[calc(env(safe-area-inset-top)+.25rem)] z-10 flex justify-center py-2">
-                  <span className="rounded-full border border-line bg-panel/90 px-3 py-0.5 text-[11px] font-semibold text-muted backdrop-blur">{dayLabel(d)}</span>
+                  <span className="pixel rounded-[3px] border border-text/40 bg-panel px-2 py-0.5 text-[10px] text-muted">{dayLabel(d)}</span>
                 </div>
               )}
               <div className={`flex items-end gap-2 ${mine ? "flex-row-reverse" : ""} ${grouped ? "mt-0.5" : "mt-3"}`}>
@@ -234,7 +234,7 @@ export function ChatThread({
                     type="button"
                     onClick={() => (m.failed ? retry(m) : canDelete && setPicked(picked === m.id ? null : m.id))}
                     className={`chat-bubble overflow-hidden text-left text-[15px] leading-snug [overflow-wrap:anywhere] ${
-                      mine ? "rounded-[18px] rounded-br-md bg-lime text-ink" : "rounded-[18px] rounded-bl-md border border-line bg-panel"
+                      mine ? "rounded-md rounded-br-[2px] border-[1.5px] border-text bg-lime text-on-accent shadow-[2px_2px_0_var(--text)]" : "rounded-md rounded-bl-[2px] border-[1.5px] border-text/70 bg-panel shadow-[2px_2px_0_color-mix(in_oklab,var(--cyan)_45%,transparent)]"
                     } ${m.pending ? "opacity-60" : ""} ${m.failed ? "ring-2 ring-red" : ""}`}
                   >
                     {m.photo && (
@@ -321,7 +321,7 @@ export function ChatThread({
             </div>
           </div>
         )}
-        <div className="flex items-end gap-2 rounded-[22px] border border-line bg-dock p-1.5 shadow-[0_10px_30px_-10px_#000] backdrop-blur-xl">
+        <div className="flex items-end gap-2 rounded-md border-[1.5px] border-text/80 bg-panel p-1.5 shadow-[3px_3px_0_color-mix(in_oklab,var(--lime)_35%,transparent)]">
           <button type="button" onClick={() => fileRef.current?.click()} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted active:scale-90" aria-label="Add a photo">
             {busyPhoto ? <Loader2 size={20} className="animate-spin" /> : <Camera size={20} />}
           </button>
@@ -348,7 +348,7 @@ export function ChatThread({
           <button
             type="submit"
             disabled={!text.trim() && !photo}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lime text-ink transition active:scale-90 disabled:opacity-40"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-md border-[1.5px] border-text bg-lime text-on-accent shadow-[2px_2px_0_var(--text)] transition-transform duration-75 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-40"
             aria-label="Send"
           >
             <SendHorizontal size={18} />

@@ -180,15 +180,6 @@ export function Oracle({ index = [] }: { index?: SearchItem[] }) {
 
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        className="btn btn-pink fixed bottom-6 right-6 z-40 hidden rounded-full px-4 py-3 shadow-[0_0_30px_-4px_var(--pink)] md:inline-flex"
-        data-oracle-fab
-        aria-label="Open the House Oracle"
-      >
-        <Sparkles size={18} /> <span>Oracle</span>
-        <kbd className="rounded bg-well px-1.5 text-[10px]">⌘K</kbd>
-      </button>
 
       {open && (
         <div className="animate-fade vv-fit fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm md:items-start md:p-4 md:pt-[12vh]" onClick={() => setOpen(false)}>

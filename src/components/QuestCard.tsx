@@ -12,13 +12,13 @@ export function QuestCard({ q, assignee, project, meId, actions = true }: { q: Q
   return (
     <div
       className={`card card-hover group relative overflow-hidden p-3 ${q.status === "done" ? "opacity-60" : ""}`}
-      style={{ borderLeft: `3px solid ${pr.color}` }}
+      style={{ borderLeft: `5px solid ${pr.color}` }}
     >
-      {q.priority === "urgent" && q.status !== "done" && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red animate-pulse-ring" />}
+      {q.priority === "urgent" && q.status !== "done" && <span className="stamp absolute right-2 top-2 !text-[9px] text-red">Urgent</span>}
       <Link href={`/quests/${q.id}`} className="block">
         <div className="flex items-start gap-2">
           <span className="text-lg leading-none" title={categoryById(q.category).label}>{categoryById(q.category).emoji}</span>
-          <p className={`flex-1 text-sm font-semibold leading-snug ${q.status === "done" ? "line-through" : ""}`}>{q.title}</p>
+          <p className={`flex-1 text-[15px] font-semibold leading-snug ${q.priority === "urgent" && q.status !== "done" ? "pr-16" : ""} ${q.status === "done" ? "line-through" : ""}`}>{q.title}</p>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <span className="chip">{z.emoji} {z.name}</span>
