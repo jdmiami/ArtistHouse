@@ -61,3 +61,9 @@ First visit → `/setup` creates the house and the first admin. Share the invite
 - Quest XP = points (+5 high, +10 urgent). Hours = 10 XP/h. Kudos received = 5 XP.
 - Level n needs 50·n² XP.
 - Fair rotation = fewest open quests, then most hours left this week, then name.
+
+## Deploying
+
+Pushing to `main` deploys to production on Vercel. Other branches get a preview link.
+Previews use the same database as production, so don't test with fake data there.
+Database changes are not automatic: apply new files in `supabase/migrations` before pushing code that needs them.
