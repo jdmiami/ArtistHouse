@@ -65,5 +65,7 @@ First visit → `/setup` creates the house and the first admin. Share the invite
 ## Deploying
 
 Pushing to `main` deploys to production on Vercel. Other branches get a preview link.
-Previews use the same database as production, so don't test with fake data there.
-Database changes are not automatic: apply new files in `supabase/migrations` before pushing code that needs them.
+Previews use their own test database (the Supabase project `artist-house-preview`), so fake data is fine there.
+It has no timer job, so reminders and the 30-day clean-up don't run on previews. Push alerts are off there too.
+Database changes are not automatic. Apply each new file in `supabase/migrations` to the preview project before pushing a branch
+that needs it, and to production before pushing to `main`.
