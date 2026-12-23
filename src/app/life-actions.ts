@@ -5,7 +5,7 @@ import { getHouse, getSettings, logActivity } from "@/lib/data";
 import { getResidency } from "@/lib/life";
 import { requireMe, can } from "@/lib/session";
 import { notifyLater } from "@/lib/push";
-import { spotLabel } from "@/lib/commandments";
+import { DEFAULT_COMMANDMENTS, spotLabel } from "@/lib/commandments";
 import { addDaysISO, todayISO, zoneById, ZONES } from "@/lib/game";
 import { changed, isUuid } from "@/lib/form";
 
@@ -210,7 +210,9 @@ export async function saveCommandments(text: string, residency: { dow: number; s
   const me = await requireMe();
   if (!can(me, "pages")) return { error: "Only the page manager (or an admin) can edit the commandments." };
   const s = await getSettings();
-  const t = clean(text, 8000);
+  const typed = clean(text, 8000);
+  // The untouched original is stored as "none": saving just the residency night never asks everyone to agree again.
+  const t = typed.replace(/\r\n/g, "\n") === DEFAULT_COMMANDMENTS.trim() ? "" : typed;
   const changedText = (t || null) !== (s?.commandments ?? null);
   const hhmm = (v: string, d: string) => (/^\d{2}:\d{2}$/.test(v) && Number(v.slice(0, 2)) <= 24 ? v : d);
   await db()

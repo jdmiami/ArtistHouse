@@ -6,6 +6,8 @@ export function openTour() {
   window.dispatchEvent(new Event("open-tour"));
 }
 
+export const tourKey = (handle: string) => `ah-tour-done-${handle}`;
+
 const SLIDES = [
   {
     emoji: "🏠",
@@ -35,13 +37,13 @@ const SLIDES = [
   {
     emoji: "✨",
     title: "The Oracle",
-    body: "Tap the pink button and just type: “add fix the sink to the kitchen project” or “log 2h painting”. It works offline with simple commands too.",
+    body: "Tap ✨ and just type: “add fix the sink to the kitchen project” or “log 2h painting”. It works offline with simple commands too.",
   },
 ];
 
 /** A short swipeable tour, shown once per person on this device and reopenable from the menu. */
-export function Tour({ handle, houseName, welcome }: { handle: string; houseName?: string | null; welcome?: string | null }) {
-  const key = `ah-tour-done-${handle}`;
+export function Tour({ handle, houseName, welcome, hold }: { handle: string; houseName?: string | null; welcome?: string | null; hold?: boolean }) {
+  const key = tourKey(handle);
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const track = useRef<HTMLDivElement>(null);
@@ -50,7 +52,8 @@ export function Tour({ handle, houseName, welcome }: { handle: string; houseName
     // Let the first screen paint before the tour slides up.
     const first = setTimeout(() => {
       try {
-        if (!localStorage.getItem(key)) setOpen(true);
+        // The host is still setting up the house: one guide at a time.
+        if (!hold && !localStorage.getItem(key)) setOpen(true);
       } catch {}
     }, 350);
     const show = () => {
@@ -62,7 +65,7 @@ export function Tour({ handle, houseName, welcome }: { handle: string; houseName
       clearTimeout(first);
       window.removeEventListener("open-tour", show);
     };
-  }, [key]);
+  }, [key, hold]);
 
   const close = useCallback(() => {
     try {

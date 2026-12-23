@@ -95,7 +95,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <WidgetSync sig={`${stats.minutesThisWeek}:${h.quests.filter((q) => q.status !== "done").length}:${h.quests.length}`} />
       <BiometricOffer handle={me.handle} />
       <PushKeeper vapid={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} />
-      <Tour handle={me.handle} houseName={settings?.house_name} welcome={settings?.welcome} />
+      <Tour handle={me.handle} houseName={settings?.house_name} welcome={settings?.welcome} hold={me.role === "admin" && !!settings?.setup_step} />
       <LevelUp
         handle={me.handle}
         level={level.level}

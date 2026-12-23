@@ -1,3 +1,4 @@
+import { SETUP_STEPS, setupIndex } from "@/lib/setup";
 import Link from "next/link";
 import { Flame, Swords, Trophy, Sparkles } from "lucide-react";
 import { requireMe } from "@/lib/session";
@@ -38,7 +39,8 @@ export default async function Hub() {
   const applying = applicants.filter((a) => a.application?.type === "applicant");
   const noSpot = h.active.filter((r) => !r.unit_id).length;
   const notAgreed = h.active.filter((r) => (r.rules_version ?? 0) < (settings?.commandments_version ?? 1)).length;
-  const setupLeft = host && (joining.length > 0 || applying.length > 0 || (units.length > 0 && noSpot > 0) || !settings?.applications_open);
+  const settingUp = me.role === "admin" ? setupIndex(settings?.setup_step) : -1;
+  const setupLeft = settingUp < 0 && host && (joining.length > 0 || applying.length > 0 || (units.length > 0 && noSpot > 0) || !settings?.applications_open);
   const myRent = account(myLedger);
   const rentLate = myRent.balance > 0 && statusOf(myRent.balance, today, oldestUnpaid(myLedger) ?? today, settings?.rent_grace_days ?? 5) === "late";
   const { stats, level } = profileOf(h, me);
@@ -134,6 +136,17 @@ export default async function Hub() {
             {rentPending > 0 ? <>{rentPending} payment{rentPending > 1 ? "s" : ""} to confirm</> : null}
           </span>
           <span className="text-xs font-semibold text-cyan">Rent →</span>
+        </Link>
+      )}
+
+      {settingUp >= 0 && (
+        <Link href="/setup" className="card card-hover tape order-first mt-2 block p-4 lg:col-span-3">
+          <p className="pixel text-xs text-pink">Setting up the house · {settingUp + 1} of {SETUP_STEPS.length}</p>
+          <p className="marker mt-1 text-xl">Pick up at “{SETUP_STEPS[settingUp].label}”</p>
+          <span aria-hidden className="mt-3 flex gap-1">
+            {SETUP_STEPS.map((s, k) => <span key={s.id} className={`h-1.5 flex-1 rounded-full ${k < settingUp ? "bg-lime" : "bg-text/10"}`} />)}
+          </span>
+          <span className="btn btn-primary mt-3 w-full sm:w-auto">Keep going →</span>
         </Link>
       )}
 

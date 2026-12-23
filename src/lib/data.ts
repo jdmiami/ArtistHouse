@@ -50,6 +50,8 @@ export type Settings = {
   late_fee: number;
   rent_auto: boolean;
   rent_instructions: string | null;
+  /** The walkthrough step the founding host is on; null once finished. */
+  setup_step?: string | null;
 };
 export const getSettings = cache(async () => {
   const { data } = await db().from("house_settings").select("*").eq("id", 1).maybeSingle();

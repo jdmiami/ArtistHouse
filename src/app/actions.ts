@@ -15,7 +15,6 @@ import { isPushEndpoint, notifyLater, sendPush, TOPICS, type Topic } from "@/lib
 import { fmtHours } from "@/lib/game";
 import { safeNext } from "@/lib/next";
 import {
-  addDaysISO,
   AVATAR_BGS,
   AVATAR_STYLES,
   CATEGORIES,
@@ -47,13 +46,6 @@ async function changed() {
   await broadcastChange();
 }
 
-async function uniqueHandle(base: string) {
-  const { data } = await db().from("residents").select("handle").like("handle", `${base}%`);
-  const taken = new Set((data ?? []).map((r) => r.handle));
-  if (!taken.has(base)) return base;
-  for (let i = 2; ; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
-}
-
 /** Lead/maintainer of the quest's project (or a project above it), or anyone with the matching house capability. */
 async function canRunQuest(me: Awaited<ReturnType<typeof requireMe>>, questId: string, cap: "quests") {
   if (can(me, cap)) return true;
@@ -68,54 +60,36 @@ async function canRunProjectId(me: Awaited<ReturnType<typeof requireMe>>, projec
 
 // ---------------- Onboarding ----------------
 
-const STARTER_QUESTS = [
-  { title: "Take out trash & recycling", zone: "kitchen", category: "cleaning", points: 5, est_minutes: 15, recurrence: "weekly" },
-  { title: "Deep clean the kitchen", zone: "kitchen", category: "cleaning", points: 20, est_minutes: 90, recurrence: "weekly" },
-  { title: "Clean bathrooms", zone: "bathrooms", category: "cleaning", points: 15, est_minutes: 60, recurrence: "weekly" },
-  { title: "Water the garden", zone: "garden", category: "garden", points: 5, est_minutes: 20, recurrence: "daily" },
-  { title: "Sweep & mop the studios", zone: "studio", category: "cleaning", points: 15, est_minutes: 45, recurrence: "weekly" },
-  { title: "Restock toilet paper & soap", zone: "bathrooms", category: "errand", points: 5, est_minutes: 20, recurrence: "biweekly" },
-  { title: "Check smoke detectors & fire extinguishers", zone: "common", category: "maintenance", points: 10, est_minutes: 30, recurrence: "monthly" },
-  { title: "Clear gutters", zone: "exterior", category: "maintenance", points: 30, est_minutes: 120, recurrence: "monthly", priority: "high" },
-  { title: "Organize the workshop tool wall", zone: "workshop", category: "maintenance", points: 20, est_minutes: 90, recurrence: "none" },
-  { title: "Patch & paint gallery walls between shows", zone: "gallery", category: "repair", points: 25, est_minutes: 120, recurrence: "none" },
-];
-
+/** Step one of the walkthrough: the first person in founds the house and is its host. The rest happens signed in, at /setup. */
 export async function setupHouse(_: FormState, f: FormData): Promise<FormState> {
-  if (await getSettings()) return { error: "This house is already set up. Sign in instead." };
-  const houseName = HOUSE_NAME;
+  if (await getSettings()) return { error: "This house is already set up. Log in instead." };
   // Joining is by host approval now; the old shared code is kept only as an unguessable placeholder.
   const invite = randomBytes(9).toString("base64url");
   const name = str(f, "name", 60);
   const pin = str(f, "pin", 8);
   if (!name) return { error: "Your name is required." };
   if (!validPin(pin)) return { error: "PIN must be 4–8 digits." };
+  if (pin !== str(f, "pin2", 8)) return { error: "The two PINs don't match." };
   const sb = db();
-  const { error: e1 } = await sb.from("house_settings").insert({ id: 1, house_name: houseName, invite_code: invite, timezone: isTimeZone(str(f, "timezone", 64)) ? str(f, "timezone", 64) : "UTC" });
-  if (e1) return { error: e1.message };
+  const pin_hash = await hashPin(pin);
+  // One house, id 1: if two people tap at once, the database lets only the first one through.
+  const { error: taken } = await sb
+    .from("house_settings")
+    .insert({ id: 1, house_name: HOUSE_NAME, invite_code: invite, timezone: isTimeZone(str(f, "timezone", 64)) ? str(f, "timezone", 64) : "UTC", setup_step: "look" });
+  if (taken) return { error: taken.code === "23505" ? "Someone just set up the house. Log in instead." : "Couldn't set up the house. Try again." };
   const { data: me, error } = await sb
     .from("residents")
-    .insert({
-      name,
-      handle: slugify(name),
-      pin_hash: await hashPin(pin),
-      role: "admin",
-      rules_version: 1,
-      avatar_style: oneOf(str(f, "avatar_style"), AVATAR_STYLES, "adventurer"),
-      avatar_seed: name + Math.random().toString(36).slice(2, 6),
-      weekly_commitment_hours: num(f, "hours", 8),
-    })
+    .insert({ name, handle: slugify(name), pin_hash, practice: str(f, "practice", 80) || null, role: "admin", rules_version: 1, avatar_seed: name + Math.random().toString(36).slice(2, 6) })
     .select("id")
     .single();
-  if (error) return { error: error.message };
-  if (f.get("seed") === "on") {
-    await sb.from("quests").insert(
-      STARTER_QUESTS.map((q, i) => ({ priority: "normal", ...q, created_by: me.id, due_date: addDaysISO(todayISO(), (i % 6) + 1) })),
-    );
+  if (error) {
+    // A house with no host would lock everyone out: undo, so they can try again.
+    await sb.from("house_settings").delete().eq("id", 1);
+    return { error: "Couldn't set up the house. Try again." };
   }
-  await logActivity(me.id, "joined", `${name} founded ${houseName} 🏠`);
+  await logActivity(me.id, "joined", `${name} founded ${HOUSE_NAME} 🏠`);
   await createSession(me.id);
-  redirect("/");
+  redirect("/setup");
 }
 
 export async function login(_: FormState, f: FormData): Promise<FormState> {
