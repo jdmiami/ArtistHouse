@@ -93,7 +93,7 @@ export function AdminResidentForm({ r, caps, top }: { r: Resident; caps: Cap[]; 
   );
 }
 
-export function HousePageForm({ name, welcome, rules, timezone, zones }: { name: string; welcome: string | null; rules: string | null; timezone: string; zones: string[] }) {
+export function HousePageForm({ welcome, rules, timezone, zones }: { welcome: string | null; rules: string | null; timezone: string; zones: string[] }) {
   const { state, onSubmit, pending } = useKeepForm(updateHousePage);
   return (
     <form onSubmit={onSubmit} className="space-y-3">
