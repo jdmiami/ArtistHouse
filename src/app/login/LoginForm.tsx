@@ -1,11 +1,33 @@
 "use client";
 import { useKeepForm } from "@/components/useKeepForm";
 import { useState } from "react";
-import { login } from "@/app/actions";
+import { login, loginApplicant } from "@/app/actions";
 import { avatarUrl } from "@/components/Avatar";
 import { FormMessage, SubmitButton } from "@/components/SubmitButton";
 
 type Mini = { handle: string; name: string; avatar_style: string; avatar_seed: string; avatar_bg: string };
+
+/** For people still waiting on a host. They're never listed here, so they type their name. */
+export function ApplicantLogin() {
+  const { state, onSubmit, pending } = useKeepForm(loginApplicant);
+  return (
+    <details className="card mx-auto mt-6 w-full max-w-sm p-4">
+      <summary className="cursor-pointer text-center text-sm font-semibold">Already applied? Check your application</summary>
+      <form onSubmit={onSubmit} className="mt-4 space-y-3">
+        <div>
+          <label className="label" htmlFor="ap-who">Name you applied with</label>
+          <input id="ap-who" name="who" className="input" autoComplete="name" maxLength={60} required />
+        </div>
+        <div>
+          <label className="label" htmlFor="ap-pin">PIN</label>
+          <input id="ap-pin" name="pin" className="input" type="password" inputMode="numeric" pattern="\d{4,8}" autoComplete="off" required />
+        </div>
+        <FormMessage state={state} />
+        <SubmitButton pending={pending} className="btn btn-primary w-full" pendingText="Checking…">Open my application</SubmitButton>
+      </form>
+    </details>
+  );
+}
 
 export function LoginForm({ residents, next }: { residents: Mini[]; next?: string | null }) {
   const [picked, setPicked] = useState<Mini | null>(null);

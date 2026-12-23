@@ -21,7 +21,7 @@ const LINKS = [
 
 function useActive() {
   const path = usePathname();
-  return (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  return (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/chat" && path.startsWith("/messages")));
 }
 
 /** Tab order → slide direction, like a native tab bar. Off a tab page (a quest, a profile) the page just fades in. */

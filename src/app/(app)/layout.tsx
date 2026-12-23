@@ -20,6 +20,7 @@ import { NativeBridge } from "@/components/NativeBridge";
 import { SnapQuest } from "@/components/SnapQuest";
 import { WidgetSync } from "@/components/WidgetSync";
 import { unreadHouseChat } from "@/lib/chat";
+import { getMessenger, unreadPrivate } from "@/lib/messages";
 import { getTimer } from "@/lib/timer";
 import { WorkTimer } from "@/components/WorkTimer";
 import { buildSearchIndex } from "@/lib/searchIndex";
@@ -30,7 +31,8 @@ import { getMyAlarms } from "@/lib/life";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireMe();
-  const [h, settings, chatUnread, timer, alarms] = await Promise.all([getHouse(), getSettings(), unreadHouseChat(me.id, me.chat_seen_at), getTimer(me.id), getMyAlarms(me.id)]);
+  const [h, settings, houseUnread, privateUnread, timer, alarms] = await Promise.all([getHouse(), getSettings(), unreadHouseChat(me.id, me.chat_seen_at), getMessenger().then(unreadPrivate), getTimer(me.id), getMyAlarms(me.id)]);
+  const chatUnread = houseUnread + privateUnread;
   const rulesVersion = settings?.commandments_version ?? 1;
   const mustAgree = (me.rules_version ?? 0) < rulesVersion;
   const commandments = mustAgree ? parseCommandments(settings?.commandments) : null;

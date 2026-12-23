@@ -264,6 +264,13 @@ export async function getApplicants(): Promise<Applicant[]> {
   return ((data ?? []) as Applicant[]).map((a) => ({ ...a, weekly_commitment_hours: Number(a.weekly_commitment_hours) }));
 }
 
+export type Declined = { id: string; name: string; practice: string | null; decided_at: string };
+/** Declined applications still on file. Only what a host needs to recognise and delete them. */
+export async function getDeclined(): Promise<Declined[]> {
+  const { data } = await db().from("residents").select("id,name,practice,decided_at").eq("status", "declined").order("decided_at", { ascending: false });
+  return (data ?? []) as Declined[];
+}
+
 // ---------- Rent ----------
 export type RentPerson = { id: string; name: string; handle: string; avatar_style: string; avatar_seed: string; avatar_bg: string; unit_id: string | null; room: string | null; active: boolean; rent_override: number | null; move_in: string | null; move_out: string | null };
 

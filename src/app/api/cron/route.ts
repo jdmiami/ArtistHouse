@@ -5,6 +5,7 @@ import { sendPush } from "@/lib/push";
 import { residencyNight } from "@/lib/commandments";
 import { houseTimeZone } from "@/lib/game";
 import { rentTick } from "@/lib/rent-server";
+import { DECLINED_DAYS } from "@/lib/housing";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,9 @@ export async function POST(req: Request) {
   if (!(await authorized(req))) return new Response("no", { status: 401 });
   const sb = db();
   const out: { alarms: number; residency: boolean; rent?: string[] | null } = { alarms: 0, residency: false };
+
+  // 0. Declined applications go after 30 days, with everything the person sent.
+  await sb.from("residents").delete().eq("status", "declined").lt("decided_at", new Date(Date.now() - DECLINED_DAYS * 86_400_000).toISOString());
 
   // 1. Laundry / oven / custom alarms that are due.
   const { data: due } = await sb.from("alarms").select("id,resident_id,label").is("sent_at", null).lte("fire_at", new Date().toISOString()).limit(100);

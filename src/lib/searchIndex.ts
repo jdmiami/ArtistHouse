@@ -5,7 +5,7 @@ import type { SearchItem } from "./search";
 
 const PAGES: [string, string, string][] = [
   ["Hub", "/", "🏠"], ["Quest board", "/quests", "🗡️"], ["Projects", "/projects", "🗂️"], ["Hours / work exchange", "/exchange", "⏳"],
-  ["House chat", "/chat", "💬"], ["Residents", "/residents", "👥"], ["Perks & upgrades", "/perks", "🎁"], ["Room tags (QR)", "/rooms", "🏷️"],
+  ["House chat", "/chat", "💬"], ["Private messages: write to a manager", "/messages", "✉️"], ["Residents", "/residents", "👥"], ["Perks & upgrades", "/perks", "🎁"], ["Room tags (QR)", "/rooms", "🏷️"],
   ["Scan a room tag", "/scan", "📷"], ["House rules", "/how", "📜"], ["Help & support", "/support", "🛟"],
 ];
 

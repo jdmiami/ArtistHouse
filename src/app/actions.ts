@@ -97,8 +97,8 @@ export async function login(_: FormState, f: FormData): Promise<FormState> {
   const pin = str(f, "pin", 8);
   const sb = db();
   const { data: r } = await sb.from("residents").select("id,pin_hash,failed_pins,locked_until,active,status").eq("handle", handle).maybeSingle();
-  const applicant = r && r.status !== "member";
-  if (!r || (!r.active && !applicant)) return { error: "Unknown resident." };
+  // People still applying use loginApplicant(): this one says who exists, and that must not leak for them.
+  if (!r || !r.active || r.status !== "member") return { error: "Unknown resident." };
   if (r.locked_until && Date.parse(r.locked_until) > Date.now())
     return { error: `Too many tries. Locked for ${Math.ceil((Date.parse(r.locked_until) - Date.now()) / 60000)} min.` };
   if (!(await verifyPin(pin, r.pin_hash))) {
@@ -111,7 +111,39 @@ export async function login(_: FormState, f: FormData): Promise<FormState> {
   }
   await sb.from("residents").update({ failed_pins: 0, locked_until: null }).eq("id", r.id);
   await createSession(r.id);
-  redirect(applicant ? "/welcome" : safeNext(str(f, "next", 300)) ?? "/");
+  redirect(safeNext(str(f, "next", 300)) ?? "/");
+}
+
+const NO_MATCH = "That name and PIN don't match an application. After 5 wrong tries, wait 15 minutes. Already approved? Pick your picture instead.";
+
+/**
+ * Back into the waiting room from any phone. Names of applicants are never shown on the login screen, so every
+ * failure (no such person, wrong PIN, locked) gives the same answer.
+ */
+export async function loginApplicant(_: FormState, f: FormData): Promise<FormState> {
+  const tidy = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
+  const who = tidy(str(f, "who", 60)).replace(/^@/, "");
+  const pin = str(f, "pin", 8);
+  if (!who || !validPin(pin)) return { error: NO_MATCH };
+  const { data } = await db().from("residents").select("id,name,handle,pin_hash,failed_pins,locked_until").neq("status", "member");
+  const same = (data ?? []).filter((r) => r.handle === who || tidy(r.name) === who).slice(0, 5);
+  if (!same.length) await hashPin(pin); // take as long as a real check
+  const hits: string[] = [];
+  for (const r of same) {
+    const ok = await verifyPin(pin, r.pin_hash);
+    const locked = r.locked_until && Date.parse(r.locked_until) > Date.now();
+    if (locked) continue;
+    if (ok) hits.push(r.id);
+    else {
+      const fails = (r.failed_pins ?? 0) + 1;
+      await db().from("residents").update({ failed_pins: fails, locked_until: fails >= 5 ? new Date(Date.now() + 15 * 60_000).toISOString() : null }).eq("id", r.id);
+    }
+  }
+  // Two people with the same name and PIN: opening either could show one of them the other's application.
+  if (hits.length !== 1) return { error: NO_MATCH };
+  await db().from("residents").update({ failed_pins: 0, locked_until: null }).eq("id", hits[0]);
+  await createSession(hits[0]);
+  redirect("/welcome");
 }
 
 export async function logout() {
@@ -136,7 +168,7 @@ export async function deleteMyAccount(_: FormState, f: FormData): Promise<FormSt
 
   if (!remaining.length) {
     // Last one out: the house itself goes.
-    for (const t of ["activity", "kudos", "work_logs", "quest_photos", "quest_comments", "chat_messages", "quests", "perks", "projects"]) await db().from(t).delete().not("id", "is", null);
+    for (const t of ["activity", "kudos", "work_logs", "quest_photos", "quest_comments", "chat_messages", "private_threads", "quests", "perks", "projects"]) await db().from(t).delete().not("id", "is", null);
     await db().from("residents").delete().not("id", "is", null);
     await db().from("house_settings").delete().not("id", "is", null);
   } else {

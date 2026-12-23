@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ShieldCheck, LifeBuoy, Trash2, Gift, Map, ScanLine, QrCode, Users, Smartphone, Palette, BedDouble, DoorOpen, Car, Info, Wallet } from "lucide-react";
+import { Menu, UserRound, FolderKanban, ScrollText, Download, Sparkles, ShieldCheck, LifeBuoy, Trash2, Gift, Map, ScanLine, QrCode, Users, Smartphone, Palette, BedDouble, DoorOpen, Car, Info, Wallet, Mail } from "lucide-react";
 import { isNativeApp } from "@/lib/native";
 import { SignOut } from "./SignOut";
 import { Modal } from "./NewQuest";
@@ -41,6 +41,7 @@ export function MobileMenu({ handle }: { handle: string }) {
         { href: "/residents", label: "Residents", icon: Users },
         { href: "/housing", label: "Housing", icon: BedDouble },
         { href: "/rent", label: "Rent & deposit", icon: Wallet },
+        { href: "/messages", label: "Messages", icon: Mail },
       ],
     },
   ];

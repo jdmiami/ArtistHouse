@@ -466,7 +466,7 @@ export function Wizard(p: Props) {
 
         {/* ---------- PIN ---------- */}
         <section data-step="pin" className={`${show("pin")} space-y-4 animate-fade`}>
-          <p className="text-sm text-muted">You&apos;ll sign in by tapping your face on the house screen and typing this. Face ID / fingerprint can come later.</p>
+          <p className="text-sm text-muted">You&apos;ll sign in by tapping your face on the house screen and typing this.</p>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="label" htmlFor="pin">PIN (4–8 digits)</label>

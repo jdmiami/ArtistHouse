@@ -11,6 +11,7 @@ export const TOPICS = [
   { id: "hours", label: "My hours are approved", emoji: "✅" },
   { id: "kudos", label: "Someone thanks me", emoji: "💌" },
   { id: "chat", label: "Someone @mentions me or writes on my quest", emoji: "💬" },
+  { id: "private", label: "A private message (never shows what it says)", emoji: "✉️" },
   { id: "house", label: "Residency night, and when someone asks me to move my car", emoji: "🎨" },
   { id: "join", label: "Hosts: someone asks to move in or asks for mediation", emoji: "🚪" },
   { id: "rent", label: "Rent reminders, and payments confirmed", emoji: "💸" },

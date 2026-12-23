@@ -100,3 +100,6 @@ export const STAGES = [
   { id: "call", label: "Vibe check call", emoji: "📞" },
   { id: "offer", label: "Move in", emoji: "🔑" },
 ] as const;
+
+/** Declined applications are deleted this many days after the decision. The privacy policy says so too. */
+export const DECLINED_DAYS = 30;

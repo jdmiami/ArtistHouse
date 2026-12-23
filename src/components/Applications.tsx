@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Phone, X } from "lucide-react";
-import { approveApplicant, declineApplicant, reviewApplicant } from "@/app/join-actions";
+import { Check, Phone, Trash2, X } from "lucide-react";
+import { approveApplicant, declineApplicant, deleteDeclined, reviewApplicant } from "@/app/join-actions";
 import { Avatar } from "./Avatar";
 import { haptic } from "@/lib/native";
-import { incomeMid, kindOf, usd, VIBE_QUESTIONS, VIBE_SLIDERS, type Application, type Unit, type Verdict } from "@/lib/housing";
+import { DECLINED_DAYS, incomeMid, kindOf, usd, VIBE_QUESTIONS, VIBE_SLIDERS, type Application, type Unit, type Verdict } from "@/lib/housing";
 
 type A = {
   id: string;
@@ -27,10 +27,12 @@ const ago = (iso: string | null) => {
   return m < 60 ? `${Math.max(1, m)}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
 };
 
-export function Applications({ people, spots, open }: { people: A[]; spots: SpotInfo[]; open: boolean }) {
+type Gone = { id: string; name: string; practice: string | null; on: string; goes: string };
+
+export function Applications({ people, declined, spots, open }: { people: A[]; declined: Gone[]; spots: SpotInfo[]; open: boolean }) {
   const residents = people.filter((p) => p.application?.type !== "applicant");
   const applicants = people.filter((p) => p.application?.type === "applicant");
-  if (!people.length) return null;
+  if (!people.length && !declined.length) return null;
   return (
     <section id="applications" className="scroll-mt-20 space-y-3">
       {residents.length > 0 && (
@@ -46,6 +48,13 @@ export function Applications({ people, spots, open }: { people: A[]; spots: Spot
           <p className="mb-3 text-xs text-muted">Only hosts see this. Score each part, book a vibe check call, then offer a spot.{!open && " Applications are closed for new people right now."}</p>
           <div className="space-y-3">{applicants.map((p) => <ApplicantCard key={p.id} p={p} spots={spots} />)}</div>
         </div>
+      )}
+      {declined.length > 0 && (
+        <details className="card p-4">
+          <summary className="cursor-pointer text-sm font-semibold">Declined · {declined.length}</summary>
+          <p className="mb-3 mt-2 text-xs text-muted">Each one deletes itself {DECLINED_DAYS} days after you decline it, with everything they sent. Or delete it now.</p>
+          <ul className="space-y-2">{declined.map((d) => <DeclinedRow key={d.id} d={d} />)}</ul>
+        </details>
       )}
     </section>
   );
@@ -63,6 +72,23 @@ function useAct() {
       router.refresh();
     });
   return { pending, msg, run };
+}
+
+function DeclinedRow({ d }: { d: Gone }) {
+  const { pending, msg, run } = useAct();
+  const [sure, setSure] = useState(false);
+  return (
+    <li className="tile flex items-center gap-3 p-3">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-bold">{d.name}</p>
+        <p className="truncate text-xs text-muted">Declined {d.on} · deletes itself {d.goes}</p>
+        {msg?.error && <p className="text-xs text-red">{msg.error}</p>}
+      </div>
+      <button disabled={pending} onClick={() => (sure ? run(() => deleteDeclined(d.id)) : setSure(true))} aria-label={sure ? `Yes, delete ${d.name}'s application` : `Delete ${d.name}'s application`} className="btn btn-sm shrink-0 text-red">
+        <Trash2 size={14} /> {sure ? "Yes, delete" : "Delete"}
+      </button>
+    </li>
+  );
 }
 
 function SpotSelect({ spots, value, onChange, prefer }: { spots: SpotInfo[]; value: string; onChange: (v: string) => void; prefer?: string[] }) {

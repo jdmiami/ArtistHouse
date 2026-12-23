@@ -2,10 +2,12 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Mail } from "lucide-react";
 import { getSettings } from "@/lib/data";
 import { getApplicant } from "@/lib/session";
 import { residencyLabel } from "@/lib/commandments";
-import { STAGES, type Application } from "@/lib/housing";
+import { DECLINED_DAYS, STAGES, type Application } from "@/lib/housing";
+import { getMessenger, unreadPrivate } from "@/lib/messages";
 import { Avatar } from "@/components/Avatar";
 import { SignOut } from "@/components/SignOut";
 import { Withdraw, WaitingPoll } from "./Waiting";
@@ -21,6 +23,14 @@ export default async function Welcome() {
   const at = Math.max(0, stages.findIndex((x) => x.id === (app.stage ?? "applied")));
   const call = app.call_at ? new Date(app.call_at) : null;
   const tz = s?.timezone ?? "UTC";
+  const mail = await unreadPrivate(await getMessenger());
+  const ask = (
+    <Link href="/welcome/messages" className="btn w-full">
+      <Mail size={16} /> Message a manager {mail > 0 && <span className="stamp text-pink">{mail} new</span>}
+    </Link>
+  );
+  // Same name as someone else? The handle is always unique.
+  const back = <p className="mt-4 text-xs text-muted">To come back later: Log in, then &ldquo;Already applied?&rdquo;. Your name there is <b>{a.handle}</b>, with the PIN you chose.</p>;
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))]">
@@ -32,7 +42,8 @@ export default async function Welcome() {
             <h1 className="riso mt-4 text-[2.1rem]">Not this time, {first}</h1>
             <p className="mt-2 text-muted">The hosts didn&apos;t approve this {applicant ? "application" : "account"}.</p>
             {a.decline_note && <p className="mt-3 whitespace-pre-line tile p-3 text-left text-sm">“{a.decline_note}”</p>}
-            <div className="mt-5"><Withdraw label="Clear it and start over" /></div>
+            <div className="mt-5 grid gap-2">{ask}<Withdraw label="Clear it and start over" /></div>
+            <p className="mt-4 text-xs text-muted">It deletes itself {DECLINED_DAYS} days after the decision.</p>
           </>
         ) : a.status === "member" ? (
           <>
@@ -62,7 +73,9 @@ export default async function Welcome() {
               </p>
             )}
             <p className="mt-4 text-xs text-muted">Residency nights: {s ? residencyLabel(s) : "Wednesdays"} · <Link href="/support" className="tap-link">Questions?</Link></p>
+            {back}
             <div className="mt-6 grid gap-2">
+              {ask}
               <SignOut className="btn w-full" />
               <Withdraw label={applicant ? "Withdraw my application" : "Cancel and start over"} quiet />
             </div>

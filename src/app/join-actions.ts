@@ -6,6 +6,7 @@ import { getSettings, getUnits, logActivity } from "@/lib/data";
 import { hashPin, validPin } from "@/lib/pin";
 import { createSession, destroySession, getApplicant, requireMe, can } from "@/lib/session";
 import { notifyLater } from "@/lib/push";
+import { getMessenger, getThreads } from "@/lib/messages";
 import { checkInvite } from "@/lib/invite";
 import { parseCommandments } from "@/lib/commandments";
 import { INCOME_RANGES, UNIT_KINDS, VIBE_QUESTIONS, VIBE_SLIDERS, type Application, type Verdict } from "@/lib/housing";
@@ -136,7 +137,8 @@ export async function submitApplication(_: JoinState, f: FormData): Promise<Join
   const first = name.split(" ")[0];
   notifyLater(await hostIds(), "join", {
     title: type === "applicant" ? `📨 New residency application: ${first}` : `🏠 ${first} is setting up — approve them`,
-    body: type === "applicant" ? `${practice} · ${application.income?.range}/mo` : `${practice}${unit_id ? ` · ${units.find((u) => u.id === unit_id)?.name}` : ""}`,
+    // Money never goes in an alert: lock screens are public.
+    body: type === "applicant" ? practice : `${practice}${unit_id ? ` · ${units.find((u) => u.id === unit_id)?.name}` : ""}`,
     url: "/residents#applications",
     tag: "applications",
   });
@@ -157,9 +159,13 @@ export async function withdrawApplication() {
 export async function applicationStatus(): Promise<string> {
   const a = await getApplicant();
   if (!a) return "gone";
-  if (a.status !== "pending") return a.status;
+  if (a.status === "member") return a.status;
+  // A new private message (or reading one) refreshes the waiting room too.
+  const me = await getMessenger();
+  const mail = me ? (await getThreads(me)).map((t) => `${t.lastAt}${t.unread}`).join() : "";
+  if (a.status !== "pending") return `${a.status}:${mail}`;
   const app = (a.application ?? {}) as Application;
-  return `pending:${app.stage ?? "applied"}:${app.call_at ?? ""}`;
+  return `pending:${app.stage ?? "applied"}:${app.call_at ?? ""}:${mail}`;
 }
 
 async function loadPending(id: string) {
@@ -205,6 +211,9 @@ export async function approveApplicant(id: string, opts: { hours?: number; unit_
   const app = { ...(a.application ?? {}) } as Application;
   if (opts.move_in && /^\d{4}-\d{2}-\d{2}$/.test(opts.move_in)) app.move_in = opts.move_in;
   app.stage = "offer";
+  // Income was only for deciding. Decided: gone.
+  delete app.income;
+  if (app.review) delete app.review.income;
   const patch: Record<string, unknown> = { status: "member", active: true, decided_by: me.id, decided_at: new Date().toISOString(), created_at: new Date().toISOString(), application: app };
   if (typeof opts.hours === "number" && Number.isFinite(opts.hours)) patch.weekly_commitment_hours = Math.max(0, Math.min(60, opts.hours));
   if (opts.unit_id !== undefined) patch.unit_id = unit ? unit.id : null;
@@ -235,6 +244,17 @@ export async function declineApplicant(id: string, note: string) {
     .eq("id", id);
   await changed();
   return { ok: `Declined. ${a.name.split(" ")[0]} will see${note.trim() ? " your note" : " it"} next time they open the app.` };
+}
+
+/** Hosts: delete a declined application now instead of waiting for the 30 days. Everything they sent goes, private messages too. */
+export async function deleteDeclined(id: string) {
+  const me = await requireMe();
+  if (!can(me, "people")) return { error: "Only hosts can delete applications." };
+  if (!isUuid(id)) return { error: "Not found." };
+  const { data, error } = await db().from("residents").delete().eq("id", id).eq("status", "declined").select("id");
+  if (error || !data?.length) return { error: "That one is already gone." };
+  await changed();
+  return { ok: "Deleted." };
 }
 
 /** Residents agree to the current commandments (first time, or after they change). */

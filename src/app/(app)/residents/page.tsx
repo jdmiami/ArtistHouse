@@ -2,9 +2,9 @@ import { RoleChips } from "@/components/RoleChips";
 import Link from "next/link";
 import { requireMe, can } from "@/lib/session";
 import { InviteQR } from "@/components/InviteQR";
-import { getApplicants, getHouse, getSettings, getUnits, profileOf } from "@/lib/data";
+import { getApplicants, getDeclined, getHouse, getSettings, getUnits, profileOf } from "@/lib/data";
 import { Applications } from "@/components/Applications";
-import { occupancy } from "@/lib/housing";
+import { DECLINED_DAYS, occupancy } from "@/lib/housing";
 import { todayISO } from "@/lib/game";
 import { fmtHours } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
@@ -14,13 +14,15 @@ import { PageHead, plural } from "@/components/Zine";
 export default async function ResidentsPage() {
   const me = await requireMe();
   const host = can(me, "people");
-  const [h, applicants, units, settings] = await Promise.all([getHouse(), host ? getApplicants() : Promise.resolve([]), getUnits(), getSettings()]);
+  const [h, applicants, declinedRows, units, settings] = await Promise.all([getHouse(), host ? getApplicants() : Promise.resolve([]), host ? getDeclined() : Promise.resolve([]), getUnits(), getSettings()]);
   const people = [...h.active].sort((a, b) => a.name.localeCompare(b.name));
   const spots = occupancy(units, h.residents, todayISO()).map(({ unit, free, living }) => ({ unit, free, living: living.map((l) => ({ id: l.id })) }));
+  const day = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: settings?.timezone ?? "UTC" });
+  const declined = declinedRows.map((d) => ({ id: d.id, name: d.name, practice: d.practice, on: day(Date.parse(d.decided_at)), goes: day(Date.parse(d.decided_at) + DECLINED_DAYS * 86_400_000) }));
   return (
     <div className="space-y-4 md:space-y-5">
       <PageHead title="Residents" sub="Everyone in the house, A→Z. Levels show experience, not worth." action={host && <InviteQR />} />
-      {host && <Applications people={applicants} spots={spots} open={!!settings?.applications_open} />}
+      {host && <Applications people={applicants} declined={declined} spots={spots} open={!!settings?.applications_open} />}
       <div className="tilt grid grid-cols-2 gap-3.5 pt-1 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
         {people.map((r) => {
           const { level, stats, badges } = profileOf(h, r);

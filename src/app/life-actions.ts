@@ -119,12 +119,14 @@ export async function requestMediation(withId: string | null, note: string): Pro
   const other = withId && isUuid(withId) ? h.active.find((r) => r.id === withId && r.id !== me.id) : null;
   const { count } = await db().from("mediations").select("id", { count: "exact", head: true }).eq("from_id", me.id).neq("status", "resolved");
   if ((count ?? 0) >= 3) return { error: "You have 3 open requests — the hosts are on it." };
+  const hosts = h.active.filter((r) => can(r, "people") && r.id !== me.id && r.id !== other?.id).map((r) => r.id);
+  if (other && can(other, "people") && !hosts.length && !can(me, "people"))
+    return { error: `${other.name.split(" ")[0]} is the only host, so there's nobody else in the app to send this to. Nothing was saved. Talk to someone you both trust.` };
   const { error } = await db().from("mediations").insert({ from_id: me.id, with_id: other?.id ?? null, note: clean(note, 1000) || null });
   if (error) return { error: "Couldn't send the request." };
-  const hosts = h.active.filter((r) => can(r, "people") && r.id !== me.id && r.id !== other?.id).map((r) => r.id);
   notifyLater(hosts, "join", { title: "🕊️ Someone asked for a mediated conversation", body: `${me.name.split(" ")[0]} would like help${other ? ` with ${other.name.split(" ")[0]}` : ""}. Open to schedule it.`, url: "/how#conflict", tag: "mediation" });
   await changed();
-  return { ok: "Sent to the hosts privately. They'll schedule a mediated conversation." };
+  return { ok: other && can(other, "people") ? `Sent to the hosts privately. ${other.name.split(" ")[0]} can't see it.` : "Sent to the hosts privately. They'll schedule a mediated conversation." };
 }
 
 export async function updateMediation(id: string, status: "scheduled" | "resolved", when?: string | null): Promise<R> {
@@ -136,6 +138,7 @@ export async function updateMediation(id: string, status: "scheduled" | "resolve
     .from("mediations")
     .update({ status, handled_by: me.id, updated_at: new Date().toISOString(), ...(Number.isFinite(t) ? { scheduled_for: new Date(t).toISOString() } : {}) })
     .eq("id", id)
+    .or(`with_id.is.null,with_id.neq.${me.id}`) // not theirs to run, and to them it doesn't exist
     .select("from_id,with_id,scheduled_for")
     .maybeSingle();
   if (!data) return { error: "Not found." };

@@ -311,7 +311,7 @@ export function MediationTools({ people, meId, host, list, founder }: { people: 
         }}
       >
         <h3 className="marker text-xl leading-tight">Schedule a mediated conversation</h3>
-        <p className="mb-3 text-sm text-muted">Private. Only the hosts see it, and they&apos;ll set a time with {founder}.</p>
+        <p className="mb-3 text-sm text-muted">Private. Only the hosts see it, and they&apos;ll set a time with {founder}. If it&apos;s about a host, name them and they won&apos;t see it.</p>
         <label className="label" htmlFor="md-with">With <span className="normal-case tracking-normal text-muted">(optional)</span></label>
         <select id="md-with" className="input" value={withId} onChange={(e) => setWithId(e.target.value)}>
           <option value="">Rather not say yet</option>

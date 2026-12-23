@@ -11,5 +11,3 @@ export function LegalShell({ title, updated, children }: { title: string; update
     </main>
   );
 }
-
-export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "";

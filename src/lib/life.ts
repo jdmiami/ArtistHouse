@@ -42,7 +42,8 @@ export const getParking = cache(async () => {
 
 export async function getMediations(meId: string, host: boolean) {
   let q = db().from("mediations").select("*").order("created_at", { ascending: false }).limit(50);
-  if (!host) q = q.eq("from_id", meId);
+  // A host never sees a request about themselves.
+  q = host ? q.or(`with_id.is.null,with_id.neq.${meId}`) : q.eq("from_id", meId);
   const { data } = await q;
   return (data ?? []) as Mediation[];
 }

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { applicationStatus, withdrawApplication } from "@/app/join-actions";
+import { clearOfflineData } from "@/components/Offline";
 import { haptic } from "@/lib/native";
 
 /** Checks every few seconds (and whenever the screen comes back) until a host decides. */
@@ -44,7 +45,7 @@ export function WaitingPoll() {
 export function Withdraw({ label, quiet }: { label: string; quiet?: boolean }) {
   const [sure, setSure] = useState(false);
   return (
-    <form action={withdrawApplication}>
+    <form action={withdrawApplication} onSubmit={clearOfflineData}>
       {sure ? (
         <button className="btn w-full border-red/40 text-red">Yes — delete it</button>
       ) : (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Mail } from "lucide-react";
 import { requireMe } from "@/lib/session";
 import { getHouse, profileOf } from "@/lib/data";
 import { CATEGORIES, fmtHours, questXp, timeAgo } from "@/lib/game";
@@ -53,6 +54,7 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
             <div className="mx-auto mt-3 max-w-md sm:mx-0"><XPBar progress={level.progress} /></div>
             <p className="mt-1 text-xs text-muted">{stats.xp} XP · {level.toNext} to next level</p>
             {r.bio && <p className="mt-3 max-w-xl whitespace-pre-wrap text-sm max-sm:mx-auto">{r.bio}</p>}
+            {!isMe && r.active && capsOf(r).size > 0 && <Link href={`/messages/${r.handle}`} className="btn btn-sm mt-4"><Mail size={14} /> Message privately</Link>}
             {isMe && <div className="mt-4"><EditProfileButton me={me} canSetHours={can(me, "hours")} /></div>}
           </div>
         </div>
