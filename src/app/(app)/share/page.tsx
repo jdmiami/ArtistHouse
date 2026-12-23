@@ -1,6 +1,7 @@
 import { requireMe } from "@/lib/session";
 import { getHouse } from "@/lib/data";
 import { ShareToQuest } from "@/components/ShareToQuest";
+import { PageHead } from "@/components/Zine";
 
 export const metadata = { title: "Add a shared photo" };
 
@@ -16,7 +17,7 @@ export default async function SharePage() {
     .map((q) => ({ id: q.id, title: q.title, mine: q.assignee_id === me.id, done: q.status === "done", photos: h.photos.filter((p) => p.quest_id === q.id).length }));
   return (
     <div className="mx-auto max-w-lg space-y-4">
-      <h1 className="text-2xl font-bold">Add a photo to a quest</h1>
+      <PageHead title="Add a photo to a quest" />
       <ShareToQuest quests={quests} />
     </div>
   );

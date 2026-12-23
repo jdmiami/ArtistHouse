@@ -25,40 +25,39 @@ export default async function Welcome() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))]">
       <WaitingPoll />
-      <div className="card relative overflow-hidden p-6 text-center">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-lime/20 blur-3xl" />
-        <Avatar r={a} size={96} className="relative mx-auto animate-float" />
+      <div className="card tape relative p-6 pt-8 text-center">
+        <div className="polaroid mx-auto w-36 -rotate-2"><Avatar r={a} size={280} fill /></div>
         {a.status === "declined" ? (
           <>
-            <h1 className="mt-4 text-2xl font-bold">Not this time, {first}</h1>
+            <h1 className="riso mt-4 text-[2.1rem]">Not this time, {first}</h1>
             <p className="mt-2 text-muted">The hosts didn&apos;t approve this {applicant ? "application" : "account"}.</p>
-            {a.decline_note && <p className="mt-3 whitespace-pre-line rounded-xl border border-line bg-well p-3 text-left text-sm">“{a.decline_note}”</p>}
+            {a.decline_note && <p className="mt-3 whitespace-pre-line tile p-3 text-left text-sm">“{a.decline_note}”</p>}
             <div className="mt-5"><Withdraw label="Clear it and start over" /></div>
           </>
         ) : a.status === "member" ? (
           <>
-            <h1 className="mt-4 text-2xl font-bold">Your account is paused</h1>
+            <h1 className="riso mt-4 text-[2.1rem]">Your account is paused</h1>
             <p className="mt-2 text-muted">A host paused it. Talk to them to switch it back on.</p>
             <div className="mt-5"><SignOut className="btn w-full" /></div>
           </>
         ) : (
           <>
             <p className="pixel mt-4 text-[10px] text-pink">{s?.house_name}</p>
-            <h1 className="mt-1 text-2xl font-bold">You&apos;re in line, {first} ✦</h1>
+            <h1 className="riso mt-1 text-[2.1rem]">You&apos;re in line, {first}</h1>
             <p className="mt-2 text-muted">
               {applicant ? "Your application is with the hosts." : "A host just needs to approve you."} This screen opens the house by itself the moment they do.
             </p>
             <ol className="mt-5 space-y-2 text-left">
               {stages.map((x, k) => (
-                <li key={x.id} className={`flex items-center gap-3 rounded-xl border p-3 text-sm ${k < at ? "border-lime/30 text-muted" : k === at ? "border-lime bg-lime/10 font-semibold" : "border-line text-muted"}`}>
+                <li key={x.id} className={`tile flex items-center gap-3 p-3 text-sm ${k < at ? "text-muted" : k === at ? "on font-semibold" : "text-muted"}`}>
                   <span className="text-xl">{k < at ? "✅" : x.emoji}</span>
                   <span className="flex-1">{x.label}</span>
-                  {k === at && <span className="h-2 w-2 animate-pulse rounded-full bg-lime" aria-label="current step" />}
+                  {k === at && <span className="stamp text-lime">Now</span>}
                 </li>
               ))}
             </ol>
             {call && (
-              <p className="mt-4 rounded-xl border border-cyan/40 bg-cyan/10 p-3 text-sm">
+              <p className="tile mt-4 p-3 text-sm">
                 📞 Vibe check call: <b>{call.toLocaleString("en-US", { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz })}</b>
               </p>
             )}

@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { requireMe } from "@/lib/session";
 import { getHouse, suggestAssignee } from "@/lib/data";
 import { fmtHours, questXp, relDue } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
-import { Ring } from "@/components/Bars";
 import { QuestBoard } from "@/components/QuestBoard";
 import { NewQuestButton } from "@/components/NewQuest";
 import { ProjectButton } from "@/components/ProjectForm";
@@ -13,6 +11,8 @@ import { ProjectCrew } from "@/components/ProjectCrew";
 import { XPBar } from "@/components/Bars";
 import { canRunProject } from "@/lib/roles";
 import { projectTree, upgradeDues } from "@/lib/perks";
+import { BackLink, InkBlock, plural } from "@/components/Zine";
+import { printOf } from "@/lib/theme";
 
 const lead0 = (h: Awaited<ReturnType<typeof getHouse>>, id: string | null) => h.residents.find((r) => r.id === id);
 
@@ -47,29 +47,27 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const next = suggestAssignee(h);
   return (
     <div className="space-y-5">
-      <Link href={parent ? `/projects/${parent.id}` : "/projects"} className="btn btn-ghost btn-sm"><ArrowLeft size={14} /> {parent ? `${parent.emoji} ${parent.title}` : "Projects"}</Link>
-      <section className="card relative overflow-hidden p-5 sm:p-6" style={{ borderTop: `3px solid ${p.color}` }}>
-        <div className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full blur-3xl" style={{ background: `${p.color}2a` }} />
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
-          <span className="text-5xl animate-float sm:text-6xl">{p.emoji}</span>
-          <div className="flex-1">
-            {p.kind === "upgrade" && <p className="chip mb-2 border-amber/40 text-amber">🏗️ House upgrade · free work</p>}
-            <h1 className="text-2xl font-bold sm:text-3xl">{p.title}</h1>
-            {p.description && <p className="mt-2 whitespace-pre-wrap text-muted">{p.description}</p>}
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-              {lead && <Link href={`/residents/${lead.handle}`} className="chip"><Avatar r={lead} size={18} /> Led by {lead.name}</Link>}
-              {p.due_date && <span className="chip">🎯 {relDue(p.due_date)}</span>}
-              <span className="chip">⏳ {fmtHours(minutes)} logged</span>
-              {runs && <ProjectButton project={p} residents={h.active} />}
-            </div>
+      <BackLink href={parent ? `/projects/${parent.id}` : "/projects"}>{parent ? `${parent.emoji} ${parent.title}` : "Projects"}</BackLink>
+      <section className="card overflow-hidden">
+        <InkBlock color={p.color} className="flex items-center gap-4 border-b-[1.5px] border-text p-5">
+          <span className="sticker h-20 w-20 text-4xl sm:h-24 sm:w-24 sm:text-5xl">{p.emoji}</span>
+          <div className="ml-auto text-right">
+            <p className="marker text-5xl leading-none sm:text-6xl">{treeQs.length ? Math.round((treeDone / treeQs.length) * 100) : 0}%</p>
+            <p className="mt-1 text-sm font-semibold">{treeQs.length ? `${treeDone} of ${plural(treeQs.length, "quest")} done` : "No quests yet"}</p>
           </div>
-          <Ring value={treeQs.length ? treeDone / treeQs.length : 0} size={96} color={p.color}>
-            <span className="text-xl font-bold">{treeQs.length ? Math.round((treeDone / treeQs.length) * 100) : 0}%</span>
-            <span className="text-[10px] text-muted">{treeDone}/{treeQs.length}</span>
-          </Ring>
-        </div>
+        </InkBlock>
+        <div className="p-5">
+          {p.kind === "upgrade" && <p className="stamp mb-3 text-amber">House upgrade · free work</p>}
+          <h1 className="riso text-[2.1rem] sm:text-5xl">{p.title}</h1>
+          {p.description && <p className="mt-2 max-w-2xl whitespace-pre-wrap text-muted">{p.description}</p>}
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+            {lead && <Link href={`/residents/${lead.handle}`} className="chip"><Avatar r={lead} size={20} /> Led by {lead.name}</Link>}
+            {p.due_date && <span className="chip">Due {relDue(p.due_date)}</span>}
+            {minutes > 0 && <span className="chip">{fmtHours(minutes)} logged</span>}
+            {runs && <ProjectButton project={p} residents={h.active} />}
+          </div>
         {contrib.size > 0 && (
-          <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
+          <div className="tear mt-5 flex flex-wrap gap-2 pt-4">
             <span className="label mr-2 self-center">Crew</span>
             {[...contrib.entries()].map(([rid, xp]) => {
               const r = h.residents.find((x) => x.id === rid);
@@ -77,6 +75,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             })}
           </div>
         )}
+        </div>
       </section>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
         <ProjectCrew projectId={p.id} rows={crewRows} everyone={h.active} meId={me.id} runs={runs} />
@@ -92,12 +91,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               const sl = h.residents.find((r) => r.id === sp.lead_id);
               return (
                 <li key={sp.id}>
-                  <Link href={`/projects/${sp.id}`} className="flex items-center gap-3 rounded-xl border border-line p-3 active:bg-text/5">
+                  <Link href={`/projects/${sp.id}`} className="tile flex items-center gap-3 p-3 active:translate-y-px">
                     <span className="text-2xl">{sp.emoji}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{sp.title}</span>
-                      <span className="block text-xs text-muted">{sl ? `🧭 ${sl.name.split(" ")[0]} · ` : ""}{sd}/{sq.length} quests</span>
-                      <span className="mt-1.5 block"><XPBar progress={sq.length ? sd / sq.length : 0} height={5} color={sp.color} /></span>
+                      <span className="marker block truncate text-lg leading-tight">{sp.title}</span>
+                      <span className="block text-xs text-muted">{sl ? `🧭 ${sl.name.split(" ")[0]} · ` : ""}{sq.length ? `${sd} of ${plural(sq.length, "quest")} done` : "No quests yet"}</span>
+                      <span className="mt-1.5 block"><XPBar progress={sq.length ? sd / sq.length : 0} height={6} color={printOf(sp.color)} /></span>
                     </span>
                   </Link>
                 </li>
@@ -109,7 +108,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       </div>
 
       {perk && perk.free_hours_each > 0 && (
-        <section className="card border-amber/40 p-5" aria-label="Free work">
+        <section className="card p-5" aria-label="Free work">
           <h2 className="pixel mb-1 text-sm text-amber">🏗️ Free work · {perk.free_hours_each}h each</h2>
           <p className="mb-3 text-xs text-muted">The owner bought {perk.title} for the house. Setting it up is free work — log hours on these quests; they earn XP but don&apos;t count toward work-exchange.</p>
           <ul className="grid gap-2 sm:grid-cols-2">

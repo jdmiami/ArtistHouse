@@ -109,16 +109,16 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   if (!open || typeof document === "undefined") return null;
   // Portal to <body> so no parent stacking context (transforms, animations) can paint over the sheet.
   return createPortal(
-    <div className="animate-fade vv-fit fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm md:items-center md:p-4" onClick={onClose}>
+    <div className="animate-fade vv-fit fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center md:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-label={title}
-        className="card animate-sheet sheet-max w-full max-w-xl overflow-y-auto overscroll-contain rounded-b-none bg-panel px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:rounded-b-[18px] md:pt-5"
+        className="card animate-sheet sheet-max w-full max-w-xl overflow-y-auto overscroll-contain rounded-b-none bg-panel px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:rounded-b-md md:pt-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-text/20 md:hidden" aria-hidden />
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="pixel text-sm">{title}</h2>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="marker riso text-2xl leading-tight">{title}</h2>
           <button onClick={onClose} className="btn btn-ghost btn-sm" aria-label="Close"><X size={16} /></button>
         </div>
         {children}

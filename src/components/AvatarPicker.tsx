@@ -2,6 +2,7 @@
 import { useId, useState } from "react";
 import { Dices } from "lucide-react";
 import { AVATAR_BGS, AVATAR_STYLES } from "@/lib/game";
+import { printOf } from "@/lib/theme";
 import { avatarUrl } from "./Avatar";
 
 export function AvatarPicker({ initial }: { initial?: { style: string; seed: string; bg: string } }) {
@@ -18,7 +19,7 @@ export function AvatarPicker({ initial }: { initial?: { style: string; seed: str
       <input type="hidden" name="avatar_bg" value={bg} />
       <div className="flex flex-col items-center gap-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={avatarUrl(r)} src={avatarUrl(r)} alt="Your avatar" className="h-32 w-32 rounded-[28%] animate-pop shadow-[0_0_40px_-8px_var(--lime)]" />
+        <img key={avatarUrl(r)} src={avatarUrl(r)} alt="Your avatar" className="photo h-32 w-32 -rotate-2 animate-pop" />
         <button type="button" onClick={reroll} className="btn btn-sm">
           <Dices size={14} /> Reroll
         </button>
@@ -36,7 +37,7 @@ export function AvatarPicker({ initial }: { initial?: { style: string; seed: str
                 className={`rounded-xl p-0.5 transition ${style === s ? "ring-2 ring-lime" : "opacity-70 hover:opacity-100"}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={avatarUrl({ avatar_style: s, avatar_seed: seed, avatar_bg: bg })} alt={s} className="aspect-square w-full rounded-[28%]" loading="lazy" />
+                <img src={avatarUrl({ avatar_style: s, avatar_seed: seed, avatar_bg: bg })} alt={s} className="photo aspect-square w-full" loading="lazy" />
               </button>
             ))}
           </div>
@@ -50,8 +51,8 @@ export function AvatarPicker({ initial }: { initial?: { style: string; seed: str
                 key={c}
                 onClick={() => setBg(c)}
                 aria-label={`Background #${c}`}
-                className={`h-9 w-9 rounded-full transition ${bg === c ? "ring-2 ring-text ring-offset-2 ring-offset-[var(--ink)]" : ""}`}
-                style={{ background: `#${c}` }}
+                className={`h-9 w-9 rounded-full border-[1.5px] border-text/70 ${bg === c ? "ring-2 ring-text ring-offset-2 ring-offset-[var(--ink)]" : ""}`}
+                style={{ background: printOf(c) }}
               />
             ))}
           </div>

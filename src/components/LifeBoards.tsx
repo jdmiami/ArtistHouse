@@ -7,6 +7,7 @@ import { addGuest, askToMove, checkIn, park, removeGuest, setGoal, tellGoal, unp
 import { spotLabel } from "@/lib/commandments";
 import { haptic } from "@/lib/native";
 import { Avatar } from "./Avatar";
+import { InkBlock } from "./Zine";
 
 type R = { ok?: string; error?: string };
 type P = { id: string; name: string; handle: string; avatar_style: string; avatar_seed: string; avatar_bg: string };
@@ -28,7 +29,7 @@ function useRun() {
 }
 const Msg = ({ m }: { m: R | null }) => (m ? <p role="status" className={`text-sm ${m.error ? "text-red" : "text-lime"}`}>{m.error ?? m.ok}</p> : null);
 const first = (n: string) => n.split(" ")[0];
-const OUTCOME = { done: { l: "Nailed it", e: "🏆", c: "bg-lime/15 text-lime" }, partial: { l: "Progress", e: "🌗", c: "bg-cyan/15 text-cyan" }, missed: { l: "Still on it", e: "🌱", c: "bg-amber/15 text-amber" } } as const;
+const OUTCOME = { done: { l: "Nailed it", e: "🏆", c: "text-lime" }, partial: { l: "Progress", e: "🌗", c: "text-cyan" }, missed: { l: "Still on it", e: "🌱", c: "text-amber" } } as const;
 
 // ---------------- Residency night ----------------
 
@@ -63,20 +64,24 @@ export function ResidencyBoard({ night, nextWeek, prev, goals, checkedIn, people
   const byId = new Map(people.map((p) => [p.id, p]));
   return (
     <div className="space-y-4">
-      <section className={`card relative overflow-hidden p-5 sm:p-6 ${cd.live ? "border-pink/50" : ""}`}>
-        <div className="pointer-events-none absolute -right-8 -top-10 h-48 w-48 rounded-full bg-pink/20 blur-3xl" />
-        <p className="pixel text-[10px] text-pink">Artist Residency Program</p>
-        <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Residency night</h1>
-        <p className="mt-1 text-muted">{when} · goal setting + show &amp; tell</p>
-        <p className={`mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${cd.live ? "animate-pulse bg-pink text-ink" : "bg-text/10"}`} suppressHydrationWarning>{cd.label || "…"}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button className={`btn ${here ? "" : "btn-primary"}`} disabled={pending || here || !cd.canCheckIn} onClick={() => run(checkIn)}>
-            {here ? <><Check size={16} /> Checked in</> : "I'm here ✦"}
-          </button>
-          {!cd.canCheckIn && !here && <span className="text-xs text-muted">Check-in opens 30 min before.</span>}
-          <div className="flex -space-x-2">{checkedIn.map((id) => byId.get(id)).filter(Boolean).map((p) => <Avatar key={p!.id} r={p!} size={28} ring />)}</div>
+      <section className="card overflow-hidden">
+        <InkBlock color="ff4fd8" className="border-b-[1.5px] border-text px-5 pb-6 pt-5 sm:px-7">
+          <p className="pixel text-[10px]">Artist Residency Program</p>
+          <h1 className="mt-3 text-[3.1rem] !leading-[.92] sm:text-7xl">Residency night</h1>
+          <p className={`stamp mt-4 !text-sm ${cd.live ? "text-red" : ""}`} suppressHydrationWarning>{cd.label || "…"}</p>
+        </InkBlock>
+        <div className="p-5 sm:px-7">
+          <p className="font-semibold">{when}</p>
+          <p className="text-sm text-muted">Goal setting, then show &amp; tell.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button className={`btn ${here ? "" : "btn-primary"}`} disabled={pending || here || !cd.canCheckIn} onClick={() => run(checkIn)}>
+              {here ? <><Check size={16} /> Checked in</> : "I'm here ✦"}
+            </button>
+            {!cd.canCheckIn && !here && <span className="text-xs text-muted">Check-in opens 30 min before.</span>}
+            <div className="flex -space-x-1.5">{checkedIn.map((id) => byId.get(id)).filter(Boolean).map((p) => <Avatar key={p!.id} r={p!} size={34} />)}</div>
+          </div>
+          <div className="mt-2"><Msg m={msg} /></div>
         </div>
-        <div className="mt-2"><Msg m={msg} /></div>
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
@@ -85,7 +90,7 @@ export function ResidencyBoard({ night, nextWeek, prev, goals, checkedIn, people
       </section>
 
       <section className="card p-5">
-        <h2 className="pixel mb-3 text-sm text-lime">Everyone&apos;s goals for this night</h2>
+        <h2 className="pixel mb-1 text-sm">Everyone&apos;s goals for this night</h2>
         <ul className="divide-y divide-line">
           {people.map((p) => {
             const g = tonight.find((x) => x.resident_id === p.id);
@@ -98,7 +103,7 @@ export function ResidencyBoard({ night, nextWeek, prev, goals, checkedIn, people
                   {g?.result && <p className="mt-1 text-xs text-muted">“{g.result}”</p>}
                   {g?.link && <a className="tap-link text-xs text-cyan" href={g.link} target="_blank" rel="noopener noreferrer">See the work ↗</a>}
                 </div>
-                {g?.outcome && <span className={`chip shrink-0 text-[11px] ${OUTCOME[g.outcome].c}`}>{OUTCOME[g.outcome].e} {OUTCOME[g.outcome].l}</span>}
+                {g?.outcome && <span className={`stamp mt-1 shrink-0 !text-[10px] ${OUTCOME[g.outcome].c}`}>{OUTCOME[g.outcome].l}</span>}
               </li>
             );
           })}
@@ -127,7 +132,7 @@ function GoalCard({ title, hint, week, goal, tell }: { title: string; hint: stri
   const [link, setLink] = useState(goal?.link ?? "");
   return (
     <div className="card p-5">
-      <h2 className="font-bold">{title}</h2>
+      <h2 className="marker text-[1.4rem] leading-tight">{title}</h2>
       <p className="mb-3 text-sm text-muted">{hint}</p>
       {editing ? (
         <form
@@ -141,11 +146,11 @@ function GoalCard({ title, hint, week, goal, tell }: { title: string; hint: stri
         </form>
       ) : (
         <>
-          <p className="rounded-xl bg-well p-3 text-[15px]">{goal?.goal}</p>
-          <button className="btn btn-sm mt-2" onClick={() => setEditing(true)}>Edit</button>
+          <p className="border-l-[3px] border-lime py-1 pl-3 text-[17px] font-semibold leading-snug [overflow-wrap:anywhere]">{goal?.goal}</p>
+          <button className="btn btn-sm mt-3" onClick={() => setEditing(true)}>Edit</button>
           {tell && goal && (
-            <div className="mt-4 border-t border-line pt-3">
-              <p className="label">Show &amp; tell — how did it go?</p>
+            <div className="tear mt-4 pt-3">
+              <p className="label">Show &amp; tell: how did it go?</p>
               <input className="input" value={result} onChange={(e) => setResult(e.target.value)} maxLength={600} placeholder="A line about it (optional)" aria-label="How it went" />
               <input className="input mt-2" value={link} onChange={(e) => setLink(e.target.value)} maxLength={300} inputMode="url" placeholder="Link to the work (optional)" aria-label="Link to the work" />
               <div className="mt-2 grid grid-cols-3 gap-2">
@@ -182,13 +187,12 @@ export function GuestBook({ guests, people, meId, host, today }: { guests: Guest
     const h = byId.get(g.host_id);
     return (
       <li key={g.id} className="flex items-center gap-3 py-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-violet/20 text-lg" aria-hidden>🚪</span>
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">{g.name}</p>
-          <p className="text-xs text-muted">{g.arrives === g.leaves ? fmtDay(g.arrives) : `${fmtDay(g.arrives)} → ${fmtDay(g.leaves)}`} · host {h ? first(h.name) : "?"}</p>
+                <div className="min-w-0 flex-1">
+          <p className="marker text-[1.5rem] leading-tight [overflow-wrap:anywhere]">{g.name}</p>
+          <p className="mt-0.5 text-xs text-muted">{g.arrives === g.leaves ? fmtDay(g.arrives) : `${fmtDay(g.arrives)} → ${fmtDay(g.leaves)}`} · with {h ? first(h.name) : "?"}</p>
           {g.note && <p className="text-xs text-muted">{g.note}</p>}
         </div>
-        {h && <Avatar r={h} size={28} />}
+        {h && <Avatar r={h} size={34} />}
         {(g.host_id === meId || host) && (
           <button className="btn btn-sm" disabled={pending} aria-label={`Remove ${g.name}`} onClick={() => run(() => removeGuest(g.id))}><Trash2 size={14} /></button>
         )}
@@ -198,7 +202,7 @@ export function GuestBook({ guests, people, meId, host, today }: { guests: Guest
   return (
     <div className="space-y-4">
       <form
-        className="card p-5"
+        className="card tape relative p-5"
         onSubmit={(e) => {
           e.preventDefault();
           run(() => addGuest(name, arrives, leaves < arrives ? arrives : leaves, note), (r) => {
@@ -209,7 +213,7 @@ export function GuestBook({ guests, people, meId, host, today }: { guests: Guest
           });
         }}
       >
-        <h2 className="font-bold">Having someone over?</h2>
+        <h2 className="marker text-[1.4rem] leading-tight">Having someone over?</h2>
         <p className="mb-3 text-sm text-muted">Every guest has a host. You&apos;re fully accountable for yours.</p>
         <label className="label" htmlFor="g-name">Guest&apos;s name</label>
         <input id="g-name" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoComplete="off" />
@@ -224,11 +228,11 @@ export function GuestBook({ guests, people, meId, host, today }: { guests: Guest
       </form>
 
       <section className="card p-5">
-        <h2 className="pixel mb-1 text-sm text-violet">In the house now ({now.length})</h2>
+        <h2 className="pixel mb-1 text-sm">In the house now ({now.length})</h2>
         {now.length ? <ul className="divide-y divide-line">{now.map(row)}</ul> : <p className="py-2 text-sm text-muted">No guests today.</p>}
         {soon.length > 0 && (
           <>
-            <h2 className="pixel mb-1 mt-5 text-sm text-cyan">Coming up</h2>
+            <h2 className="pixel mb-1 mt-5 text-sm">Coming up</h2>
             <ul className="divide-y divide-line">{soon.map(row)}</ul>
           </>
         )}
@@ -249,20 +253,22 @@ export function ParkingBoard({ parked, people, meId, driveway }: { parked: Parke
   const slots = Array.from({ length: driveway }, (_, i) => `d${i + 1}`);
   const at = (spot: string) => parked.filter((p) => p.spot === spot);
 
-  const who = (p: Parked) => {
+  const who = (p: Parked, bay = false) => {
     const r = byId.get(p.resident_id);
     const me = p.resident_id === meId;
     return (
-      <div key={p.resident_id} className="flex items-center gap-2">
-        {r && <Avatar r={r} size={26} />}
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{me ? "You" : r ? first(r.name) : "Someone"}</p>
-          {p.car && <p className="truncate text-xs text-muted">{p.car}</p>}
+      <div key={p.resident_id} className={bay ? "space-y-2" : "flex items-center gap-3"}>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {r && <Avatar r={r} size={34} />}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold">{me ? "You" : r ? first(r.name) : "Someone"}</p>
+            {p.car && <p className="truncate text-xs text-muted">{p.car}</p>}
+          </div>
         </div>
         {me ? (
-          <button className="btn btn-sm" disabled={pending} onClick={() => run(unpark)}>Leave</button>
+          <button className={`btn btn-sm ${bay ? "w-full" : ""}`} disabled={pending} onClick={() => run(unpark)}>Leave</button>
         ) : (
-          <button className="btn btn-sm" disabled={pending} onClick={() => run(() => askToMove(p.resident_id))}>Ask to move</button>
+          <button className={`btn btn-sm ${bay ? "w-full !px-1" : ""}`} disabled={pending} onClick={() => run(() => askToMove(p.resident_id))}>Ask to move</button>
         )}
       </div>
     );
@@ -278,20 +284,19 @@ export function ParkingBoard({ parked, people, meId, driveway }: { parked: Parke
       </section>
 
       <section className="card p-5">
-        <h2 className="pixel mb-1 text-sm text-amber">Driveway · {driveway} cars</h2>
-        <p className="mb-3 text-xs text-muted">Park smart: no one gets blocked.</p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <h2 className="marker text-[1.4rem] leading-tight">Driveway</h2>
+        <p className="mb-4 text-xs text-muted">{driveway - slots.filter((s) => at(s).length).length} of {driveway} free. Park smart: no one gets blocked.</p>
+        {/* Seen from above: painted bays either side of the lane. */}
+        <div className="relative grid grid-cols-2 gap-x-7 before:absolute before:inset-y-1 before:left-1/2 before:border-l-2 before:border-dashed before:border-text/30">
           {slots.map((s, i) => {
             const p = at(s)[0];
+            const line = `min-h-[7.25rem] border-text/70 border-t-[3px] p-2.5 ${i % 2 ? "border-r-[3px]" : "border-l-[3px]"} ${i >= slots.length - 2 ? "border-b-[3px]" : ""}`;
             return p ? (
-              <div key={s} className={`rounded-2xl border p-3 ${p.resident_id === meId ? "border-lime/50 bg-lime/5" : "border-line bg-well"}`}>
-                <p className="pixel mb-2 text-[10px] text-muted">{i + 1}</p>
-                {who(p)}
-              </div>
+              <div key={s} className={`${line} ${p.resident_id === meId ? "bg-lime/12" : "bg-text/[.04]"}`}>{who(p, true)}</div>
             ) : (
-              <button key={s} disabled={pending} onClick={() => run(() => park(s, car))} className="flex min-h-[5.5rem] flex-col items-start rounded-2xl border border-dashed border-line p-3 text-left transition hover:border-lime/60 active:scale-[.98]">
-                <span className="pixel text-[10px] text-muted">{i + 1}</span>
-                <span className="mt-auto flex items-center gap-1 text-sm text-lime"><Car size={14} /> Park here</span>
+              <button key={s} disabled={pending} onClick={() => run(() => park(s, car))} className={`${line} flex flex-col items-center justify-center gap-1 active:bg-lime/15 md:hover:bg-lime/10`}>
+                <span className="marker text-4xl leading-none text-text/25" aria-hidden>{i + 1}</span>
+                <span className="flex items-center gap-1.5 text-sm font-bold text-lime"><Car size={15} /> Park here</span>
               </button>
             );
           })}
@@ -301,10 +306,10 @@ export function ParkingBoard({ parked, people, meId, driveway }: { parked: Parke
       {(["grass", "street"] as const).map((s) => (
         <section key={s} className="card p-5">
           <div className="mb-2 flex items-center gap-3">
-            <h2 className="pixel flex-1 text-sm text-cyan">{spotLabel(s)} ({at(s).length})</h2>
+            <h2 className="marker flex-1 text-[1.4rem] leading-tight">{spotLabel(s)}</h2>
             {mine?.spot !== s && <button className="btn btn-sm" disabled={pending} onClick={() => run(() => park(s, car))}><Car size={14} /> Park here</button>}
           </div>
-          <div className="space-y-2">{at(s).length ? at(s).map(who) : <p className="text-sm text-muted">Nobody.</p>}</div>
+          <div className="space-y-2">{at(s).length ? at(s).map((p) => who(p)) : <p className="text-sm text-muted">Nobody parked here.</p>}</div>
         </section>
       ))}
     </div>

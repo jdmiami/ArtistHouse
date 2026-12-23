@@ -39,7 +39,7 @@ export function LevelUp({ handle, level, title, badges }: { handle: string; leve
 
   if (!m) return null;
   return (
-    <div className="animate-fade fixed inset-0 z-[70] grid place-items-center bg-ink/90 p-6 backdrop-blur-md" onClick={dismiss} role="dialog" aria-label={m.kind === "level" ? "Level up" : "Badge unlocked"}>
+    <div className="animate-fade fixed inset-0 z-[70] grid place-items-center bg-ink/90 p-6" onClick={dismiss} role="dialog" aria-label={m.kind === "level" ? "Level up" : "Badge unlocked"}>
       <div key={queue.length} className="levelup-pop text-center">
         {m.kind === "level" ? (
           <>

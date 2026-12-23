@@ -48,7 +48,7 @@ export default async function QuestsPage({ searchParams }: { searchParams: SP })
         <NewQuestButton residents={h.active} projects={h.projects} suggestion={next ? { name: next.r.name, reason: next.reason } : null} defaults={{ zone: sp.zone, project_id: sp.project }} openOnParam />
       </div>
 
-      <div className="flex flex-col gap-2.5 md:gap-3 md:rounded-[18px] md:border md:border-line md:bg-text/[.03] md:p-3">
+      <div className="flex flex-col gap-2.5 md:gap-3 md:rounded-md md:border md:border-line md:bg-text/[.03] md:p-3">
         <form className="flex gap-2" action="/quests" role="search">
           {Object.entries(sp).filter(([k, v]) => k !== "q" && v).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
           <input name="q" type="search" enterKeyHint="search" defaultValue={sp.q} placeholder="Search quests…" className="input" />

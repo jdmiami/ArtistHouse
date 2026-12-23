@@ -5,7 +5,7 @@ import { getChat } from "@/lib/chat";
 import { ChatThread } from "@/components/ChatThread";
 import { getTimer } from "@/lib/timer";
 import { StartTimerButton } from "@/components/WorkTimer";
-import { ArrowLeft, BadgeCheck, CalendarClock, Clock, Repeat } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import { can, requireMe } from "@/lib/session";
 import { canRunProject } from "@/lib/roles";
 import { projectTree } from "@/lib/perks";
@@ -14,6 +14,7 @@ import { getHouse } from "@/lib/data";
 import { categoryById, fmtHours, isOverdue, priorityById, questXp, RECURRENCES, relDue, STATUSES, timeAgo, zoneById } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
 import { QuestActions } from "@/components/QuestActions";
+import { BackLink, Stub } from "@/components/Zine";
 import { DeleteQuestButton, EditQuestButton, VerifyQuestButton } from "@/components/Buttons";
 
 export default async function QuestPage({ params }: { params: Promise<{ id: string }> }) {
@@ -37,27 +38,30 @@ export default async function QuestPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <Link href="/quests" className="btn btn-ghost btn-sm"><ArrowLeft size={14} /> Quest board</Link>
-      <article className="card relative overflow-hidden p-5 sm:p-7" style={{ borderTop: `3px solid ${pr.color}` }}>
+      <BackLink href="/quests">Quest board</BackLink>
+      <article className="card relative overflow-hidden p-5 sm:p-7" style={{ borderLeft: `7px solid ${pr.color}` }}>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="chip">{status.emoji} {status.label}</span>
-          <span className="chip" style={{ color: inkOf(pr.color) }}>{pr.label}</span>
+          <span className={`stamp mr-1.5 ${q.status === "done" ? "text-lime" : q.priority === "urgent" ? "text-red" : ""}`}>{q.status !== "done" && q.priority === "urgent" ? "Urgent" : status.label}</span>
+          {q.priority === "urgent" ? <span className="chip">{status.emoji} {status.label}</span> : <span className="chip" style={{ color: inkOf(pr.color) }}>{pr.label}</span>}
           <span className="chip">{categoryById(q.category).emoji} {categoryById(q.category).label}</span>
           <Link href={`/quests?zone=${z.id}`} className="chip">{z.emoji} {z.name}</Link>
           {upgrade && <span className="chip border-amber/40 text-amber" title="House upgrade: hours here are free work, not counted toward work-exchange">🏗️ Free work</span>}
           {q.verified_by && <span className="chip text-cyan"><BadgeCheck size={12} /> verified by {who(q.verified_by)?.name}</span>}
         </div>
-        <h1 className={`mt-3 text-2xl font-bold sm:text-3xl ${q.status === "done" ? "line-through opacity-70" : ""}`}>{q.title}</h1>
+        <h1 className={`riso mt-3 text-[2.1rem] [overflow-wrap:anywhere] sm:text-5xl ${q.status === "done" ? "line-through opacity-70" : ""}`}>{q.title}</h1>
         {q.description && <p className="mt-3 whitespace-pre-wrap text-muted">{q.description}</p>}
 
-        <dl className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          <div className="rounded-xl bg-text/5 p-3"><dt className="label">Reward</dt><dd className="pixel text-lime">+{questXp(q)} XP</dd></div>
-          <div className="rounded-xl bg-text/5 p-3"><dt className="label">Estimate</dt><dd className="flex items-center gap-1"><Clock size={13} /> {fmtHours(q.est_minutes)}</dd></div>
-          <div className="rounded-xl bg-text/5 p-3"><dt className="label">Due</dt><dd className={`flex items-center gap-1 ${isOverdue(q) ? "text-red" : ""}`}><CalendarClock size={13} /> {q.due_date ? relDue(q.due_date) : "—"}</dd></div>
-          <div className="rounded-xl bg-text/5 p-3"><dt className="label">Repeats</dt><dd className="flex items-center gap-1"><Repeat size={13} /> {RECURRENCES.find((r) => r.id === q.recurrence)?.label}</dd></div>
-        </dl>
+        <Stub
+          className="mt-5 grid-cols-2 sm:grid-cols-4"
+          cells={[
+            { label: "Reward", value: <span className="text-lime">+{questXp(q)} XP</span> },
+            { label: "Takes", value: fmtHours(q.est_minutes) },
+            { label: "Due", value: <span className={isOverdue(q) ? "text-red" : ""}>{q.due_date ? relDue(q.due_date) : "Any time"}</span> },
+            { label: "Repeats", value: RECURRENCES.find((r) => r.id === q.recurrence)?.label },
+          ]}
+        />
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 tear pt-4">
           <div className="flex items-center gap-3 text-sm">
             {assignee ? (
               <Link href={`/residents/${assignee.handle}`} className="flex items-center gap-2"><Avatar r={assignee} size={32} /> <span><span className="text-muted">On it:</span> {assignee.name}</span></Link>

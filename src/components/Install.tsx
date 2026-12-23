@@ -83,7 +83,7 @@ export function InstallCard() {
   };
   if (hidden || (platform !== "android" && platform !== "ios")) return null;
   return (
-    <section className="card animate-fade order-1 flex items-center gap-3 border-lime/30 bg-lime/[.06] p-3 sm:p-4 lg:order-none lg:col-span-3" aria-label="Install the app">
+    <section className="card animate-fade order-1 flex items-center gap-3 p-3 sm:p-4 lg:order-none lg:col-span-3" aria-label="Install the app">
       <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-lime/15 text-lime"><Smartphone size={22} /></div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold">Put the house on your home screen</p>
@@ -134,7 +134,7 @@ function InstallSteps({ platform, onInstall }: { platform: Platform | null; onIn
           Scroll and tap <b className="inline-flex items-center gap-1">Add to Home Screen <SquarePlus size={15} className="text-cyan" /></b>.
         </Step>
         <Step n={3}>Tap <b>Add</b>, then open <b>Artist House</b> from your home screen. If it asks, sign in once more there; it remembers you after that.</Step>
-        <li className="rounded-xl border border-line bg-well p-3 text-xs text-muted">
+        <li className="tile p-3 text-xs text-muted">
           Notifications on iPhone need iOS 16.4 or newer and only work from the home-screen app.
         </li>
       </ol>

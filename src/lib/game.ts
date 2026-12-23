@@ -136,10 +136,10 @@ export const CATEGORIES: { id: Category; label: string; emoji: string }[] = [
 export const categoryById = (id: string) => CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0];
 
 export const PRIORITIES: { id: Priority; label: string; color: string; bonus: number }[] = [
-  { id: "low", label: "Low", color: "#8b8aa6", bonus: 0 },
-  { id: "normal", label: "Normal", color: "#3df2ff", bonus: 0 },
-  { id: "high", label: "High", color: "#ffb13d", bonus: 5 },
-  { id: "urgent", label: "Urgent", color: "#ff4f6d", bonus: 10 },
+  { id: "low", label: "Low", color: "#a59c8d", bonus: 0 },
+  { id: "normal", label: "Normal", color: "#62c3bb", bonus: 0 },
+  { id: "high", label: "High", color: "#f2b84a", bonus: 5 },
+  { id: "urgent", label: "Urgent", color: "#d8434e", bonus: 10 },
 ];
 export const priorityById = (id: string) => PRIORITIES.find((p) => p.id === id) ?? PRIORITIES[1];
 

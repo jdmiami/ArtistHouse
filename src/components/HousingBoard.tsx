@@ -34,10 +34,10 @@ export function HousingBoard({ rows, people, host, meId, myUnit, open }: { rows:
   return (
     <div className="space-y-4">
       {host && (
-        <section className={`card p-4 ${open ? "border-pink/40" : "border-line"}`}>
+        <section className="card p-4">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <h2 className="pixel text-sm text-pink">Residency applications</h2>
+              <h2 className="marker text-xl leading-tight">Residency applications</h2>
               <p className="mt-1 text-sm text-muted">{open ? "Open — anyone with the join link can apply." : "Closed — set everyone who lives here up first, then open."}</p>
             </div>
             <button
@@ -46,9 +46,9 @@ export function HousingBoard({ rows, people, host, meId, myUnit, open }: { rows:
               aria-label="Applications open"
               disabled={pending}
               onClick={() => run(() => setApplicationsOpen(!open))}
-              className={`relative h-8 w-14 shrink-0 rounded-full transition ${open ? "bg-pink" : "bg-text/15"}`}
+              className={`relative h-9 w-16 shrink-0 rounded-full border-[1.5px] border-text ${open ? "bg-pink" : "bg-well"}`}
             >
-              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${open ? "left-7" : "left-1"}`} />
+              <span className={`absolute top-1 h-[26px] w-[26px] rounded-full border-[1.5px] border-text bg-panel transition-all ${open ? "left-[31px]" : "left-1"}`} />
             </button>
           </div>
           {open && (
@@ -72,8 +72,8 @@ export function HousingBoard({ rows, people, host, meId, myUnit, open }: { rows:
       )}
 
       {!myUnit && (
-        <section className="card border-amber/40 p-4">
-          <h2 className="font-bold">Which spot is yours?</h2>
+        <section className="card tape relative p-4 pt-5">
+          <h2 className="marker text-xl leading-tight">Which spot is yours?</h2>
           <p className="mb-2 text-sm text-muted">So the house knows who lives where.</p>
           <select className="input" defaultValue="" disabled={pending} onChange={(e) => e.target.value && run(() => assignUnit(meId, e.target.value))} aria-label="My spot">
             <option value="">Choose…</option>
@@ -86,34 +86,34 @@ export function HousingBoard({ rows, people, host, meId, myUnit, open }: { rows:
 
       {groups.map(({ k, rows: rs }) => (
         <section key={k.id}>
-          <h2 className="pixel mb-2 text-xs text-muted">{k.emoji} {k.label}</h2>
+          <h2 className="pixel mb-2 mt-5 text-xs">{k.emoji} {k.label}</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {rs.map((r) => (
-              <div key={r.unit.id} className={`card p-4 ${r.free ? "border-lime/40" : ""}`}>
+              <div key={r.unit.id} className="card flex flex-col p-4">
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold">{r.unit.name}</p>
+                    <p className="marker text-[1.35rem] leading-tight">{r.unit.name}</p>
                     <p className="text-xs text-muted">{r.unit.description}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold">{usd(r.unit.price_month)}</p>
-                    <p className="text-[11px] text-muted">/month</p>
+                  {/* A price tag on a string. */}
+                  <p className="flex shrink-0 items-center gap-1.5 rounded-r-[4px] rounded-l-full border-[1.5px] border-text/80 bg-gold py-1 pl-1.5 pr-2.5 text-[#1c1712]"><span className="h-2 w-2 rounded-full border-[1.5px] border-[#1c1712] bg-panel" aria-hidden /><b>{usd(r.unit.price_month)}</b><span className="text-[11px]">/mo</span></p>
+                </div>
+                {/* Nobody here and a host looking: the stamp sits beside the controls instead of on a row of its own. */}
+                {!(host && !r.living.length) && (
+                  <div className="mt-3 flex min-h-8 flex-wrap items-center gap-2 pb-3">
+                    {r.living.map((p) => (
+                      <Link key={p.id} href={`/residents/${p.handle}`} className="tap-link !gap-2 !px-0 text-sm font-semibold">
+                        <Avatar r={p} size={32} /> {p.name.split(" ")[0]}
+                      </Link>
+                    ))}
+                    <SpotStamp r={r} className="ml-auto" />
                   </div>
-                </div>
-                <div className="mt-3 flex items-center gap-2">
-                  {r.living.map((p) => (
-                    <Link key={p.id} href={`/residents/${p.handle}`} className="flex items-center gap-1.5 rounded-full bg-text/5 py-0.5 pl-0.5 pr-2 text-xs font-semibold">
-                      <Avatar r={p} size={24} /> {p.name.split(" ")[0]}
-                    </Link>
-                  ))}
-                  <span className={`chip ml-auto ${r.free ? "border-lime/50 text-lime" : r.opening ? "border-amber/50 text-amber" : ""}`}>
-                    {r.free ? (r.living.length ? "Opening now" : "Free") : r.opening ? `Opens ${fmtDay(r.opening)}` : "Taken"}
-                  </span>
-                </div>
+                )}
                 {host && (
-                  <div className="mt-3 flex gap-2 border-t border-line pt-3">
+                  <div className={`flex items-center gap-2 ${r.living.length ? "tear mt-auto pt-3" : "mt-auto pt-4"}`}>
+                    {!r.living.length && <SpotStamp r={r} className="mr-1 shrink-0" />}
                     <select
-                      className="input flex-1 py-2 text-sm"
+                      className="input min-w-0 flex-1 py-2 text-sm"
                       value=""
                       disabled={pending}
                       onChange={(e) => e.target.value && run(() => assignUnit(e.target.value, r.unit.id))}
@@ -191,8 +191,16 @@ function UnitForm({ unit, onDone, onDelete }: { unit: Unit | null; onDone: () =>
       <FormMessage state={state} />
       <div className="flex gap-2">
         <SubmitButton pending={pending} className="btn btn-primary flex-1">{unit ? "Save" : "Add spot"}</SubmitButton>
-        {unit && (sure ? <button type="button" className="btn border-red/40 text-red" onClick={() => onDelete(unit.id)}>Delete</button> : <button type="button" className="btn" aria-label="Delete spot" onClick={() => setSure(true)}><Trash2 size={16} /></button>)}
+        {unit && (sure ? <button type="button" className="btn text-red" onClick={() => onDelete(unit.id)}>Delete</button> : <button type="button" className="btn" aria-label="Delete spot" onClick={() => setSure(true)}><Trash2 size={16} /></button>)}
       </div>
     </form>
+  );
+}
+
+function SpotStamp({ r, className }: { r: Row; className: string }) {
+  return (
+    <span className={`stamp ${className} ${r.free ? "text-lime" : r.opening ? "text-amber" : "text-muted"}`}>
+      {r.free ? (r.living.length ? "Opening now" : "Free") : r.opening ? `Opens ${fmtDay(r.opening)}` : "Taken"}
+    </span>
   );
 }

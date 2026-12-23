@@ -68,7 +68,7 @@ export function ThemePicker({ compact = false }: { compact?: boolean }) {
     apply(p);
   };
   return (
-    <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-3 gap-1 rounded-2xl border border-line bg-well p-1">
+    <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-3 gap-1 tile p-1">
       {OPTS.map(({ id, label, icon: Icon }) => (
         <button
           key={id}

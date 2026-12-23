@@ -31,9 +31,9 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
     return (
       <Shell house={s.house_name}>
         <div className="card space-y-4 p-6 text-center">
-          <p className="text-5xl">🌱</p>
-          <h2 className="text-2xl font-bold">Applications open soon</h2>
-          <p className="text-muted">The house is setting everyone up in the app first. Check back in a little while — here&apos;s what we offer:</p>
+          <p><span className="sticker h-20 w-20 text-4xl">🌱</span></p>
+          <h2 className="marker text-3xl leading-tight">Applications open soon</h2>
+          <p className="text-muted">The house is setting everyone up in the app first. Check back in a little while. Here&apos;s what we offer:</p>
           <Spots kinds={kinds} />
           <Link href="/join" className="btn w-full">Back</Link>
         </div>
@@ -44,7 +44,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   if (type) {
     return (
       <Shell house={s.house_name}>
-        {problem && <p role="alert" className="card mb-4 border-amber/40 p-3 text-sm text-amber">{problem} You can still continue — a host approves you either way.</p>}
+        {problem && <p role="alert" className="card mb-4 p-3 text-sm text-amber">{problem} You can still continue. A host approves you either way.</p>}
         <Wizard
           type={type}
           houseName={s.house_name}
@@ -63,20 +63,20 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   // The two doors.
   return (
     <Shell house={s.house_name}>
-      {problem && <p role="alert" className="card mb-4 border-amber/40 p-3 text-sm text-amber">{problem}</p>}
-      <div className="grid gap-3">
-        <Link href="/join?as=resident" className="card card-hover block p-5">
-          <p className="text-3xl">🏠</p>
-          <h2 className="mt-2 text-xl font-bold">I live here</h2>
-          <p className="mt-1 text-sm text-muted">Set up your character, agree to the commandments, pick a PIN. A host approves you — no email.</p>
-          <p className="mt-3 text-sm font-bold text-lime">Set me up →</p>
+      {problem && <p role="alert" className="card mb-4 p-3 text-sm text-amber">{problem}</p>}
+      <div className="grid gap-5">
+        <Link href="/join?as=resident" className="card card-hover tape relative block p-5 pt-6">
+          <span className="sticker float-right ml-3 h-14 w-14 text-2xl">🏠</span>
+          <h2 className="marker text-3xl leading-tight">I live here</h2>
+          <p className="mt-1 text-sm text-muted">Set up your character, agree to the commandments, pick a PIN. A host approves you. No email needed.</p>
+          <p className="btn btn-primary mt-4 w-full">Set me up →</p>
         </Link>
-        <Link href="/join?as=applicant" className={`card card-hover block p-5 ${s.applications_open ? "" : "opacity-80"}`}>
-          <p className="text-3xl">🎨</p>
-          <h2 className="mt-2 text-xl font-bold">Apply for a residency</h2>
+        <Link href="/join?as=applicant" className="card card-hover block p-5">
+          <span className="sticker float-right ml-3 h-14 w-14 text-2xl">🎨</span>
+          <h2 className="marker text-3xl leading-tight">Apply for a residency</h2>
           <p className="mt-1 text-sm text-muted">Monthly residencies for working artists: your art, your budget, a vibe check, then a call with a host.</p>
           <div className="mt-3"><Spots kinds={kinds} compact /></div>
-          <p className={`mt-3 text-sm font-bold ${s.applications_open ? "text-pink" : "text-muted"}`}>{s.applications_open ? "Apply →" : "Opening soon"}</p>
+          {s.applications_open ? <p className="btn mt-4 w-full">Apply →</p> : <p className="stamp mt-4 text-amber">Opening soon</p>}
         </Link>
       </div>
       <p className="mt-6 text-center text-sm text-muted">
@@ -91,7 +91,7 @@ function Shell({ house, children }: { house: string; children: React.ReactNode }
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))]">
       <div className="mb-5 text-center">
         <p className="pixel text-[10px] uppercase tracking-widest text-pink">Make Artist House Great Again</p>
-        <h1 className="mt-1 text-2xl font-bold">{house}</h1>
+        <h1 className="riso mt-1 text-4xl">{house}</h1>
       </div>
       {children}
     </main>
@@ -100,9 +100,9 @@ function Shell({ house, children }: { house: string; children: React.ReactNode }
 
 function Spots({ kinds, compact }: { kinds: ReturnType<typeof kindsOnOffer>; compact?: boolean }) {
   return (
-    <ul className={`grid gap-1.5 text-left ${compact ? "text-xs" : "text-sm"}`}>
+    <ul className={`clear-both divide-y divide-line border-y-[1.5px] border-text/80 text-left ${compact ? "text-xs" : "text-sm"}`}>
       {kinds.map((k) => (
-        <li key={k.kind} className="flex items-center gap-2 rounded-xl border border-line px-3 py-2">
+        <li key={k.kind} className="flex items-center gap-2 py-2.5">
           <span>{k.emoji}</span>
           <span className="min-w-0 flex-1 truncate">{k.total > 1 ? `${k.total} × ` : ""}{k.label}</span>
           <span className={`shrink-0 text-xs ${k.open ? "text-lime" : "text-muted"}`}>

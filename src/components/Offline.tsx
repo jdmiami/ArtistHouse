@@ -7,6 +7,8 @@ import { CloudOff, RefreshCw } from "lucide-react";
 import { logHours } from "@/app/actions";
 import { QUEUE_EVENT, readQueue, toFormData, writeQueue } from "@/lib/offlineQueue";
 
+// Set for a few seconds after a sync, so a page that was already loading while the hours went in knows it's out of date.
+const JUST_SYNCED = "ah-just-synced";
 const WARM = ["/", "/quests", "/projects", "/exchange", "/residents", "/how"];
 
 function useOnline() {
@@ -72,7 +74,7 @@ export function Offline({ handle, profile }: { handle: string; profile: string }
         try {
           const r = await logHours(undefined, toFormData(e));
           writeQueue(readQueue().filter((x) => x.at !== e.at || x.handle !== e.handle));
-          if (r?.ok) sent++; // an invalid entry (r.error) is dropped: retrying won't fix it
+          if (r?.ok) sessionStorage.setItem(JUST_SYNCED, String(++sent)); // an invalid entry (r.error) is dropped: retrying won't fix it
         } catch {
           break; // still unreachable; try again on the next "online"
         }
@@ -80,17 +82,36 @@ export function Offline({ handle, profile }: { handle: string; profile: string }
       syncing.current = false;
       if (sent) {
         setSynced(sent);
-        setTimeout(() => setSynced(0), 4000);
+        setTimeout(() => {
+          setSynced(0);
+          sessionStorage.removeItem(JUST_SYNCED);
+        }, 4000);
         router.refresh();
       }
     })();
   }, [online, queued, handle, router]);
 
+  // You moved on mid-sync: this page may have been built just before the hours landed. Refresh it and say so.
+  useEffect(() => {
+    const n = Number(sessionStorage.getItem(JUST_SYNCED));
+    if (!n) return;
+    sessionStorage.removeItem(JUST_SYNCED);
+    const show = setTimeout(() => {
+      setSynced(n);
+      router.refresh();
+    }, 0);
+    const hide = setTimeout(() => setSynced(0), 4000);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
+  }, [router]);
+
   if (online && !queued && !synced) return null;
   return (
     <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+.5rem)] z-[55] mx-auto max-w-md md:bottom-6 md:top-auto" role="status">
       <div
-        className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-sm font-semibold shadow-lg backdrop-blur-xl ${
+        className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-sm font-semibold ${
           !online ? "border-amber/40 bg-tint-amber text-amber" : synced ? "border-lime/40 bg-tint-lime text-lime" : "border-cyan/40 bg-tint-cyan text-cyan"
         }`}
       >

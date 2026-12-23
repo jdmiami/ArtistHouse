@@ -34,15 +34,15 @@ export function Applications({ people, spots, open }: { people: A[]; spots: Spot
   return (
     <section id="applications" className="scroll-mt-20 space-y-3">
       {residents.length > 0 && (
-        <div className="card border-lime/40 p-4">
-          <h2 className="pixel mb-1 text-sm text-lime">🏠 Setting up · {residents.length}</h2>
+        <div className="card p-4">
+          <h2 className="marker mb-1 text-2xl leading-tight">Setting up · {residents.length}</h2>
           <p className="mb-3 text-xs text-muted">People who say they live here. Check the spot and approve.</p>
           <div className="space-y-3">{residents.map((p) => <ResidentRow key={p.id} p={p} spots={spots} />)}</div>
         </div>
       )}
       {applicants.length > 0 && (
-        <div className="card border-pink/40 p-4">
-          <h2 className="pixel mb-1 text-sm text-pink">📨 Residency applications · {applicants.length}</h2>
+        <div className="card p-4">
+          <h2 className="marker mb-1 text-2xl leading-tight">Residency applications · {applicants.length}</h2>
           <p className="mb-3 text-xs text-muted">Only hosts see this. Score each part, book a vibe check call, then offer a spot.{!open && " Applications are closed for new people right now."}</p>
           <div className="space-y-3">{applicants.map((p) => <ApplicantCard key={p.id} p={p} spots={spots} />)}</div>
         </div>
@@ -86,7 +86,7 @@ function ResidentRow({ p, spots }: { p: A; spots: SpotInfo[] }) {
   const [note, setNote] = useState("");
   const app = p.application ?? {};
   return (
-    <div data-person={p.name} className="rounded-2xl border border-line p-3">
+    <div data-person={p.name} className="tile p-3">
       <div className="flex items-center gap-3">
         <Avatar r={p} size={48} />
         <div className="min-w-0 flex-1">
@@ -105,7 +105,7 @@ function ResidentRow({ p, spots }: { p: A; spots: SpotInfo[] }) {
       {declining && (
         <div className="mt-2 flex gap-2">
           <input className="input flex-1" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for them (optional)" maxLength={500} />
-          <button disabled={pending} onClick={() => run(() => declineApplicant(p.id, note))} className="btn border-red/40 text-red">Decline</button>
+          <button disabled={pending} onClick={() => run(() => declineApplicant(p.id, note))} className="btn text-red">Decline</button>
         </div>
       )}
       {msg && <p className={`mt-2 text-sm ${msg.error ? "text-red" : "text-lime"}`}>{msg.error ?? msg.ok}</p>}
@@ -154,7 +154,7 @@ function ApplicantCard({ p, spots }: { p: A; spots: SpotInfo[] }) {
   const unitPrice = spots.find((s) => s.unit.id === unit)?.unit.price_month;
 
   return (
-    <details data-person={p.name} className="group rounded-2xl border border-line p-3 open:border-pink/40" open>
+    <details data-person={p.name} className="group tile p-3" open>
       <summary className="flex cursor-pointer list-none items-center gap-3">
         <Avatar r={p} size={48} />
         <div className="min-w-0 flex-1">
@@ -243,7 +243,7 @@ function ApplicantCard({ p, spots }: { p: A; spots: SpotInfo[] }) {
           {declining && (
             <div className="mt-2 flex gap-2">
               <input className="input flex-1" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Kind note for them (optional)" maxLength={500} />
-              <button disabled={pending} onClick={() => run(() => declineApplicant(p.id, note))} className="btn border-red/40 text-red">Decline</button>
+              <button disabled={pending} onClick={() => run(() => declineApplicant(p.id, note))} className="btn text-red">Decline</button>
             </div>
           )}
         </div>
@@ -255,7 +255,7 @@ function ApplicantCard({ p, spots }: { p: A; spots: SpotInfo[] }) {
 
 function Part({ title, verdict, onPick, children }: { title: string; verdict?: Verdict; onPick: (v: Verdict) => void; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-line p-3">
+    <div className="tile p-3">
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <p className="font-semibold">{title}</p>
         <Score value={verdict} onPick={onPick} label={title.replace(/^\S+\s/, "")} />

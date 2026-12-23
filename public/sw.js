@@ -1,6 +1,6 @@
 // Artist House service worker: keeps the pages you've opened available offline.
 // Static assets: cache-first. Pages: network-first, falling back to the last copy. API (except avatars): network only.
-const V = "ah-v5";
+const V = "ah-v6";
 const STATIC = `${V}-static`;
 const PAGES = `${V}-pages`;
 const IMG = `${V}-img`;
@@ -30,10 +30,10 @@ async function warm(urls) {
         const res = await fetch(u, { credentials: "same-origin" });
         if (!isHtml(res)) return;
         const html = await res.clone().text();
-        await pages.put(u, res);
-        // Also keep the scripts and styles the page needs, so it works (not just shows) offline.
+        // The scripts and styles it needs come first, so a saved page always works (not just shows) offline.
         const assets = [...new Set(html.match(/\/_next\/static\/[^"'\s)]+/g) || [])];
-        await Promise.all(assets.map(async (a) => (await stat.match(a)) || stat.add(a).catch(() => {})));
+        await Promise.all(assets.map(async (a) => (await stat.match(a)) || stat.add(a)));
+        await pages.put(u, res);
       } catch {}
     }),
   );

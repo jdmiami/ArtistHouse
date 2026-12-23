@@ -9,9 +9,9 @@ export async function GET(req: Request) {
     ? (url.searchParams.get("style") as (typeof AVATAR_STYLES)[number])
     : "adventurer";
   const seed = (url.searchParams.get("seed") ?? "house").slice(0, 64);
-  const bg = /^[0-9a-f]{6}$/i.test(url.searchParams.get("bg") ?? "") ? url.searchParams.get("bg")! : "c6ff3d";
+  const bg = /^[0-9a-f]{6}$/i.test(url.searchParams.get("bg") ?? "") ? url.searchParams.get("bg")! : "c6cd58";
   const style = collection[styleName] as Parameters<typeof createAvatar>[0];
-  const svg = createAvatar(style, { seed, backgroundColor: [bg], radius: 22 }).toString();
+  const svg = createAvatar(style, { seed, backgroundColor: [bg] }).toString();
   return new Response(svg, {
     headers: {
       "Content-Type": "image/svg+xml",

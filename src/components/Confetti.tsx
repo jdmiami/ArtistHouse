@@ -4,7 +4,7 @@ import { haptic } from "@/lib/native";
 export function burst(n = 70) {
   haptic("success"); // a little thunk you can feel
   if (typeof document === "undefined" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const colors = ["#c6ff3d", "#ff4fd8", "#3df2ff", "#ffb13d", "#9b7bff"];
+  const colors = ["#c6cd58", "#ee86b7", "#62c3bb", "#f2b84a", "#a892ea"];
   const root = document.createElement("div");
   root.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:100;overflow:hidden";
   for (let i = 0; i < n; i++) {

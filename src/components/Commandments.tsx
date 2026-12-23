@@ -36,11 +36,11 @@ export function CommandmentCard({ c }: { c: Commandment }) {
   const tool = c.tool ? TOOL_LINK[c.tool] : null;
   return (
     <article className="card flex flex-col p-5">
-      <div className="flex items-start gap-3">
-        <span className="pixel grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pink/15 text-sm text-pink">{c.n}</span>
-        <h2 className="min-w-0 flex-1 text-lg font-bold leading-snug">{c.title} <span aria-hidden>{c.emoji}</span></h2>
+      <div className="flex items-start gap-4">
+        <span className="marker riso-teal w-9 shrink-0 text-center text-6xl leading-[.8] text-pink">{c.n}</span>
+        <h2 className="marker min-w-0 flex-1 text-[1.6rem] leading-[1.05]">{c.title} <span aria-hidden>{c.emoji}</span></h2>
       </div>
-      <ul className="mt-3 flex-1 space-y-2 text-[15px]">
+      <ul className="tear mt-4 flex-1 space-y-2 pt-3 text-[15px]">
         {c.points.map((p, i) => (
           <li key={i}>
             <p className="flex gap-2"><span aria-hidden className="text-pink">•</span><span>{p.text}</span></p>
@@ -65,19 +65,19 @@ export function AcceptSheet({ list, closing, version, first }: { list: Commandme
   if (gone) return null;
   const all = ok.size === list.length;
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-labelledby="accept-title">
-      <div className="vv-fit flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-3xl border border-line bg-panel shadow-2xl sm:rounded-3xl">
-        <div className="border-b border-line p-5">
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="accept-title">
+      <div className="vv-fit flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-md border-[1.5px] border-text bg-panel sm:rounded-md">
+        <div className="border-b-[1.5px] border-text p-5">
           <p className="pixel text-[10px] text-pink">{first ? "Before you start" : "The commandments changed"}</p>
-          <h2 id="accept-title" className="mt-1 text-xl font-bold">The Artist House {list.length} Commandments</h2>
+          <h2 id="accept-title" className="marker riso mt-1 text-[1.7rem] leading-tight">The Artist House {list.length} Commandments</h2>
           <p className="mt-1 text-sm text-muted">Read each one and tap <b>I&apos;m in</b>.</p>
         </div>
         <ol className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-5">
           {list.map((c) => {
             const yes = ok.has(c.n);
             return (
-              <li key={c.n} className={`rounded-2xl border p-4 transition ${yes ? "border-lime/50 bg-lime/5" : "border-line"}`}>
-                <p className="font-bold">{c.n}. {c.title} {c.emoji}</p>
+              <li key={c.n} className={`tile p-4 ${yes ? "on" : ""}`}>
+                <p className="marker text-xl leading-tight">{c.n}. {c.title} {c.emoji}</p>
                 <ul className="mt-1 space-y-1 text-sm text-muted">{c.points.map((p, i) => <li key={i}>• {p.text}</li>)}</ul>
                 <button
                   className={`btn btn-sm mt-3 ${yes ? "btn-primary" : ""}`}
@@ -97,9 +97,9 @@ export function AcceptSheet({ list, closing, version, first }: { list: Commandme
               </li>
             );
           })}
-          {closing && <p className="py-2 text-center font-bold text-pink">{closing}</p>}
+          {closing && <p className="marker py-2 text-center text-xl text-pink">{closing}</p>}
         </ol>
-        <div className="border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="border-t-[1.5px] border-text p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button className="btn btn-primary w-full" disabled={!all || pending} onClick={() => run(() => acceptCommandments(version).then(() => ({ ok: "Thank you 🖤" })), () => setGone(true))}>
             {all ? "I agree to all of them 🖤" : `${list.length - ok.size} to go`}
           </button>
@@ -166,13 +166,13 @@ export function TraceTools({ zones, alarms }: { zones: { id: string; name: strin
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <form
-        className="rounded-2xl border border-line p-4"
+        className="tile p-4"
         onSubmit={(e) => {
           e.preventDefault();
           run(() => reportTrace(zone, note), (r) => !r.error && setNote(""));
         }}
       >
-        <h3 className="font-bold">Spotted a trace?</h3>
+        <h3 className="marker text-xl leading-tight">Spotted a trace?</h3>
         <p className="mb-3 text-sm text-muted">It becomes a small reset quest anyone can grab. No names, no blame.</p>
         <label className="label" htmlFor="tr-zone">Where</label>
         <select id="tr-zone" className="input" value={zone} onChange={(e) => setZone(e.target.value)}>
@@ -183,8 +183,8 @@ export function TraceTools({ zones, alarms }: { zones: { id: string; name: strin
         <button className="btn btn-primary mt-3 w-full" disabled={pending}>Post a reset quest 🍃</button>
       </form>
 
-      <div className="rounded-2xl border border-line p-4">
-        <h3 className="flex items-center gap-2 font-bold"><AlarmClock size={18} /> Finish what you start</h3>
+      <div className="tile p-4">
+        <h3 className="marker flex items-center gap-2 text-xl leading-tight"><AlarmClock size={18} /> Finish what you start</h3>
         <p className="mb-3 text-sm text-muted">We ping your phone when it&apos;s done.</p>
         <div className="grid grid-cols-2 gap-2">
           {ALARMS.map((a) => (
@@ -252,8 +252,8 @@ export function NvcBuilder() {
   const joined = v.map((s) => s.trim()).filter(Boolean).join(" ");
   const hot = needsCoolCheck(joined);
   return (
-    <div className="rounded-2xl border border-line p-4">
-      <h3 className="font-bold">Say it the cool way</h3>
+    <div className="tile p-4">
+      <h3 className="marker text-xl leading-tight">Say it the cool way</h3>
       <p className="mb-3 text-sm text-muted">Fill the four parts, then copy it into chat or say it in person.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {NVC_STEPS.map((s, i) => (
@@ -299,7 +299,7 @@ export function MediationTools({ people, meId, host, list, founder }: { people: 
   return (
     <div className="space-y-4">
       <form
-        className="rounded-2xl border border-line p-4"
+        className="tile p-4"
         onSubmit={(e) => {
           e.preventDefault();
           run(() => requestMediation(withId || null, note), (r) => {
@@ -310,7 +310,7 @@ export function MediationTools({ people, meId, host, list, founder }: { people: 
           });
         }}
       >
-        <h3 className="font-bold">Schedule a mediated conversation</h3>
+        <h3 className="marker text-xl leading-tight">Schedule a mediated conversation</h3>
         <p className="mb-3 text-sm text-muted">Private. Only the hosts see it, and they&apos;ll set a time with {founder}.</p>
         <label className="label" htmlFor="md-with">With <span className="normal-case tracking-normal text-muted">(optional)</span></label>
         <select id="md-with" className="input" value={withId} onChange={(e) => setWithId(e.target.value)}>
@@ -326,7 +326,7 @@ export function MediationTools({ people, meId, host, list, founder }: { people: 
       {mine.length > 0 && !host && (
         <ul className="space-y-2">
           {mine.map((m) => (
-            <li key={m.id} className="rounded-xl border border-line p-3 text-sm">
+            <li key={m.id} className="tile p-3 text-sm">
               🕊️ {m.with_id ? `With ${byId.get(m.with_id)?.name ?? "someone"}` : "Mediation"} — {m.status === "scheduled" && m.scheduled_for ? <b><When at={m.scheduled_for} /></b> : "waiting for a time"}
             </li>
           ))}
@@ -334,8 +334,8 @@ export function MediationTools({ people, meId, host, list, founder }: { people: 
       )}
 
       {host && (
-        <div className="rounded-2xl border border-pink/30 p-4">
-          <h3 className="pixel text-xs text-pink">Hosts · requests</h3>
+        <div className="tile p-4">
+          <h3 className="pixel text-xs">Hosts · requests</h3>
           {queue.length === 0 ? (
             <p className="mt-2 text-sm text-muted">No open requests. 🕊️</p>
           ) : (
@@ -364,7 +364,7 @@ function MediationRow({ m, from, other }: { m: Med; from?: P; other?: P }) {
   const [picked, setWhen] = useState<string | null>(null);
   const when = picked ?? (mounted && m.scheduled_for ? toLocalInput(m.scheduled_for) : "");
   return (
-    <li className="rounded-xl border border-line p-3">
+    <li className="tile p-3">
       <div className="flex items-center gap-2">
         {from && <Avatar r={from} size={28} />}
         <p className="min-w-0 flex-1 text-sm"><b>{from?.name ?? "Someone"}</b>{other ? <> · with <b>{other.name}</b></> : null}</p>

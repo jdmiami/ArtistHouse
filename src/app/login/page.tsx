@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     .map((r) => ({ handle: r.handle, name: r.name.split(" ")[0], avatar_style: r.avatar_style, avatar_seed: r.avatar_seed, avatar_bg: r.avatar_bg }));
   return (
     <AuthShell title={s.house_name} subtitle="Who's checking in?">
-      {deleted && <p role="status" className="mb-4 rounded-xl border border-line bg-panel-2 p-3 text-center text-sm">Your account and its data were deleted. Thanks for everything you did for the house ✦</p>}
+      {deleted && <p role="status" className="mb-4 tile bg-panel-2 p-3 text-center text-sm">Your account and its data were deleted. Thanks for everything you did for the house ✦</p>}
       <BiometricLogin houseName={s.house_name} next={next} />
       <LoginForm residents={residents} next={next} />
       <p className="mt-8 text-center text-sm text-muted">

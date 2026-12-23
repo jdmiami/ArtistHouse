@@ -62,7 +62,7 @@ export function QuestCardClient({ q, assignee, project, onMove }: { q: Quest; as
       {dx !== 0 && (
         <div
           aria-hidden
-          className={`absolute inset-0 flex items-center rounded-[18px] px-4 text-sm font-bold transition-colors ${dx > 0 ? "justify-start" : "justify-end"}`}
+          className={`absolute inset-0 flex items-center rounded-md px-4 text-sm font-bold transition-colors ${dx > 0 ? "justify-start" : "justify-end"}`}
           style={{
             background: armed ? (hint?.id === "done" ? "color-mix(in oklab, var(--lime) 35%, transparent)" : "color-mix(in oklab, var(--cyan) 28%, transparent)") : "var(--track)",
             color: armed ? "var(--text)" : "var(--muted)",
@@ -86,7 +86,7 @@ export function QuestCardClient({ q, assignee, project, onMove }: { q: Quest; as
         }}
         className={`card card-hover relative p-3 ${q.status === "done" ? "opacity-60" : ""}`}
         style={{
-          borderLeft: `3px solid ${pr.color}`,
+          borderLeft: `5px solid ${pr.color}`,
           transform: dx ? `translateX(${dx}px) rotate(${dx / 60}deg)` : undefined,
           transition: dragging ? "none" : "transform .22s cubic-bezier(.2,.9,.3,1)",
           touchAction: "pan-y",
@@ -110,7 +110,7 @@ export function QuestCardClient({ q, assignee, project, onMove }: { q: Quest; as
         <div className="mt-2.5 flex items-center justify-between">
           {assignee ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatarUrl(assignee)} alt={assignee.name} title={assignee.name} className="h-6 w-6 rounded-[28%]" />
+            <img src={avatarUrl(assignee)} alt={assignee.name} title={assignee.name} className="photo h-6 w-6" />
           ) : (
             <span className="text-[11px] text-amber">Up for grabs</span>
           )}

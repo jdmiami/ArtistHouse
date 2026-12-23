@@ -64,7 +64,7 @@ export function Scanner() {
         setMsg(
           n === "NotAllowedError"
             ? "Camera blocked. Allow the camera for Artist House in your settings, or just point your phone's camera app at the tag."
-            : "No camera here. Point your phone's camera app at the tag instead — it opens the room page.",
+            : "No camera here. Point your phone's camera app at the tag instead. It opens the room page.",
         );
       }
     })();
@@ -78,13 +78,16 @@ export function Scanner() {
 
   return (
     <div className="space-y-3">
-      <div className="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-black">
+      <div className="polaroid tape relative mx-auto mt-4 max-w-md -rotate-1">
+      <div className="relative aspect-square w-full overflow-hidden rounded-[2px] bg-black">
         <video ref={video} className="h-full w-full object-cover" playsInline muted aria-label="Camera view" />
-        <div className="pointer-events-none absolute inset-[14%] rounded-2xl border-4 border-lime/80 shadow-[0_0_0_9999px_rgba(0,0,0,.35)]" aria-hidden />
+        <div className="pointer-events-none absolute inset-[14%] rounded-[4px] border-[3px] border-dashed border-[#fbf7ee]" aria-hidden />
         {state === "starting" && <p className="absolute inset-0 grid place-items-center text-sm text-white">Starting the camera…</p>}
       </div>
+      <p className="marker mt-2.5 text-center text-lg leading-none">Room tag goes here</p>
+      </div>
       {state === "scanning" && <p className="text-center text-sm text-muted" role="status">Hold the tag inside the square.</p>}
-      {msg && <p role="alert" className="rounded-xl border border-amber/40 bg-amber/10 p-3 text-sm">{msg}</p>}
+      {msg && <p role="alert" className="tile p-3 text-sm">{msg}</p>}
     </div>
   );
 }

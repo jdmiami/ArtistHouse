@@ -142,11 +142,11 @@ export function PushSettings({ topics, on, vapid, native }: { topics: readonly T
       <p className="mt-1 text-sm text-muted">Only things that are about you. No streak nagging, no “you haven’t opened the app”.</p>
 
       {mode === "ios-install" && (
-        <p className="mt-3 rounded-xl border border-cyan/30 bg-cyan/10 p-3 text-sm">
+        <p className="mt-3 tile p-3 text-sm">
           On iPhone, first add this app to your Home Screen: tap <b>Share</b> → <b>Add to Home Screen</b>, then open it from there and come back here.
         </p>
       )}
-      {mode === "native-off" && <p className="mt-3 rounded-xl border border-line p-3 text-sm text-muted">Phone alerts in the app need a one-time setup by whoever runs the house app. Everything else works.</p>}
+      {mode === "native-off" && <p className="mt-3 tile p-3 text-sm text-muted">Phone alerts in the app need a one-time setup by whoever runs the house app. Everything else works.</p>}
       {mode === "unsupported" && <p className="mt-3 text-sm text-muted">This browser can&apos;t receive notifications.</p>}
 
       {(mode === "web" || mode === "native") && (

@@ -15,7 +15,7 @@ export function DeleteAccount({ isAdmin, alone }: { isAdmin: boolean; alone: boo
     return deleteMyAccount(prev, f);
   });
   return (
-    <section id="delete" className="card scroll-mt-4 border-red/25 p-4 md:p-5">
+    <section id="delete" className="card scroll-mt-4 p-4 md:p-5">
       <h2 className="pixel text-sm text-red">Delete my account</h2>
       <p className="mt-1 text-sm text-muted">Removes you, your hours, kudos you received, your comments and your log lines from the house. This can&apos;t be undone.</p>
       <button className="btn btn-sm mt-3 border-red/40 text-red" onClick={() => setOpen(true)}>

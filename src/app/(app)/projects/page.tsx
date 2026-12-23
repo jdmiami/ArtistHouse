@@ -7,8 +7,10 @@ import { XPBar } from "@/components/Bars";
 import { ProjectButton } from "@/components/ProjectForm";
 import { BoardSwitch } from "@/components/Nav";
 import { projectTree } from "@/lib/perks";
+import { InkBlock, PageHead, plural } from "@/components/Zine";
+import { printOf } from "@/lib/theme";
 
-const STATUS = { idea: "💭 Idea", active: "🔥 Active", paused: "⏸ Paused", done: "✅ Done" } as const;
+const STATUS = { idea: "Idea", active: "On now", paused: "Paused", done: "Done" } as const;
 
 export default async function ProjectsPage() {
   await requireMe();
@@ -19,13 +21,7 @@ export default async function ProjectsPage() {
   return (
     <div className="space-y-4 md:space-y-5">
       <BoardSwitch />
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold md:text-3xl">Projects</h1>
-          <p className="text-sm text-muted">Bigger missions made of quests. Murals, rebuilds, shows, gardens.</p>
-        </div>
-        <ProjectButton residents={h.active} />
-      </div>
+      <PageHead title="Projects" sub="Bigger missions made of quests. Murals, rebuilds, shows, gardens." action={<ProjectButton residents={h.active} />} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {projects.map((p) => {
           const tree = projectTree(p.id, h.projects);
@@ -37,27 +33,33 @@ export default async function ProjectsPage() {
           const crew = [...new Map([...members, ...qs.map((q) => h.residents.find((r) => r.id === (q.completed_by ?? q.assignee_id))).filter((r) => !!r)].map((r) => [r.id, r])).values()];
           const minutes = h.logs.filter((l) => qs.some((q) => q.id === l.quest_id)).reduce((s, l) => s + l.minutes, 0);
           return (
-            <Link key={p.id} href={`/projects/${p.id}`} className="card card-hover relative overflow-hidden p-5" style={{ borderTop: `3px solid ${p.color}` }}>
-              <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full blur-2xl" style={{ background: `${p.color}33` }} />
-              <div className="flex items-start justify-between">
-                <span className="text-4xl">{p.emoji}</span>
-                <span className="flex flex-wrap justify-end gap-1">
-                  {p.kind === "upgrade" && <span className="chip border-amber/40 text-amber">🏗️ Upgrade</span>}
-                  <span className="chip">{STATUS[p.status]}</span>
+            <Link key={p.id} href={`/projects/${p.id}`} className="card card-hover flex flex-col overflow-hidden">
+              <InkBlock color={p.color} className="flex h-24 items-center gap-3 border-b-[1.5px] border-text px-5">
+                <span className="sticker h-16 w-16 text-3xl">{p.emoji}</span>
+                <span className="ml-auto flex flex-col items-end gap-1.5">
+                  <span className={`stamp ${p.status === "active" ? "text-red" : p.status === "done" ? "text-lime" : ""}`}>{STATUS[p.status]}</span>
+                  {p.kind === "upgrade" && <span className="stamp !rotate-2">Upgrade</span>}
                 </span>
-              </div>
-              <h2 className="mt-3 text-lg font-bold">{p.title}</h2>
-              {p.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{p.description}</p>}
-              <div className="mt-4">
-                <div className="mb-1 flex justify-between text-xs"><span>{done}/{qs.length} quests{subCount ? ` · ${subCount} sub-project${subCount > 1 ? "s" : ""}` : ""}</span><span className="text-muted">{fmtHours(minutes)} logged</span></div>
-                <XPBar progress={qs.length ? done / qs.length : 0} color={p.color} />
-              </div>
-              <div className="mt-4 flex items-center justify-between">
-                <div className="flex -space-x-2">
-                  {lead && <Avatar r={lead} size={28} ring />}
-                  {crew.filter((r) => r.id !== lead?.id).slice(0, 5).map((r) => <Avatar key={r.id} r={r} size={28} />)}
+              </InkBlock>
+              <div className="flex flex-1 flex-col p-4">
+                <h2 className="marker text-[1.65rem] leading-tight">{p.title}</h2>
+                {p.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{p.description}</p>}
+                <div className="mt-auto pt-3">
+                  {qs.length > 0 && <div className="mb-1.5"><XPBar progress={done / qs.length} color={printOf(p.color)} /></div>}
+                  <p className="flex justify-between gap-3 text-xs">
+                    <span>{[qs.length ? `${done} of ${plural(qs.length, "quest")} done` : "No quests yet", subCount ? plural(subCount, "sub-project") : null].filter(Boolean).join(" · ")}</span>
+                    {minutes > 0 && <span className="text-muted">{fmtHours(minutes)} logged</span>}
+                  </p>
                 </div>
-                {p.due_date && <span className="text-xs text-muted">🎯 {relDue(p.due_date)}</span>}
+                {(crew.length > 0 || lead || p.due_date) && (
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <div className="flex -space-x-1.5">
+                      {lead && <Avatar r={lead} size={30} />}
+                      {crew.filter((r) => r.id !== lead?.id).slice(0, 5).map((r) => <Avatar key={r.id} r={r} size={30} />)}
+                    </div>
+                    {p.due_date && <span className="pixel text-[10px]">Due {relDue(p.due_date)}</span>}
+                  </div>
+                )}
               </div>
             </Link>
           );

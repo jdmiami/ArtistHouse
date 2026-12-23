@@ -177,7 +177,7 @@ export function SnapQuest() {
               {engine === "ai" ? (
                 <p className="flex items-center gap-1.5 text-xs text-pink"><Sparkles size={13} /> Oracle&apos;s draft — check it, then post.</p>
               ) : null}
-              {note && <p role="status" className="rounded-xl border border-line bg-panel-2 p-2.5 text-xs text-muted">{note}</p>}
+              {note && <p role="status" className="tile bg-panel-2 p-2.5 text-xs text-muted">{note}</p>}
               <div>
                 <label className="label" htmlFor="snap-title">Quest</label>
                 <input id="snap-title" className="input text-base" value={draft.title} onChange={(e) => set("title", e.target.value)} maxLength={140} placeholder="Fix the dripping kitchen tap" autoFocus={engine !== "ai"} />

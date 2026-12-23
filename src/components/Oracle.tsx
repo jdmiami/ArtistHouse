@@ -182,19 +182,19 @@ export function Oracle({ index = [] }: { index?: SearchItem[] }) {
     <>
 
       {open && (
-        <div className="animate-fade vv-fit fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm md:items-start md:p-4 md:pt-[12vh]" onClick={() => setOpen(false)}>
+        <div className="animate-fade vv-fit fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 md:items-start md:p-4 md:pt-[12vh]" onClick={() => setOpen(false)}>
           <div
             role="dialog"
             aria-label="House Oracle"
-            className="card animate-sheet sheet-tall flex w-full max-w-2xl flex-col overflow-hidden rounded-b-none bg-panel md:h-auto md:max-h-[85dvh] md:rounded-b-[18px]"
+            className="card animate-sheet sheet-tall flex w-full max-w-2xl flex-col overflow-hidden rounded-b-none bg-panel md:h-auto md:max-h-[85dvh] md:rounded-b-md"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-text/20 md:hidden" aria-hidden />
-            <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-              <Sparkles className="text-pink" size={20} />
-              <div className="flex-1">
-                <p className="pixel text-xs text-pink">House Oracle</p>
-                <p className="text-xs text-muted">Talk to the house. Free AI + offline quick commands (start with “/”).</p>
+            <div className="flex items-center gap-3 border-b-[1.5px] border-text/80 px-4 py-3">
+              <span className="sticker h-11 w-11 shrink-0"><Sparkles className="text-pink" size={20} /></span>
+              <div className="min-w-0 flex-1">
+                <p className="marker riso text-2xl leading-none">House Oracle</p>
+                <p className="mt-1 text-xs text-muted">Tell the house what to do. Start with “/” for offline commands.</p>
               </div>
               <button className="btn btn-ghost btn-sm" onClick={() => setOpen(false)} aria-label="Close">
                 <X size={16} />
@@ -204,7 +204,7 @@ export function Oracle({ index = [] }: { index?: SearchItem[] }) {
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
               {hits.length > 0 && (
                 <div>
-                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">Jump to</p>
+                  <p className="mb-1.5 pixel text-[10px] text-muted">Jump to</p>
                   <ul role="listbox" id="oracle-hits" aria-label="Search results" className="space-y-1">
                     {hits.map((r, i) => (
                       <li key={r.href + r.label}>
@@ -213,14 +213,14 @@ export function Oracle({ index = [] }: { index?: SearchItem[] }) {
                           role="option"
                           aria-selected={i === sel}
                           onClick={() => jump(r.href)}
-                          className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left active:bg-lime/15 aria-selected:border-lime/40 aria-selected:bg-lime/10 md:hover:bg-text/5"
+                          className="flex w-full items-center gap-3 rounded-[5px] border-[1.5px] border-transparent px-2 py-2 text-left active:bg-lime/15 aria-selected:border-text aria-selected:bg-lime/10 md:hover:bg-text/5"
                         >
-                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-text/5 text-base" aria-hidden>{r.emoji ?? "•"}</span>
+                          <span className="tile grid h-9 w-9 shrink-0 place-items-center text-base" aria-hidden>{r.emoji ?? "•"}</span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold">{r.label}</span>
                             {r.sub && <span className="block truncate text-xs text-muted">{r.sub}</span>}
                           </span>
-                          <span className="text-[10px] uppercase tracking-wider text-muted">{r.kind}</span>
+                          <span className="pixel text-[9px] text-muted">{r.kind}</span>
                         </button>
                       </li>
                     ))}
@@ -235,7 +235,7 @@ export function Oracle({ index = [] }: { index?: SearchItem[] }) {
                     {EXAMPLES.map((e) => (
                       <button
                         key={e}
-                        className="rounded-xl border border-line bg-text/5 px-3 py-3 text-left text-sm active:bg-pink/15 md:rounded-full md:px-3 md:py-1 md:text-xs md:hover:border-pink md:hover:text-pink"
+                        className="pixel w-fit rounded-[3px] border-[1.5px] border-text/70 bg-panel px-3 py-2.5 text-left text-[11.5px] normal-case tracking-normal odd:-rotate-[.6deg] even:rotate-[.5deg] active:translate-y-px active:bg-pink/15 md:hover:bg-pink/10"
                         onClick={() => send(e)}
                       >
                         {e}
@@ -246,9 +246,9 @@ export function Oracle({ index = [] }: { index?: SearchItem[] }) {
               )}
               {log.map((e, i) => (
                 <div key={i} className="space-y-2">
-                  <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-text/10 px-3 py-2 text-sm">{e.input}</div>
+                  <div className="ml-auto w-fit max-w-[85%] rounded-[5px] border-[1.5px] border-text/80 bg-gold/70 px-3 py-2 text-sm text-text">{e.input}</div>
                   {e.results.map((r, j) => (
-                    <div key={j} className={`w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-bl-sm border px-3 py-2 text-sm ${r.ok ? "border-lime/30 bg-lime/10" : "border-red/40 bg-red/10"}`}>
+                    <div key={j} className={`w-fit max-w-[90%] whitespace-pre-wrap rounded-[5px] border-[1.5px] px-3 py-2 text-sm ${r.ok ? "border-text/80 bg-well" : "border-red bg-red/10"}`}>
                       {r.text}
                       {r.link && !r.text.startsWith("Opening") && (
                         <Link href={r.link} onClick={() => setOpen(false)} className="ml-2 text-xs text-cyan underline underline-offset-4">
@@ -257,7 +257,7 @@ export function Oracle({ index = [] }: { index?: SearchItem[] }) {
                       )}
                     </div>
                   ))}
-                  {e.engine && <p className="text-[10px] uppercase tracking-wider text-muted">{e.engine === "ai" ? "✦ AI" : "⚡ quick parser"}</p>}
+                  {e.engine && <p className="pixel text-[9px] text-muted">{e.engine === "ai" ? "✦ AI" : "⚡ quick parser"}</p>}
                 </div>
               ))}
               {busy && <p className="text-sm text-muted animate-pulse">The Oracle is thinking…</p>}
@@ -272,7 +272,7 @@ export function Oracle({ index = [] }: { index?: SearchItem[] }) {
             </div>
 
             <form
-              className="flex items-center gap-2 border-t border-line p-3 pb-[max(.75rem,env(safe-area-inset-bottom))]"
+              className="flex items-center gap-2 border-t-[1.5px] border-text/80 p-3 pb-[max(.75rem,env(safe-area-inset-bottom))]"
               onSubmit={(e) => {
                 e.preventDefault();
                 void send(text);

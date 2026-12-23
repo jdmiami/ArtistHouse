@@ -243,6 +243,31 @@ body::after {
   /* Cut-out: a slightly rotated paper scrap. */
   .cutout { background: var(--panel); border: 1.5px solid color-mix(in oklab, var(--text) 82%, transparent); transform: rotate(-1.2deg); box-shadow: var(--card-shadow); }
   .cutout-r { transform: rotate(1.2deg); }
+  /* A cut-out photo: ink edge, square corners. */
+  .photo { border: 1.5px solid color-mix(in oklab, var(--text) 80%, transparent); border-radius: 12%; background: var(--well); object-fit: cover; }
+  /* A printed box inside a card. */
+  .tile { background: var(--well); border: 1.5px solid color-mix(in oklab, var(--text) 32%, transparent); border-radius: 5px; }
+  .tile[aria-pressed="true"], .tile[aria-selected="true"], .tile.on { border-color: var(--text); background: color-mix(in oklab, var(--lime) 16%, var(--well)); box-shadow: 2px 2px 0 color-mix(in oklab, var(--lime) 60%, transparent); }
+  /* Flat ink with a halftone fade. Always dark text: the inks are mid-light in both themes. */
+  .ink-block {
+    position: relative; isolation: isolate; color: #1c1712; background: var(--c);
+    --text: #1c1712; --muted: #1c1712cc; --panel: #fbf7ee; --pink: #8f0f50; --lime: #4a21b8; --red: #96121e; --on-accent: #fbf7ee;
+  }
+  .ink-block::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(circle, #1c1712 1.15px, transparent 1.4px); background-size: 7px 7px; opacity: .42;
+    -webkit-mask-image: linear-gradient(115deg, transparent 35%, #000 110%); mask-image: linear-gradient(115deg, transparent 35%, #000 110%);
+  }
+  .ink-block .stamp { background: var(--panel); -webkit-mask-image: none; mask-image: none; }
+  /* Ruled strip of numbers: hairlines between cells whatever the column count. */
+  .stub { overflow: hidden; border: 1.5px solid color-mix(in oklab, var(--text) 82%, transparent); border-radius: 5px; background: color-mix(in oklab, var(--text) 32%, var(--panel)); gap: 1.5px; }
+  .stub > * { background: var(--well); }
+  /* Tear here. */
+  .tear { border-top: 1.5px dashed color-mix(in oklab, var(--text) 45%, transparent); }
+  .polaroid { padding: 9px 9px 12px; background: var(--panel); border: 1.5px solid color-mix(in oklab, var(--text) 82%, transparent); border-radius: 4px; box-shadow: var(--card-shadow); }
+  .tilt > :nth-child(3n+1) { rotate: -.8deg; }
+  .tilt > :nth-child(3n+2) { rotate: .7deg; }
+  .tilt > :nth-child(3n) { rotate: -.3deg; }
   /* Thumbs, not cursors: 44px targets on touch screens. */
   @media (pointer: coarse) {
     .btn { min-height: 44px; padding: .65rem 1rem; }

@@ -63,7 +63,7 @@ export function QuestPhotos({ questId, photos, meId, canModerate, authorName }: 
         <ul className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {photos.map((p) => (
             <li key={p.id} className="relative">
-              <button type="button" onClick={() => setView(p)} className="block w-full overflow-hidden rounded-xl border border-line" aria-label={`Open ${p.kind} photo`}>
+              <button type="button" onClick={() => setView(p)} className="block w-full overflow-hidden tile" aria-label={`Open ${p.kind} photo`}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- private, auth-gated bytes */}
                 <img src={`/api/photo/${p.id}`} alt={`${p.kind} photo`} loading="lazy" className="aspect-square w-full object-cover" />
               </button>

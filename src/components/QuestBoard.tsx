@@ -58,7 +58,7 @@ export function QuestBoard({ quests, residents, projects, meId }: { quests: Ques
               data-col={s.id}
               onDragOver={(e) => e.preventDefault()}
               onDrop={drop(s.id)}
-              className={`md:min-h-40 md:rounded-[18px] md:border md:border-line md:bg-text/[.03] md:p-3 ${tab === s.id ? "" : "hidden md:block"}`}
+              className={`md:min-h-40 md:rounded-md md:border md:border-line md:bg-text/[.03] md:p-3 ${tab === s.id ? "" : "hidden md:block"}`}
             >
               <h2 className="mb-3 hidden items-center justify-between px-1 md:flex">
                 <span className="pixel text-xs">{s.emoji} {s.label}</span>

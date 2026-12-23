@@ -26,7 +26,7 @@ export function ProposePerkButton({ isOwner }: { isOwner: boolean }) {
           <input type="hidden" name="emoji" value={emoji} />
           <div className="flex flex-wrap gap-1.5">
             {EMOJIS.map((e) => (
-              <button type="button" key={e} aria-label={`Icon ${e}`} onClick={() => setEmoji(e)} className={`grid h-11 w-11 place-items-center rounded-lg text-lg ${emoji === e ? "bg-text/15 ring-2 ring-lime" : "bg-text/5"}`}>{e}</button>
+              <button type="button" key={e} aria-label={`Icon ${e}`} onClick={() => setEmoji(e)} aria-pressed={emoji === e} className="tile grid h-11 w-11 place-items-center text-lg">{e}</button>
             ))}
           </div>
           <div><label className="label" htmlFor="perk-title">Perk or amenity</label><input id="perk-title" name="title" className="input" required maxLength={100} placeholder="Espresso machine for the kitchen" /></div>
@@ -55,10 +55,11 @@ export function VoteButton({ id, voted, count, open }: { id: string; voted: bool
         haptic(v.voted ? "light" : "medium");
         start(async () => { await votePerk(id); setOpt(null); });
       }}
-      className={`flex min-h-14 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border text-sm font-bold transition active:scale-95 ${v.voted ? "border-lime bg-lime/15 text-lime" : "border-line bg-text/5"} ${!open ? "opacity-60" : ""}`}
+      className={`group flex w-16 shrink-0 flex-col items-center gap-1.5 active:translate-y-px ${!open ? "opacity-60" : ""}`}
     >
-      <span aria-hidden className="text-base leading-none">{v.voted ? "▲" : "△"}</span>
-      <span>{v.count}</span>
+      {/* The ballot box: empty until you mark it. */}
+      <span aria-hidden className={`marker grid h-14 w-14 place-items-center rounded-[4px] border-2 border-text text-4xl leading-none ${v.voted ? "bg-lime text-on-accent shadow-[3px_3px_0_var(--text)]" : "bg-well text-transparent md:group-hover:text-text/25"}`}>✗</span>
+      <span className="text-xs font-bold">{v.count === 1 ? "1 vote" : `${v.count} votes`}</span>
     </button>
   );
 }
@@ -73,10 +74,10 @@ export function DecidePerk({ id, status, residents, defaultHours, bare = false }
   };
   const [busy, start] = useTransition();
   return (
-    <div className={bare ? "" : "mt-3 border-t border-line pt-3"}>
+    <div className={bare ? "" : "tear mt-4 pt-3"}>
       {status === "voting" && mode !== "bought" && (
         <div className="flex flex-wrap gap-2">
-          <button className="btn btn-sm btn-primary" onClick={() => setMode("bought")}>🎉 Bought it</button>
+          <button className="btn btn-sm btn-primary" onClick={() => setMode("bought")}>Bought it</button>
           <button className="btn btn-sm" disabled={busy} onClick={() => start(async () => { await quick("declined"); })}>Decline</button>
         </div>
       )}
@@ -96,7 +97,7 @@ export function DecidePerk({ id, status, residents, defaultHours, bare = false }
           <div className="flex gap-2"><SubmitButton pending={pending} className="btn btn-primary btn-sm">Create upgrade project</SubmitButton><button type="button" className="btn btn-sm" onClick={() => setMode(null)}>Cancel</button></div>
         </form>
       )}
-      {status === "bought" && <button className="btn btn-sm btn-primary" disabled={busy} onClick={() => start(async () => { await quick("installed"); })}>🥳 Mark installed</button>}
+      {status === "bought" && <button className="btn btn-sm btn-primary" disabled={busy} onClick={() => start(async () => { await quick("installed"); })}>Mark installed</button>}
       {status === "declined" && <button className="btn btn-sm" disabled={busy} onClick={() => start(async () => { await quick("voting"); })}>Reopen vote</button>}
     </div>
   );
@@ -105,7 +106,7 @@ export function DecidePerk({ id, status, residents, defaultHours, bare = false }
 export function DeletePerkButton({ id }: { id: string }) {
   const [busy, start] = useTransition();
   return (
-    <button type="button" disabled={busy} onClick={() => confirm("Remove this perk?") && start(async () => { await deletePerk(id); })} className="grid h-10 w-10 place-items-center rounded-xl text-muted active:text-red" aria-label="Remove perk">
+    <button type="button" disabled={busy} onClick={() => confirm("Remove this perk?") && start(async () => { await deletePerk(id); })} className="grid h-10 w-10 place-items-center text-muted active:text-red" aria-label="Remove perk">
       <Trash2 size={15} />
     </button>
   );

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Pencil } from "lucide-react";
 import { createProject, updateProject } from "@/app/actions";
 import type { Project, Resident } from "@/lib/game";
+import { printOf } from "@/lib/theme";
 import { Modal } from "./NewQuest";
 import { FormMessage, SubmitButton } from "./SubmitButton";
 
@@ -31,12 +32,12 @@ function ProjectForm({ project, residents, parent }: { project?: Project; reside
       </div>
       <div className="flex flex-wrap gap-1.5">
         {EMOJIS.map((e) => (
-          <button type="button" key={e} aria-label={`Icon ${e}`} onClick={() => setEmoji(e)} className={`grid h-11 w-11 place-items-center rounded-lg text-lg ${emoji === e ? "bg-text/15 ring-2 ring-lime" : "bg-text/5"}`}>{e}</button>
+          <button type="button" key={e} aria-label={`Icon ${e}`} onClick={() => setEmoji(e)} aria-pressed={emoji === e} className="tile grid h-11 w-11 place-items-center text-lg">{e}</button>
         ))}
       </div>
       <div className="flex gap-2">
         {COLORS.map((c) => (
-          <button type="button" key={c} aria-label={`Color ${c}`} onClick={() => setColor(c)} className={`h-9 w-9 rounded-full ${color === c ? "ring-2 ring-text ring-offset-2 ring-offset-[var(--ink)]" : ""}`} style={{ background: c }} />
+          <button type="button" key={c} aria-label={`Color ${c}`} onClick={() => setColor(c)} className={`h-9 w-9 rounded-full border-[1.5px] border-text/70 ${color === c ? "ring-2 ring-text ring-offset-2 ring-offset-[var(--ink)]" : ""}`} style={{ background: printOf(c) }} />
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

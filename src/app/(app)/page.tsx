@@ -151,7 +151,7 @@ export default async function Hub() {
       )}
 
       {setupLeft && (
-        <section className="card order-2 border-pink/40 p-4 lg:order-none lg:col-span-3">
+        <section className="card order-2 p-4 lg:order-none lg:col-span-3">
           <h2 className="pixel text-xs text-pink">Hosts · setting up the house</h2>
           <ul className="mt-2 space-y-1.5 text-sm">
             <li>{joining.length ? "⏳" : "✓"} <Link className="tap-link" href="/residents">{joining.length ? `${joining.length} resident${joining.length > 1 ? "s" : ""} waiting for your OK` : "Everyone who asked is in"}</Link></li>
@@ -163,7 +163,7 @@ export default async function Hub() {
       )}
 
       {settings?.welcome && (
-        <section className="card order-2 border-amber/30 bg-amber/5 p-4 lg:order-none lg:col-span-3">
+        <section className="card order-2 p-4 lg:order-none lg:col-span-3">
           <h2 className="pixel mb-1.5 text-xs text-amber">📌 House notice</h2>
           <p className="line-clamp-4 whitespace-pre-line text-sm">{settings.welcome}</p>
           <Link href="/how#house-rules" className="-mb-2 mt-1 inline-block py-2.5 text-xs font-semibold text-cyan">House rules →</Link>
@@ -177,7 +177,7 @@ export default async function Hub() {
             {unvoted > 0 && <span className="chip border-pink/40 text-pink">{unvoted} to vote on</span>}
           </div>
           {myDues.map(({ p, d }) => (
-            <p key={p.id} className="mt-2 rounded-xl border border-amber/30 bg-amber/10 p-2.5 text-sm">
+            <p key={p.id} className="mt-2 tile p-2.5 text-sm">
               🏗️ {p.emoji} <b>{p.title}</b>: you&apos;ve given {fmtHours(d!.given)} of {p.free_hours_each}h free work
             </p>
           ))}
@@ -218,7 +218,7 @@ export default async function Hub() {
           {bossTargets.slice(0, 3).map((q) => (
             <QuestCard key={q.id} q={q} assignee={byId(q.assignee_id)} project={proj(q.project_id)} meId={me.id} />
           ))}
-          {!bossTargets.length && <p className="rounded-xl border border-lime/30 bg-lime/10 p-3 text-sm">Beast defeated. Nothing urgent or overdue. 🎉</p>}
+          {!bossTargets.length && <p className="tile p-3 text-sm">Beast defeated. Nothing urgent or overdue. 🎉</p>}
         </div>
       </section>
 

@@ -9,7 +9,7 @@ export function RoleChips({ r, compact = false, className = "" }: { r: Pick<Resi
   return (
     <span className={`flex flex-wrap gap-1 ${className}`}>
       {titles.map((t) => (
-        <span key={t.id} title={t.blurb} className="chip border-amber/40 bg-amber/10 text-[11px] text-amber">
+        <span key={t.id} title={t.blurb} className="chip bg-amber/10 text-[11px] text-amber">
           {t.emoji}{compact ? "" : ` ${t.label}`}
           {compact && <span className="sr-only"> {t.label}</span>}
         </span>

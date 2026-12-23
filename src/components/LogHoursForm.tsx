@@ -39,7 +39,7 @@ export function LogHoursForm({ quests, handle }: { quests: (Pick<Quest, "id" | "
           <input id="log-hours" ref={hours} name="hours" type="number" inputMode="decimal" min={0.25} max={16} step={0.25} defaultValue={1} className="input max-sm:w-20 max-sm:shrink-0" required />
           <div className="grid flex-1 grid-cols-4 gap-1.5 sm:hidden">
             {[0.5, 1, 2, 3].map((v) => (
-              <button key={v} type="button" onClick={() => quick(v)} className="rounded-xl border border-line bg-text/5 text-sm font-bold active:bg-cyan/20 active:text-cyan">
+              <button key={v} type="button" onClick={() => quick(v)} className="tile text-sm font-bold active:bg-cyan/20 active:text-cyan">
                 {v}h
               </button>
             ))}

@@ -221,14 +221,14 @@ export function HostRent({
       </div>
 
       {posted < billable && (
-        <section className="card flex flex-wrap items-center gap-3 border-pink/40 p-4">
+        <section className="card flex flex-wrap items-center gap-3 p-4">
           <p className="min-w-0 flex-1 text-sm">{posted ? `${billable - posted} of ${billable} still need ${monthLabel(period)} rent.` : `${monthLabel(period)} rent isn't posted yet.`} {settings.rent_auto ? "The house posts it on the 1st; post now to start mid-month." : ""}</p>
           <button className="btn btn-primary" disabled={busy} onClick={() => run(() => postRent(today))}>Post {monthLabel(period).split(" ")[0]} rent</button>
         </section>
       )}
 
       {pending.length > 0 && (
-        <section id="pending" className="card space-y-2 border-amber/40 p-4">
+        <section id="pending" className="card space-y-2 p-4">
           <h3 className="pixel text-sm text-amber">Waiting to confirm · {pending.length}</h3>
           {pending.map((e) => (
             <div key={e.id} className="rounded-xl bg-well p-3" data-pending={e.who}>

@@ -234,20 +234,20 @@ export function Wizard(p: Props) {
 
         {/* ---------- Welcome ---------- */}
         <section data-step="welcome" className={`${show("welcome")} space-y-4 animate-fade`}>
-          {p.invite && <p className="chip border-lime/40 text-lime">✦ {p.invite.by ? `${p.invite.by} invited you` : "You're invited"}</p>}
-          <h2 className="text-2xl font-bold">{p.type === "resident" ? `Welcome home to ${p.houseName}` : `Apply for a residency at ${p.houseName}`}</h2>
+          {p.invite && <p className="stamp text-lime">{p.invite.by ? `${p.invite.by} invited you` : "You're invited"}</p>}
+          <h2 className="marker riso text-[2rem] leading-tight">{p.type === "resident" ? `Welcome home to ${p.houseName}` : `Apply for a residency at ${p.houseName}`}</h2>
           <p className="text-muted">
             {p.type === "resident"
               ? "You already live here — let's put you in the app. It takes about 3 minutes."
               : "Monthly residencies for working artists. About 8 minutes: who you are, your art, your budget, and a quick vibe check."}
           </p>
-          {p.welcome && <p className="whitespace-pre-line rounded-xl border border-amber/30 bg-amber/10 p-3 text-sm">{p.welcome}</p>}
+          {p.welcome && <p className="whitespace-pre-line tile p-3 text-sm">{p.welcome}</p>}
           <ol className="space-y-2 text-sm">
             {steps.slice(1, -1).map((s, k) => (
-              <li key={s.id} className="flex items-center gap-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-text/10 text-xs font-bold">{k + 1}</span>{s.label}</li>
+              <li key={s.id} className="flex items-center gap-3"><span className="marker w-6 text-center text-2xl leading-none text-pink">{k + 1}</span>{s.label}</li>
             ))}
           </ol>
-          <p className="flex items-start gap-2 rounded-xl border border-line bg-well p-3 text-sm">
+          <p className="tile flex items-start gap-2 p-3 text-sm">
             <Lock size={16} className="mt-0.5 shrink-0 text-cyan" />
             <span>No email, no password. You pick a PIN, and a host approves you{p.type === "applicant" ? " after a vibe check call" : ""}.</span>
           </p>
@@ -315,7 +315,7 @@ export function Wizard(p: Props) {
               <span className="label">Which spots would you take? <span className="normal-case tracking-normal text-muted">— pick all that work</span></span>
               <div className="grid gap-2">
                 {p.kinds.map((k) => (
-                  <label key={k.kind} className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line p-3 transition has-[:checked]:border-lime has-[:checked]:bg-lime/10">
+                  <label key={k.kind} className="flex cursor-pointer items-center gap-3 tile p-3 has-[:checked]:border-text has-[:checked]:bg-lime/15">
                     <input type="checkbox" name="kinds" value={k.kind} className="h-5 w-5 shrink-0 accent-[var(--lime)]" />
                     <span className="text-2xl">{k.emoji}</span>
                     <span className="min-w-0 flex-1">
@@ -359,7 +359,7 @@ export function Wizard(p: Props) {
               <span className="label">Monthly income (after tax)</span>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {INCOME_RANGES.map((r) => (
-                  <label key={r} className="cursor-pointer rounded-xl border border-line p-3 text-center text-sm font-semibold transition has-[:checked]:border-lime has-[:checked]:bg-lime/10 has-[:checked]:text-lime">
+                  <label key={r} className="cursor-pointer tile p-3 text-center text-sm font-semibold has-[:checked]:border-text has-[:checked]:bg-lime/20">
                     <input type="radio" name="income_range" value={r} required className="sr-only" />
                     {r}
                   </label>
@@ -370,7 +370,7 @@ export function Wizard(p: Props) {
               <label className="label" htmlFor="income_source">Where it comes from</label>
               <input id="income_source" name="income_source" className="input" required maxLength={200} placeholder="Job, art sales, commissions, grants, savings…" />
             </div>
-            <label className="flex items-start gap-3 rounded-xl border border-line p-3 text-sm">
+            <label className="tile flex items-start gap-3 p-3 text-sm">
               <input type="checkbox" name="deposit" className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--lime)]" />
               <span>I can pay the first month&apos;s rent + deposit when I move in</span>
             </label>
@@ -391,7 +391,7 @@ export function Wizard(p: Props) {
                 <textarea id={`vibe_${q.id}`} name={`vibe_${q.id}`} rows={2} maxLength={600} required className="input" {...(k === 0 ? { "data-autofocus": true } : {})} />
               </div>
             ))}
-            <div className="space-y-4 rounded-2xl border border-line p-4">
+            <div className="tile space-y-4 p-4">
               {VIBE_SLIDERS.map((s) => (
                 <div key={s.id}>
                   <input type="range" name={`slider_${s.id}`} min={1} max={5} step={1} defaultValue={3} className="w-full accent-[var(--pink)]" aria-label={`${s.left} to ${s.right}`} />
@@ -411,8 +411,8 @@ export function Wizard(p: Props) {
           {p.commandments.map((c) => {
             const on = accepted.has(c.n);
             return (
-              <article key={c.n} id={`cmd-${c.n}`} className={`scroll-mt-24 rounded-2xl border p-4 transition ${on ? "border-lime/50 bg-lime/5" : "border-line"}`}>
-                <h3 className="flex items-center gap-2 font-bold"><span className="text-2xl">{c.emoji}</span><span className="text-muted">{c.n}.</span> {c.title}</h3>
+              <article key={c.n} id={`cmd-${c.n}`} className={`tile scroll-mt-24 p-4 ${on ? "on" : ""}`}>
+                <h3 className="marker flex items-start gap-2 text-xl leading-tight"><span className="text-pink">{c.n}.</span> <span className="flex-1">{c.title}</span> <span>{c.emoji}</span></h3>
                 <ul className="mt-2 space-y-1.5 text-sm">
                   {c.points.map((pt, k) => (
                     <li key={k}>
@@ -482,7 +482,7 @@ export function Wizard(p: Props) {
         {/* ---------- Review ---------- */}
         <section data-step="review" className={`${show("review")} space-y-3 animate-fade`}>
           <p className="text-sm text-muted">Look right? A host gets a ping and reviews it{p.type === "applicant" ? " — usually followed by a short vibe check call" : ""}.</p>
-          <dl className="divide-y divide-line rounded-2xl border border-line text-sm">
+          <dl className="divide-y divide-line tile text-sm">
             {[
               ["you", "Name", v("name")],
               ["you", "Art", v("practice")],
@@ -512,7 +512,7 @@ export function Wizard(p: Props) {
         {msg && <p role="alert" className="mt-4 rounded-xl border border-red/40 bg-red/10 p-3 text-sm text-red animate-pop">{msg}</p>}
 
         {/* Sticky footer: stays above the on-screen keyboard. */}
-        <div className="sticky bottom-0 -mx-5 -mb-6 mt-6 flex gap-2 border-t border-line bg-panel/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="sticky bottom-0 -mx-5 -mb-6 mt-6 flex gap-2 border-t border-line bg-panel px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-6 sm:px-6">
           {i > 0 && (
             <button type="button" onClick={() => go(i - 1)} className="btn" aria-label="Back"><ArrowLeft size={18} /></button>
           )}

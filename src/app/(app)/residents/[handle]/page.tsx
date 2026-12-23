@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { requireMe } from "@/lib/session";
 import { getHouse, profileOf } from "@/lib/data";
 import { CATEGORIES, fmtHours, questXp, timeAgo } from "@/lib/game";
 import { Avatar } from "@/components/Avatar";
-import { Ring, XPBar } from "@/components/Bars";
+import { XPBar } from "@/components/Bars";
 import { QuestCard } from "@/components/QuestCard";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { PushSettings } from "@/components/PushSettings";
@@ -14,6 +13,7 @@ import { db } from "@/lib/db";
 import { apnsConfigured, fcmConfigured, TOPICS } from "@/lib/push";
 import { AdminResidentForm, EditProfileButton, KudosForm } from "@/components/ProfileForms";
 import { RoleChips } from "@/components/RoleChips";
+import { BackLink, Stub } from "@/components/Zine";
 import { PROJECT_ROLES, can, capsOf, projectRoleOf } from "@/lib/roles";
 
 export default async function ResidentPage({ params }: { params: Promise<{ handle: string }> }) {
@@ -36,51 +36,37 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
     .filter((x) => x.role)
     .sort((a, b) => ["lead", "maintainer", "crew"].indexOf(a.role!) - ["lead", "maintainer", "crew"].indexOf(b.role!));
   const maxCat = Math.max(1, ...Object.values(stats.byCategory));
-  const target = r.weekly_commitment_hours * 60;
 
   return (
     <div className="space-y-5">
-      <Link href="/residents" className="btn btn-ghost btn-sm"><ArrowLeft size={14} /> Residents</Link>
+      <BackLink href="/residents">Residents</BackLink>
 
       {/* Character sheet */}
-      <section className="card relative overflow-hidden p-5 sm:p-6">
-        <div className="pointer-events-none absolute inset-x-0 -top-20 h-56 opacity-30 blur-3xl" style={{ background: `radial-gradient(circle at 20% 50%, #${r.avatar_bg}, transparent 60%)` }} />
-        <div className="relative flex flex-col items-center gap-5 text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left">
-          <Avatar r={r} size={148} className="animate-float shadow-[0_20px_60px_-20px_#000] max-sm:h-28! max-sm:w-28!" />
-          <div className="w-full flex-1">
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-              <h1 className="text-2xl font-bold sm:text-4xl">{r.name}</h1>
-              <RoleChips r={r} />
-              {!r.active && <span className="chip text-muted">moved out</span>}
-            </div>
-            <p className="text-muted">@{r.handle}{r.practice ? ` · ${r.practice}` : ""}{r.room ? ` · ${r.room}` : ""}</p>
-            <p className="pixel mt-3 text-sm text-lime glow-lime">LEVEL {level.level} · {level.title.toUpperCase()}</p>
-            <div className="mx-auto mt-2 max-w-md sm:mx-0"><XPBar progress={level.progress} /></div>
+      <section className="card tape relative mt-2 p-5 sm:p-7">
+        <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:gap-8 sm:text-left">
+          <div className="polaroid w-40 shrink-0 -rotate-2 !pb-3 sm:w-52"><Avatar r={r} size={400} fill /><p className="pixel mt-2 text-center text-[10px] tracking-[.06em] text-muted">@{r.handle}</p></div>
+          <div className="w-full min-w-0 flex-1">
+            <h1 className="riso text-[2.4rem] [overflow-wrap:anywhere] sm:text-6xl">{r.name}</h1>
+            {(r.practice || r.room) && <p className="mt-1 text-muted">{[r.practice, r.room].filter(Boolean).join(" · ")}</p>}
+            <div className="mt-2 flex flex-wrap justify-center gap-1.5 empty:hidden sm:justify-start"><RoleChips r={r} />{!r.active && <span className="chip text-muted">moved out</span>}</div>
+            <p className="stamp mt-3 text-lime">Level {level.level} · {level.title}</p>
+            <div className="mx-auto mt-3 max-w-md sm:mx-0"><XPBar progress={level.progress} /></div>
             <p className="mt-1 text-xs text-muted">{stats.xp} XP · {level.toNext} to next level</p>
             {r.bio && <p className="mt-3 max-w-xl whitespace-pre-wrap text-sm max-sm:mx-auto">{r.bio}</p>}
             {isMe && <div className="mt-4"><EditProfileButton me={me} canSetHours={can(me, "hours")} /></div>}
           </div>
-          <div className="flex gap-4 sm:flex-col">
-            <Ring value={target ? stats.minutesThisWeek / target : 1} color="var(--cyan)" size={96}>
-              <span className="font-bold">{fmtHours(stats.minutesThisWeek)}</span>
-              <span className="text-[10px] text-muted">/{r.weekly_commitment_hours}h week</span>
-            </Ring>
-          </div>
         </div>
-        <div className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {[
-            ["Quests done", stats.questsDone, "🏆"],
-            ["Exchange hours", fmtHours(stats.minutesTotal), "⏳"],
-            ["Free work", fmtHours(stats.freeMinutesTotal), "🏗️"],
-            ["Kudos", stats.kudosReceived, "💖"],
-            ["Streak", `${stats.streakWeeks} wk`, "🔥"],
-          ].map(([l, v, e]) => (
-            <div key={l as string} className="rounded-xl bg-text/5 p-3">
-              <p className="label">{e} {l}</p>
-              <p className="text-xl font-bold">{v}</p>
-            </div>
-          ))}
-        </div>
+        <Stub
+          className="mt-6 grid-cols-3 sm:grid-cols-6"
+          cells={[
+            { label: "This week", value: <>{fmtHours(stats.minutesThisWeek)} <span className="text-xs font-normal text-muted">of {r.weekly_commitment_hours}h</span></> },
+            { label: "Quests", value: stats.questsDone },
+            { label: "Hours", value: fmtHours(stats.minutesTotal) },
+            { label: "Free work", value: fmtHours(stats.freeMinutesTotal) },
+            { label: "Kudos", value: stats.kudosReceived },
+            { label: "Streak", value: `${stats.streakWeeks} wk` },
+          ]}
+        />
       </section>
 
       {projectRoles.length > 0 && (
@@ -102,11 +88,11 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="card p-5">
           <h2 className="pixel mb-3 text-sm">Badges · {badges.filter((b) => b.earned).length}/{badges.length}</h2>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-3 gap-x-2 gap-y-4 pt-1 sm:grid-cols-4">
             {badges.map((b) => (
-              <div key={b.id} title={b.desc} className={`rounded-xl border p-2 text-center ${b.earned ? "border-lime/40 bg-lime/10" : "border-line opacity-35 grayscale"}`}>
-                <div className="text-2xl">{b.emoji}</div>
-                <p className="mt-1 text-[10px] font-semibold leading-tight">{b.name}</p>
+              <div key={b.id} title={b.desc} className="flex flex-col items-center gap-1.5 text-center">
+                {b.earned ? <span className="sticker h-14 w-14 text-2xl">{b.emoji}</span> : <span className="grid h-14 w-14 place-items-center rounded-full border-[1.5px] border-dashed border-text/35 text-xl"><span className="opacity-35 grayscale">{b.emoji}</span></span>}
+                <p className={`text-[11px] leading-tight ${b.earned ? "font-bold" : "text-muted"}`}>{b.name}</p>
               </div>
             ))}
           </div>
@@ -128,7 +114,7 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
 
       {!isMe && (
         <section className="card p-5">
-          <h2 className="pixel mb-3 text-sm text-pink">Say thanks</h2>
+          <h2 className="marker riso mb-3 text-2xl">Say thanks</h2>
           <KudosForm to={r} />
         </section>
       )}
@@ -142,9 +128,9 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
           {kudos.slice(0, 10).map((k) => {
             const from = h.residents.find((x) => x.id === k.from_id);
             return (
-              <div key={k.id} className="card flex items-start gap-3 p-3">
+              <div key={k.id} className="cutout flex items-start gap-3 rounded-[4px] p-3 even:rotate-[.8deg]">
                 {from && <Avatar r={from} size={28} />}
-                <div><p className="text-sm">{k.note ?? "💖"}</p><p className="text-[11px] text-muted">{from?.name} · {timeAgo(k.created_at)}</p></div>
+                <div className="min-w-0"><p className="text-sm [overflow-wrap:anywhere]">{k.note ?? "💖"}</p><p className="text-[11px] text-muted">{from?.name} · {timeAgo(k.created_at)}</p></div>
               </div>
             );
           })}
@@ -172,7 +158,7 @@ export default async function ResidentPage({ params }: { params: Promise<{ handl
       </div>
 
       {(myCaps.has("people") || myCaps.has("hours")) && (
-        <section className="card border-pink/30 p-5">
+        <section className="card p-5">
           <h2 className="pixel mb-3 text-sm text-pink">{myCaps.has("people") ? "Roles & access" : "Work exchange"} · {r.name}</h2>
           <AdminResidentForm r={r} caps={[...myCaps]} top={top} />
         </section>

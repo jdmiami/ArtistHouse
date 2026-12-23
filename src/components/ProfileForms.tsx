@@ -59,7 +59,7 @@ export function AdminResidentForm({ r, caps, top }: { r: Resident; caps: Cap[]; 
             {TITLES.map((t) => {
               const locked = t.id === "owner" && !top;
               return (
-                <label key={t.id} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-line p-3 has-[:checked]:border-lime/60 has-[:checked]:bg-lime/5 ${locked ? "opacity-50" : ""}`}>
+                <label key={t.id} className={`flex min-h-11 cursor-pointer items-start gap-3 tile p-3 has-[:checked]:border-lime/60 has-[:checked]:bg-lime/5 ${locked ? "opacity-50" : ""}`}>
                   <input type="checkbox" name={`title_${t.id}`} defaultChecked={r.titles.includes(t.id)} disabled={locked} className="mt-1 accent-[var(--lime)]" />
                   {locked && r.titles.includes(t.id) && <input type="hidden" name={`title_${t.id}`} value="on" />}
                   <span>

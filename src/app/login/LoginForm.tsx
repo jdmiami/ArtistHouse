@@ -13,12 +13,12 @@ export function LoginForm({ residents, next }: { residents: Mini[]; next?: strin
 
   if (!picked)
     return (
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+      <div className="tilt grid grid-cols-3 gap-3 sm:grid-cols-4">
         {residents.map((r) => (
-          <button key={r.handle} onClick={() => setPicked(r)} className="card card-hover flex flex-col items-center gap-2 p-3">
+          <button key={r.handle} onClick={() => setPicked(r)} className="polaroid card-hover flex flex-col items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={avatarUrl(r)} alt="" className="aspect-square w-full rounded-[28%]" />
-            <span className="text-sm font-semibold">{r.name}</span>
+            <img src={avatarUrl(r)} alt="" className="photo aspect-square w-full !rounded-[2px]" />
+            <span className="marker max-w-full truncate text-base">{r.name}</span>
           </button>
         ))}
         {residents.length === 0 && <p className="col-span-full text-center text-muted">No residents yet.</p>}
@@ -30,8 +30,8 @@ export function LoginForm({ residents, next }: { residents: Mini[]; next?: strin
       <input type="hidden" name="handle" value={picked.handle} />
       {next && <input type="hidden" name="next" value={next} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={avatarUrl(picked)} alt="" className="mx-auto h-28 w-28 rounded-[28%] shadow-[0_0_40px_-8px_var(--lime)]" />
-      <p className="text-xl font-bold">Hey {picked.name} 👋</p>
+      <img src={avatarUrl(picked)} alt="" className="mx-auto photo h-28 w-28 -rotate-2" />
+      <p className="marker text-2xl">Hey {picked.name} 👋</p>
       <input
         name="pin"
         autoFocus

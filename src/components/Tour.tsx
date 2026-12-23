@@ -95,7 +95,7 @@ export function Tour({ handle, houseName, welcome, hold }: { handle: string; hou
   const last = i === SLIDES.length - 1;
 
   return (
-    <div className="animate-fade vv-fit fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm md:items-center md:p-4">
+    <div className="animate-fade vv-fit fixed inset-0 z-[60] flex items-end justify-center bg-black/70 md:items-center md:p-4">
       <div role="dialog" aria-modal="true" aria-label="Welcome tour" className="card animate-sheet sheet-max relative w-full max-w-md overflow-y-auto rounded-b-none bg-panel pb-[max(1rem,env(safe-area-inset-bottom))] md:rounded-b-[18px]">
         <button onClick={close} className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-xl text-muted active:bg-text/5" aria-label="Skip tour">
           <X size={18} />
@@ -107,10 +107,10 @@ export function Tour({ handle, houseName, welcome, hold }: { handle: string; hou
         >
           {SLIDES.map((s, n) => (
             <section key={s.title} className="w-full shrink-0 snap-center px-6 pb-4 pt-10 text-center" aria-hidden={n !== i}>
-              <div className="mx-auto grid h-24 w-24 place-items-center rounded-3xl border border-line bg-text/5 text-5xl">{s.emoji}</div>
-              <h2 className="pixel mt-5 text-base text-lime">{n === 0 && houseName ? houseName : s.title}</h2>
+              <div className="mx-auto sticker grid h-24 w-24 place-items-center text-5xl">{s.emoji}</div>
+              <h2 className="marker riso mt-5 text-3xl">{n === 0 && houseName ? houseName : s.title}</h2>
               <p className="mx-auto mt-3 max-w-xs text-[15px] leading-relaxed text-text/90">{s.body}</p>
-              {n === 0 && welcome && <p className="mx-auto mt-3 max-w-xs whitespace-pre-line rounded-xl border border-amber/30 bg-amber/10 p-3 text-left text-sm">{welcome}</p>}
+              {n === 0 && welcome && <p className="mx-auto mt-3 max-w-xs whitespace-pre-line tile p-3 text-left text-sm">{welcome}</p>}
             </section>
           ))}
         </div>
