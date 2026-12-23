@@ -1,0 +1,39 @@
+# Runs on every push. Vercel waits for "Code check" to pass before production goes live.
+# Renaming the job means changing the check's name in Vercel too, or deploys will wait for a check that never comes.
+name: Check
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    name: Code check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Lint
+        run: npm run lint
+      - name: Types
+        run: npx tsc --noEmit
+      - name: Database migrations
+        run: scripts/check-migrations.sh
+        env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: postgres }
+      - name: Build
+        run: npm run build
+        env: # Placeholders: the build never talks to a database.
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
+          APP_DB_SECRET: placeholder
+          SESSION_SECRET: placeholder-placeholder-placeholder-placeholder
+          NEXT_TELEMETRY_DISABLED: 1
